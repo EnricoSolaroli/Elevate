@@ -209,7 +209,7 @@ struct DiaryDayView: View {
         .background(Theme.background)
         .navigationTitle("Nutrizione")
         .task(id: day) {
-            Diary.syncPending(context: context)
+            Diary.syncPending(context: context, health: health)
             burned = day > .now ? nil : await health.total(.activeEnergy, on: day)
             external = day > .now ? [] : await health.externalFoods(on: day)
         }
@@ -299,7 +299,7 @@ struct DiaryDayView: View {
         Button {
             importing = true
             Task {
-                let result = await ExternalFoodImporter.importFoods(context: context)
+                let result = await ExternalFoodImporter.importFoods(context: context, health: health)
                 importing = false
                 importMessage = result.created + result.updated == 0
                     ? "Non ho trovato alimenti di altre app negli ultimi 6 mesi."

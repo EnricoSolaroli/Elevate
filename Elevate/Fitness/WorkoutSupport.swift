@@ -101,7 +101,8 @@ enum Workouts {
     }
 
     /// Chiude la sessione: tiene solo le serie fatte e salva l'allenamento in Salute.
-    static func finish(_ session: WorkoutSession, context: ModelContext) {
+    static func finish(_ session: WorkoutSession, context: ModelContext,
+                       health: any HealthDataSource = HealthService.shared) {
         session.endedAt = .now
         for ex in session.exercises {
             for set in ex.sets where !set.done {
@@ -121,7 +122,7 @@ enum Workouts {
             // il Watch registra l'allenamento con la frequenza cardiaca e lo salva lui in Salute
             WatchSync.shared.sendFinish()
         } else if !session.doneSets.isEmpty {
-            Task { await HealthService.shared.saveStrengthWorkout(start: start, end: end) }
+            Task { await health.saveStrengthWorkout(start: start, end: end) }
         }
         WorkoutBroadcast.clear()
     }

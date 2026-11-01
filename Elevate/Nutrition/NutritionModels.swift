@@ -308,18 +308,22 @@ struct NutritionRecord: Sendable {
 // MARK: - Operazioni sul diario
 
 @MainActor
+/// Operazioni sul diario alimentare. Le funzioni che scrivono in Salute ricevono `health`
+/// come parametro (default: il servizio vero), così chi le chiama può passarne un altro.
 enum Diary {
-    static func add(_ food: Food, grams: Double, meal: Meal, day: Date, context: ModelContext) {
+    static func add(_ food: Food, grams: Double, meal: Meal, day: Date, context: ModelContext,
+                    health: any HealthDataSource = HealthService.shared) {
         let entry = FoodEntry(food: food, grams: grams, meal: meal, day: day)
         context.insert(entry)
         food.useCount += 1
         food.lastUsed = .now
         food.lastGrams = grams
-        writeToHealth(entry)
+        writeToHealth(entry, health: health)
         try? context.save()
     }
 
-    static func update(_ entry: FoodEntry, grams: Double, meal: Meal, context: ModelContext) {
+    static func update(_ entry: FoodEntry, grams: Double, meal: Meal, context: ModelContext,
+                       health: any HealthDataSource = HealthService.shared) {
         entry.grams = grams
         entry.meal = meal
         let calendar = Calendar.current
@@ -329,24 +333,24 @@ enum Diary {
         let id = entry.id
         let wasPending = entry.pendingHealthSync
         if !wasPending {
-            Task { await HealthService.shared.deleteNutrition(id: id) }
+            Task { await health.deleteNutrition(id: id) }
         }
-        writeToHealth(entry)
+        writeToHealth(entry, health: health)
         try? context.save()
     }
 
-    static func delete(_ entry: FoodEntry, context: ModelContext) {
+    static func delete(_ entry: FoodEntry, context: ModelContext, health: any HealthDataSource = HealthService.shared) {
         let id = entry.id
         let wasPending = entry.pendingHealthSync
         context.delete(entry)
         try? context.save()
         if !wasPending {
-            Task { await HealthService.shared.deleteNutrition(id: id) }
+            Task { await health.deleteNutrition(id: id) }
         }
     }
 
     /// Scrive in Salute solo se il momento è già passato; altrimenti la mette in attesa.
-    private static func writeToHealth(_ entry: FoodEntry) {
+    private static func writeToHealth(_ entry: FoodEntry, health: any HealthDataSource) {
         if entry.time > .now {
             entry.pendingHealthSync = true
             return
@@ -356,19 +360,19 @@ enum Diary {
         Task {
             // in caso di modifica, aspetta che la cancellazione precedente sia partita
             try? await Task.sleep(for: .milliseconds(300))
-            await HealthService.shared.saveNutrition(record)
+            await health.saveNutrition(record)
         }
     }
 
     /// Scrive in Salute gli alimenti pianificati il cui momento è arrivato.
-    static func syncPending(context: ModelContext) {
+    static func syncPending(context: ModelContext, health: any HealthDataSource = HealthService.shared) {
         let now = Date.now
         let descriptor = FetchDescriptor<FoodEntry>(predicate: #Predicate { $0.pendingHealthSync == true && $0.time <= now })
         guard let due = try? context.fetch(descriptor), !due.isEmpty else { return }
         for entry in due {
             entry.pendingHealthSync = false
             let record = entry.healthRecord
-            Task { await HealthService.shared.saveNutrition(record) }
+            Task { await health.saveNutrition(record) }
         }
         try? context.save()
     }

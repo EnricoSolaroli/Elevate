@@ -97,9 +97,10 @@ enum ExternalFoodImporter {
 
     /// Legge gli ultimi `days` giorni e crea un alimento per ogni nome diverso.
     /// Yazio non scrive i grammi in Salute: la "porzione Yazio" vale quanto la quantità che registri di solito.
-    static func importFoods(days: Int = 180, context: ModelContext) async -> Result {
+    static func importFoods(days: Int = 180, context: ModelContext,
+                            health: any HealthDataSource = HealthService.shared) async -> Result {
         let start = Calendar.current.date(byAdding: .day, value: -days, to: .now) ?? .now
-        let foods = await HealthService.shared.externalFoods(from: start, to: .now)
+        let foods = await health.externalFoods(from: start, to: .now)
         let byName = Dictionary(grouping: foods.filter { $0.nutrients.kcal > 0 }) { BaseFoodDatabase.normalize($0.name) }
 
         var created = 0, updated = 0
