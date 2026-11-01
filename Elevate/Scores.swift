@@ -138,25 +138,28 @@ enum ScoreEngine {
         return Score(value: value, factors: factors)
     }
 
-    private static func isRecent(_ date: Date) -> Bool {
-        let cal = Calendar.current
-        return cal.isDateInToday(date) || cal.isDateInYesterday(date)
+    /// Oggi o ieri rispetto a `now` (iniettato per i test).
+    private static func isRecent(_ date: Date, now: Date, calendar: Calendar) -> Bool {
+        if calendar.isDate(date, inSameDayAs: now) { return true }
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now) else { return false }
+        return calendar.isDate(date, inSameDayAs: yesterday)
     }
 
     // MARK: Sonno
 
     /// Fabbisogno di stanotte: base + 1/4 del debito degli ultimi 7 giorni (max 1 h) + extra per sforzo alto ieri.
-    static func sleepNeed(base: TimeInterval, history: [SleepNight], before date: Date, strainYesterday: Double?) -> TimeInterval {
-        let debt = sleepDebt(base: base, history: history, before: date)
+    static func sleepNeed(base: TimeInterval, history: [SleepNight], before date: Date, strainYesterday: Double?,
+                          calendar: Calendar = .current) -> TimeInterval {
+        let debt = sleepDebt(base: base, history: history, before: date, calendar: calendar)
         var need = base + min(max(debt, 0) / 4, 3600)
         if let s = strainYesterday, s > 60 { need += TimeInterval((s - 60) / 40 * 1800) }   // fino a +30 min
         return need
     }
 
     /// Debito di sonno degli ultimi 7 giorni prima di `date` (positivo = hai dormito meno del fabbisogno di base).
-    static func sleepDebt(base: TimeInterval, history: [SleepNight], before date: Date) -> TimeInterval {
-        let cal = Calendar.current
-        guard let from = cal.date(byAdding: .day, value: -7, to: date) else { return 0 }
+    static func sleepDebt(base: TimeInterval, history: [SleepNight], before date: Date,
+                          calendar: Calendar = .current) -> TimeInterval {
+        guard let from = calendar.date(byAdding: .day, value: -7, to: date) else { return 0 }
         let nights = history.filter { $0.date >= from && $0.date < date }
         guard !nights.isEmpty else { return 0 }
         return nights.reduce(0) { $0 + (base - $1.asleep) }
@@ -171,8 +174,9 @@ enum ScoreEngine {
     }
 
     static func sleep(night: SleepNight?, history: [SleepNight], need: TimeInterval,
-                      heartRate: [IntradayPoint] = [], requireRecent: Bool = true) -> Score? {
-        guard let night, !requireRecent || isRecent(night.date), night.asleep > 0 else { return nil }
+                      heartRate: [IntradayPoint] = [], requireRecent: Bool = true,
+                      now: Date = .now, calendar: Calendar = .current) -> Score? {
+        guard let night, !requireRecent || isRecent(night.date, now: now, calendar: calendar), night.asleep > 0 else { return nil }
         var factors: [ScoreFactor] = []
         let asleep = night.asleep
         let previous = history.filter { $0.date < night.date }.suffix(30)
@@ -429,10 +433,10 @@ enum ScoreEngine {
     // MARK: Energia
 
     /// Energia residua stimata: parte da sonno+recupero, scende con le ore da sveglio e con lo sforzo.
-    static func energy(recovery: Double?, sleep: Double?, strain: Double?, wakeTime: Date?) -> Double? {
+    static func energy(recovery: Double?, sleep: Double?, strain: Double?, wakeTime: Date?, now: Date = .now) -> Double? {
         guard recovery != nil || sleep != nil else { return nil }
         let start = ((recovery ?? sleep ?? 50) + (sleep ?? recovery ?? 50)) / 2
-        let awake = wakeTime.map { max(0, Date.now.timeIntervalSince($0) / 3600) } ?? 8
+        let awake = wakeTime.map { max(0, now.timeIntervalSince($0) / 3600) } ?? 8
         let decay = min(awake / 16, 1) * 0.8
         return clamp(start * (1 - decay) - (strain ?? 0) * 0.3)
     }
