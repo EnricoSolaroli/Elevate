@@ -48,11 +48,6 @@ final class HealthService {
         return Array(result ?? []).sorted { $0.name < $1.name }
     }
 
-    struct StepBreakdown {
-        var merged: Double = 0
-        var bySource: [(name: String, steps: Double)] = []
-    }
-
     /// Passi di un giorno: totale unito (come Salute) e passi di ogni singola fonte.
     func stepBreakdown(for day: Date) async -> StepBreakdown {
         let start = calendar.startOfDay(for: day)

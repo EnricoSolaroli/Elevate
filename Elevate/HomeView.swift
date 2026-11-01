@@ -497,8 +497,8 @@ struct SettingsView: View {
 
 /// Mostra quanti passi ha scritto in Salute ciascuna fonte, oggi e ieri, e il totale unito.
 struct StepSourcesView: View {
-    @State private var today = HealthService.StepBreakdown()
-    @State private var yesterday = HealthService.StepBreakdown()
+    @State private var today = StepBreakdown()
+    @State private var yesterday = StepBreakdown()
 
     var body: some View {
         List {
@@ -512,7 +512,7 @@ struct StepSourcesView: View {
         .refreshable { await load() }
     }
 
-    private func section(_ title: String, _ data: HealthService.StepBreakdown) -> some View {
+    private func section(_ title: String, _ data: StepBreakdown) -> some View {
         Section {
             HStack {
                 Text("Totale unito (come Salute)").fontWeight(.semibold)

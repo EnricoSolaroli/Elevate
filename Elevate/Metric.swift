@@ -173,6 +173,12 @@ struct IntradayPoint: Identifiable {
     var id: Date { date }
 }
 
+/// Passi di un giorno: totale unito (come Salute) e passi di ogni singola fonte.
+struct StepBreakdown {
+    var merged: Double = 0
+    var bySource: [(name: String, steps: Double)] = []
+}
+
 /// Confronto dell'ultimo valore con la media dei giorni precedenti.
 struct Baseline {
     let latest: DailyValue
