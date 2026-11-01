@@ -48,6 +48,14 @@ struct DayScores: Identifiable {
 final class ScoreHistory {
     static let shared = ScoreHistory()
 
+    /// Da dove legge i dati di Salute. Non è una vista, quindi niente Environment:
+    /// la dipendenza arriva dall'init (constructor injection). Il default è il servizio vero.
+    private let health: any HealthDataSource
+
+    init(health: any HealthDataSource = HealthService.shared) {
+        self.health = health
+    }
+
     private(set) var days: [DayScores] = []
     private(set) var loading = false
     private(set) var lastLoad: Date?
@@ -81,7 +89,7 @@ final class ScoreHistory {
         guard !loading else { return }
         loading = true
         defer { loading = false }
-        let s = HealthService.shared
+        let s = health
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
         let extra = n + 31
