@@ -2,7 +2,7 @@ import SwiftUI
 import HealthKit
 
 struct ActivityView: View {
-    @AppStorage("stepGoal") private var stepGoal: Double = 8000
+    @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
     @State private var range: RangeOption = .month
     @State private var steps: [DailyValue] = []
     @State private var energy: [DailyValue] = []

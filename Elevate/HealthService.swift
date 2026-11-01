@@ -41,8 +41,6 @@ final class HealthService {
 
     // MARK: - Fonte dei passi
 
-    static let stepSourceKey = "stepSourceBundle"
-
     /// App e dispositivi che scrivono passi in Salute.
     func stepSources() async -> [HKSource] {
         let descriptor = HKSourceQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.stepCount), predicate: nil))
@@ -76,7 +74,7 @@ final class HealthService {
 
     /// Fonte scelta nelle impostazioni (nil = come Salute, che unisce tutte le fonti).
     func preferredStepSources() async -> Set<HKSource>? {
-        let bundle = UserDefaults.standard.string(forKey: Self.stepSourceKey) ?? ""
+        let bundle = AppSettings.stepSource.value
         guard !bundle.isEmpty else { return nil }
         let match = await stepSources().filter { $0.bundleIdentifier == bundle }
         return match.isEmpty ? nil : Set(match)

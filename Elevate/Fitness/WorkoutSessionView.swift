@@ -8,13 +8,6 @@ enum SetField: Hashable {
     case repsRight(UUID)
 }
 
-/// Preferenze dell'allenamento (schermata Impostazioni).
-enum WorkoutPrefs {
-    static let keepAwake = "workoutKeepAwake"
-    static let showRIR = "workoutShowRIR"
-    static let defaultRest = "workoutDefaultRest"
-}
-
 /// Allenamento in corso, in stile Hevy.
 struct WorkoutSessionView: View {
     @Bindable var session: WorkoutSession
@@ -24,9 +17,9 @@ struct WorkoutSessionView: View {
     @Query private var library: [Exercise]
     @Query private var plannedExercises: [PlannedExercise]
 
-    @AppStorage(WorkoutPrefs.keepAwake) private var keepAwake = true
-    @AppStorage(WorkoutPrefs.showRIR) private var showRIR = true
-    @AppStorage(WorkoutPrefs.defaultRest) private var defaultRest = 90
+    @AppStorage(AppSettings.keepAwake) private var keepAwake: Bool
+    @AppStorage(AppSettings.showRIR) private var showRIR: Bool
+    @AppStorage(AppSettings.defaultRest) private var defaultRest: Int
 
     @State private var previous: [String: [LoggedSet]] = [:]
     /// Recupero condiviso con Watch e Live Activity.
@@ -1339,9 +1332,9 @@ struct ReorderSheet: View {
 }
 
 struct WorkoutSettingsSheet: View {
-    @AppStorage(WorkoutPrefs.keepAwake) private var keepAwake = true
-    @AppStorage(WorkoutPrefs.showRIR) private var showRIR = true
-    @AppStorage(WorkoutPrefs.defaultRest) private var defaultRest = 90
+    @AppStorage(AppSettings.keepAwake) private var keepAwake: Bool
+    @AppStorage(AppSettings.showRIR) private var showRIR: Bool
+    @AppStorage(AppSettings.defaultRest) private var defaultRest: Int
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

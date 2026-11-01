@@ -73,8 +73,8 @@ struct WeeklyJournalView: View {
     @Query(sort: \CalorieDayType.order) private var dayTypes: [CalorieDayType]
     private var goalsReader = GoalsReader()
 
-    @AppStorage("phaseName") private var phaseName = ""
-    @AppStorage("phaseStart") private var phaseStart: Double = 0
+    @AppStorage(AppSettings.phaseName) private var phaseName: String
+    @AppStorage(AppSettings.phaseStart) private var phaseStart: Double
 
     @State private var weeksShown = 8
     @State private var weights: [Date: Double] = [:]

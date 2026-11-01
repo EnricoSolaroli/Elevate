@@ -2,14 +2,14 @@ import SwiftUI
 
 /// Obiettivi alimentari: calorie + percentuali, oppure grammi dei macro (calorie calcolate).
 struct NutritionGoalsView: View {
-    @AppStorage("goalMode") private var mode: String = "percent"
-    @AppStorage("kcalGoal") private var kcal: Double = 2200
-    @AppStorage("carbsPct") private var carbsPct: Double = 50
-    @AppStorage("proteinPct") private var proteinPct: Double = 20
-    @AppStorage("fatPct") private var fatPct: Double = 30
-    @AppStorage("carbsGoalG") private var carbsG: Double = 275
-    @AppStorage("proteinGoalG") private var proteinG: Double = 110
-    @AppStorage("fatGoalG") private var fatG: Double = 73
+    @AppStorage(AppSettings.goalMode) private var mode: String
+    @AppStorage(AppSettings.kcalGoal) private var kcal: Double
+    @AppStorage(AppSettings.carbsPct) private var carbsPct: Double
+    @AppStorage(AppSettings.proteinPct) private var proteinPct: Double
+    @AppStorage(AppSettings.fatPct) private var fatPct: Double
+    @AppStorage(AppSettings.carbsGrams) private var carbsG: Double
+    @AppStorage(AppSettings.proteinGrams) private var proteinG: Double
+    @AppStorage(AppSettings.fatGrams) private var fatG: Double
 
     private var goals: NutritionGoals {
         mode == "grams"

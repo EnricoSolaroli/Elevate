@@ -2,14 +2,14 @@ import SwiftUI
 
 /// Legge gli obiettivi salvati (in percentuale o in grammi).
 struct GoalsReader: DynamicProperty {
-    @AppStorage("goalMode") var mode: String = "percent"
-    @AppStorage("kcalGoal") var kcal: Double = 2200
-    @AppStorage("carbsPct") var carbsPct: Double = 50
-    @AppStorage("proteinPct") var proteinPct: Double = 20
-    @AppStorage("fatPct") var fatPct: Double = 30
-    @AppStorage("carbsGoalG") var carbsG: Double = 275
-    @AppStorage("proteinGoalG") var proteinG: Double = 110
-    @AppStorage("fatGoalG") var fatG: Double = 73
+    @AppStorage(AppSettings.goalMode) var mode: String
+    @AppStorage(AppSettings.kcalGoal) var kcal: Double
+    @AppStorage(AppSettings.carbsPct) var carbsPct: Double
+    @AppStorage(AppSettings.proteinPct) var proteinPct: Double
+    @AppStorage(AppSettings.fatPct) var fatPct: Double
+    @AppStorage(AppSettings.carbsGrams) var carbsG: Double
+    @AppStorage(AppSettings.proteinGrams) var proteinG: Double
+    @AppStorage(AppSettings.fatGrams) var fatG: Double
 
     var goals: NutritionGoals {
         mode == "grams"

@@ -5,7 +5,7 @@ import Charts
 /// Calorie assunte (da Salute: Elevate, Yazio…) contro calorie bruciate (attive, oppure attive + a riposo).
 struct EnergyBalanceView: View {
     @State private var range: RangeOption = .month
-    @AppStorage("energyBalanceTotal") private var useTotal = false
+    @AppStorage(AppSettings.energyBalanceTotal) private var useTotal: Bool
     @State private var eaten: [DailyValue] = []
     @State private var active: [DailyValue] = []
     @State private var basal: [DailyValue] = []

@@ -5,10 +5,10 @@ import HealthKit
 struct BasketballGameView: View {
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("basketWarmup") private var warmup = 30.0
-    @AppStorage("basketRealMinutes") private var realMinutes = 90.0
-    @AppStorage("basketEffectiveMinutes") private var effectiveMinutes = 40.0
-    @AppStorage("basketPlayedPercent") private var playedPercent = 50.0
+    @AppStorage(AppSettings.basketWarmup) private var warmup: Double
+    @AppStorage(AppSettings.basketRealMinutes) private var realMinutes: Double
+    @AppStorage(AppSettings.basketEffectiveMinutes) private var effectiveMinutes: Double
+    @AppStorage(AppSettings.basketPlayedPercent) private var playedPercent: Double
 
     @State private var start = Calendar.current.date(byAdding: .hour, value: -2, to: .now) ?? .now
     @State private var weight: Double = 80

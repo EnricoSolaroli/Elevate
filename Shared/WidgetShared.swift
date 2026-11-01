@@ -5,9 +5,6 @@ import WidgetKit
 
 /// Ultimi valori calcolati dall'app, condivisi con i widget tramite l'App Group.
 struct WidgetSnapshot: Codable {
-    static let appGroup = "group.it.solaroli.elevate"
-    private static let key = "widgetSnapshot"
-
     var updated: Date = .distantPast
     /// Giorno a cui si riferiscono punteggi e nutrizione.
     var day: Date = .distantPast
@@ -29,10 +26,8 @@ struct WidgetSnapshot: Codable {
     var fatGoal: Double = 0
     var dayTypeName: String?
 
-    static var defaults: UserDefaults? { UserDefaults(suiteName: appGroup) }
-
     static func load() -> WidgetSnapshot {
-        guard let data = defaults?.data(forKey: key),
+        guard let data = AppSettings.widgetSnapshot.value,
               let snap = try? JSONDecoder().decode(WidgetSnapshot.self, from: data) else { return WidgetSnapshot() }
         return snap
     }
@@ -50,7 +45,7 @@ struct WidgetSnapshot: Codable {
         change(&snap)
         snap.updated = .now
         if let data = try? JSONEncoder().encode(snap) {
-            defaults?.set(data, forKey: key)
+            AppSettings.widgetSnapshot.value = data
         }
         WidgetCenter.shared.reloadAllTimelines()
     }

@@ -2,8 +2,8 @@ import SwiftUI
 import HealthKit
 
 struct HomeView: View {
-    @AppStorage("sleepNeedHours") private var sleepNeedHours: Double = 8
-    @AppStorage("stepGoal") private var stepGoal: Double = 8000
+    @AppStorage(AppSettings.sleepNeedHours) private var sleepNeedHours: Double
+    @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
 
     @State private var nights: [SleepNight] = []
     @State private var restingHR: [DailyValue] = []
@@ -440,9 +440,9 @@ struct HomeView: View {
 // MARK: - Impostazioni
 
 struct SettingsView: View {
-    @AppStorage("sleepNeedHours") private var sleepNeedHours: Double = 8
-    @AppStorage("stepGoal") private var stepGoal: Double = 8000
-    @AppStorage(HealthService.stepSourceKey) private var stepSource = ""
+    @AppStorage(AppSettings.sleepNeedHours) private var sleepNeedHours: Double
+    @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
+    @AppStorage(AppSettings.stepSource) private var stepSource: String
     @State private var sources: [HKSource] = []
     @Environment(\.dismiss) private var dismiss
 

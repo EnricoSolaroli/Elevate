@@ -87,7 +87,7 @@ final class ScoreHistory {
         let extra = n + 31
         age = s.age()
         let age = self.age
-        let base = TimeInterval((UserDefaults.standard.object(forKey: "sleepNeedHours") as? Double ?? 8) * 3600)
+        let base = TimeInterval(AppSettings.sleepNeedHours.value * 3600)
 
         async let nightsQ = s.sleepNights(days: extra)
         async let hrvQ = s.daily(.hrv, days: extra)
