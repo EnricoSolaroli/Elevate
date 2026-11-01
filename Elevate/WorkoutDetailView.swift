@@ -5,6 +5,7 @@ import Charts
 
 /// Tutti gli allenamenti di Salute (Watch, Fitbit/Google Health, Elevate…), toccabili.
 struct WorkoutsListView: View {
+    @Environment(\.health) private var health
     @State private var range: RangeOption = .month
     @State private var workouts: [HKWorkout] = []
     @State private var loaded = false
@@ -59,7 +60,7 @@ struct WorkoutsListView: View {
     }
 
     private func load() async {
-        workouts = ((try? await HealthService.shared.workouts(days: range.rawValue)) ?? []).filter { range.contains($0.startDate) }
+        workouts = ((try? await health.workouts(days: range.rawValue)) ?? []).filter { range.contains($0.startDate) }
         loaded = true
     }
 }
@@ -78,6 +79,7 @@ extension HKWorkout {
 
 /// Dettaglio di un allenamento: numeri, battito minuto per minuto, zone cardiache e serie (se registrato in Elevate).
 struct WorkoutDetailView: View {
+    @Environment(\.health) private var health
     let workout: HKWorkout
 
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt, order: .reverse)
@@ -87,7 +89,7 @@ struct WorkoutDetailView: View {
     @State private var loaded = false
 
     private var maxHR: Double {
-        Double(220 - (HealthService.shared.age() ?? 30))
+        Double(220 - (health.age() ?? 30))
     }
 
     /// Sessione di Elevate che si sovrappone a questo allenamento.
@@ -120,7 +122,7 @@ struct WorkoutDetailView: View {
         .navigationTitle(workout.workoutActivityType.italianName)
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            heart = (try? await HealthService.shared.heartRate(from: workout.startDate, to: workout.endDate, minutes: 1)) ?? []
+            heart = (try? await health.heartRate(from: workout.startDate, to: workout.endDate, minutes: 1)) ?? []
             loaded = true
         }
     }

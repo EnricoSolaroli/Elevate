@@ -6,6 +6,7 @@ import HealthKit
 // MARK: - Panoramica (stile Bevel)
 
 struct FitnessOverviewView: View {
+    @Environment(\.health) private var health
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt)
     private var sessions: [WorkoutSession]
     @Query private var library: [Exercise]
@@ -93,7 +94,7 @@ struct FitnessOverviewView: View {
         }
         .task {
             await history.refresh()
-            vo2 = (try? await HealthService.shared.daily(.vo2Max, days: 365)) ?? []
+            vo2 = (try? await health.daily(.vo2Max, days: 365)) ?? []
         }
         .refreshable { await history.load() }
     }
