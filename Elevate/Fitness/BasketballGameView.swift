@@ -4,6 +4,7 @@ import HealthKit
 /// Partita di basket giocata senza Fitbit: stima le calorie e la salva in Salute come allenamento "Basket".
 struct BasketballGameView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.health) private var health
 
     @AppStorage(AppSettings.basketWarmup) private var warmup: Double
     @AppStorage(AppSettings.basketRealMinutes) private var realMinutes: Double
@@ -85,7 +86,7 @@ struct BasketballGameView: View {
                 }
             }
             .task {
-                if let w = try? await HealthService.shared.daily(.bodyMass, days: 30).last?.value { weight = w }
+                if let w = try? await health.daily(.bodyMass, days: 30).last?.value { weight = w }
             }
         }
     }
@@ -105,7 +106,7 @@ struct BasketballGameView: View {
         saving = true
         defer { saving = false }
         do {
-            try await HealthService.shared.saveManualWorkout(
+            try await health.saveManualWorkout(
                 .basketball, start: start, end: end, activeKcal: total,
                 metadata: [HealthService.warmupMinutesKey: warmup,
                            HealthService.playedMinutesKey: onCourt])
@@ -116,3 +117,12 @@ struct BasketballGameView: View {
         }
     }
 }
+
+#if DEBUG
+// Con MockHealth il salvataggio non scrive nulla in Salute.
+#Preview {
+    BasketballGameView()
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+#endif

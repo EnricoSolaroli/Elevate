@@ -4,6 +4,7 @@ import Charts
 
 /// Calorie assunte (da Salute: Elevate, Yazio…) contro calorie bruciate (attive, oppure attive + a riposo).
 struct EnergyBalanceView: View {
+    @Environment(\.health) private var health
     @State private var range: RangeOption = .month
     @AppStorage(AppSettings.energyBalanceTotal) private var useTotal: Bool
     @State private var eaten: [DailyValue] = []
@@ -191,7 +192,7 @@ struct EnergyBalanceView: View {
     // MARK: Dati
 
     private func load() async {
-        let s = HealthService.shared
+        let s = health
         let n = range.rawValue
         async let e = s.dailySum(.dietaryEnergyConsumed, unit: .kilocalorie(), days: n)
         async let a = s.daily(.activeEnergy, days: n)
@@ -202,3 +203,17 @@ struct EnergyBalanceView: View {
         loaded = true
     }
 }
+
+#if DEBUG
+#Preview("Con dati") {
+    NavigationStack { EnergyBalanceView() }
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Senza dati") {
+    NavigationStack { EnergyBalanceView() }
+        .environment(\.health, MockHealth(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif
