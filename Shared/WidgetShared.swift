@@ -14,10 +14,11 @@ struct WidgetSnapshot: Codable {
     var sleep: Int?
     var sleepHours: Double?
     var steps: Double?
-    var stepGoal: Double = 8000
+    // Valori di riserva finché l'app non scrive lo snapshot: gli stessi default dell'app.
+    var stepGoal: Double = AppSettings.stepGoal.defaultValue
 
     var kcalEaten: Double = 0
-    var kcalTarget: Double = 2000
+    var kcalTarget: Double = AppSettings.kcalGoal.defaultValue
     var carbs: Double = 0
     var protein: Double = 0
     var fat: Double = 0
