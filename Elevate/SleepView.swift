@@ -2,6 +2,7 @@ import SwiftUI
 import Charts
 
 struct SleepView: View {
+    @Environment(\.health) private var health
     @State private var range: RangeOption = .month
     @State private var nights: [SleepNight] = []
     @State private var selectedIndex: Int?
@@ -30,7 +31,7 @@ struct SleepView: View {
     }
 
     private func load() async {
-        nights = ((try? await HealthService.shared.sleepNights(days: range.rawValue)) ?? []).filter { range.contains($0.date) }
+        nights = ((try? await health.sleepNights(days: range.rawValue)) ?? []).filter { range.contains($0.date) }
         selectedIndex = nil
     }
 
@@ -239,3 +240,18 @@ struct StageLegend: View {
         }
     }
 }
+
+// Le Preview usano MockHealth, che esiste solo in Debug: anche loro restano fuori dalla build Release.
+#if DEBUG
+#Preview("Con dati") {
+    NavigationStack { SleepView() }
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Senza dati") {
+    NavigationStack { SleepView() }
+        .environment(\.health, MockHealth(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif
