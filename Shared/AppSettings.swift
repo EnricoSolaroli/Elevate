@@ -48,15 +48,16 @@ enum AppSettings {
     static let stepSource = Setting(key: "stepSourceBundle", defaultValue: "")
 
     // MARK: Obiettivi di nutrizione
+    // Default generici: 2000 kcal ripartite 50/20/30 (i grammi corrispondono alle percentuali).
     /// "percent" = calorie + percentuali, "grams" = grammi dei macro.
     static let goalMode = Setting(key: "goalMode", defaultValue: "percent")
-    static let kcalGoal = Setting(key: "kcalGoal", defaultValue: 2200.0)
+    static let kcalGoal = Setting(key: "kcalGoal", defaultValue: 2000.0)
     static let carbsPct = Setting(key: "carbsPct", defaultValue: 50.0)
     static let proteinPct = Setting(key: "proteinPct", defaultValue: 20.0)
     static let fatPct = Setting(key: "fatPct", defaultValue: 30.0)
-    static let carbsGrams = Setting(key: "carbsGoalG", defaultValue: 275.0)
-    static let proteinGrams = Setting(key: "proteinGoalG", defaultValue: 110.0)
-    static let fatGrams = Setting(key: "fatGoalG", defaultValue: 73.0)
+    static let carbsGrams = Setting(key: "carbsGoalG", defaultValue: 250.0)
+    static let proteinGrams = Setting(key: "proteinGoalG", defaultValue: 100.0)
+    static let fatGrams = Setting(key: "fatGoalG", defaultValue: 67.0)
 
     // MARK: Allenamento
     static let keepAwake = Setting(key: "workoutKeepAwake", defaultValue: true)
@@ -64,7 +65,7 @@ enum AppSettings {
     static let defaultRest = Setting(key: "workoutDefaultRest", defaultValue: 90)
 
     // MARK: Partita di basket
-    static let basketWarmup = Setting(key: "basketWarmup", defaultValue: 30.0)
+    static let basketWarmup = Setting(key: "basketWarmup", defaultValue: 15.0)
     static let basketRealMinutes = Setting(key: "basketRealMinutes", defaultValue: 90.0)
     static let basketEffectiveMinutes = Setting(key: "basketEffectiveMinutes", defaultValue: 40.0)
     static let basketPlayedPercent = Setting(key: "basketPlayedPercent", defaultValue: 50.0)
