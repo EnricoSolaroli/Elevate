@@ -2,6 +2,7 @@ import SwiftUI
 import Charts
 
 struct HeartView: View {
+    @Environment(\.health) private var health
     @State private var range: RangeOption = .month
     @State private var day = Date.now
     @State private var intraday: [IntradayPoint] = []
@@ -51,11 +52,11 @@ struct HeartView: View {
     }
 
     private func loadDay() async {
-        intraday = (try? await HealthService.shared.intradayHeartRate(on: day)) ?? []
+        intraday = (try? await health.intradayHeartRate(on: day, minutes: 10)) ?? []
     }
 
     private func loadTrends() async {
-        let s = HealthService.shared
+        let s = health
         async let r = s.daily(.restingHR, days: range.rawValue)
         async let h = s.daily(.hrv, days: range.rawValue)
         resting = ((try? await r) ?? []).filter { range.contains($0.date) }
@@ -127,3 +128,17 @@ struct IntradayChart: View {
         .frame(height: 200)
     }
 }
+
+#if DEBUG
+#Preview("Con dati") {
+    NavigationStack { HeartView() }
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Senza dati") {
+    NavigationStack { HeartView() }
+        .environment(\.health, MockHealth(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif

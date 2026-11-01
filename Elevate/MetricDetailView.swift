@@ -18,6 +18,7 @@ extension EnvironmentValues {
 
 /// Dettaglio di una metrica: grafico interattivo, statistiche e valori giorno per giorno.
 struct MetricDetailView: View {
+    @Environment(\.health) private var health
     let metric: Metric
     var initialRange: RangeOption = .month
 
@@ -81,7 +82,7 @@ struct MetricDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if !loaded { range = initialRange } }
         .task(id: range) {
-            values = ((try? await HealthService.shared.daily(metric, days: range.rawValue)) ?? []).filter { range.contains($0.date) }
+            values = ((try? await health.daily(metric, days: range.rawValue)) ?? []).filter { range.contains($0.date) }
             loaded = true
         }
     }
@@ -103,3 +104,17 @@ struct MetricDetailView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Con dati") {
+    NavigationStack { MetricDetailView(metric: .hrv) }
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Senza dati") {
+    NavigationStack { MetricDetailView(metric: .hrv) }
+        .environment(\.health, MockHealth(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif

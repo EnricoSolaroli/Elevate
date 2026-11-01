@@ -3,6 +3,7 @@ import Charts
 
 /// Niente punteggio misterioso: per ogni segnale vedi il valore di oggi rispetto al tuo normale.
 struct RecoveryView: View {
+    @Environment(\.health) private var health
     @State private var range: RangeOption = .month
     @State private var resting: [DailyValue] = []
     @State private var hrv: [DailyValue] = []
@@ -56,7 +57,7 @@ struct RecoveryView: View {
     }
 
     private func load() async {
-        let s = HealthService.shared
+        let s = health
         let days = range.rawValue
         async let r = s.daily(.restingHR, days: days)
         async let h = s.daily(.hrv, days: days)
@@ -147,3 +148,17 @@ struct DeviationChart: View {
         .frame(height: 180)
     }
 }
+
+#if DEBUG
+#Preview("Con dati") {
+    NavigationStack { RecoveryView() }
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Senza dati") {
+    NavigationStack { RecoveryView() }
+        .environment(\.health, MockHealth(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif
