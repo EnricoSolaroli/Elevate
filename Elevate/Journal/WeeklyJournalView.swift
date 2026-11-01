@@ -65,6 +65,7 @@ func mondayOf(_ date: Date) -> Date {
 
 /// Il tuo diario giorno per giorno, raggruppato per settimana, senza doverlo scrivere a mano.
 struct WeeklyJournalView: View {
+    @Environment(\.health) private var health
     @Environment(\.modelContext) private var context
     @Query private var entries: [FoodEntry]
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }) private var sessions: [WorkoutSession]
@@ -378,7 +379,7 @@ struct WeeklyJournalView: View {
 
     private func loadHealth() async {
         let days = weeksShown * 7 + 7
-        let s = HealthService.shared
+        let s = health
         async let w = s.daily(.bodyMass, days: days)
         async let st = s.daily(.steps, days: days)
         async let wk = s.workouts(days: days)
@@ -544,6 +545,7 @@ struct PhaseSheet: View {
 // MARK: - Card per la Home
 
 struct WeekSummaryCard: View {
+    @Environment(\.health) private var health
     @Query private var entries: [FoodEntry]
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }) private var sessions: [WorkoutSession]
     @Query private var dayLogs: [DayLog]
@@ -590,6 +592,6 @@ struct WeekSummaryCard: View {
             Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .card()
-        .task { externalKcal = await HealthService.shared.externalFoods(from: mondayOf(.now), to: .now).kcalByDay }
+        .task { externalKcal = await health.externalFoods(from: mondayOf(.now), to: .now).kcalByDay }
     }
 }

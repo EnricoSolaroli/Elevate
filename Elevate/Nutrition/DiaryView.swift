@@ -95,6 +95,7 @@ struct NutritionDateBar: View {
 }
 
 struct DiaryDayView: View {
+    @Environment(\.health) private var health
     @Binding var day: Date
     @Query private var entries: [FoodEntry]
     @Environment(\.modelContext) private var context
@@ -209,11 +210,11 @@ struct DiaryDayView: View {
         .navigationTitle("Nutrizione")
         .task(id: day) {
             Diary.syncPending(context: context)
-            burned = day > .now ? nil : await HealthService.shared.total(.activeEnergy, on: day)
-            external = day > .now ? [] : await HealthService.shared.externalFoods(on: day)
+            burned = day > .now ? nil : await health.total(.activeEnergy, on: day)
+            external = day > .now ? [] : await health.externalFoods(on: day)
         }
         .refreshable {
-            external = await HealthService.shared.externalFoods(on: day)
+            external = await health.externalFoods(on: day)
         }
         .task(id: "\(day.timeIntervalSince1970)-\(entries.count)-\(Int(entries.totals.kcal))-\(external.count)") {
             guard Calendar.current.isDateInToday(day) else { return }
@@ -374,6 +375,7 @@ struct DiaryDayView: View {
 
 /// Card compatta per la Home (oggi o il giorno scelto in Home).
 struct NutritionHomeCard: View {
+    @Environment(\.health) private var health
     let day: Date
     @Query private var entries: [FoodEntry]
     private var goalsReader = GoalsReader()
@@ -416,7 +418,7 @@ struct NutritionHomeCard: View {
         }
         .card()
         .task(id: "\(day.timeIntervalSince1970)-\(entries.count)-\(Int(entries.totals.kcal))") {
-            external = await HealthService.shared.externalFoods(on: day)
+            external = await health.externalFoods(on: day)
             if Calendar.current.isDateInToday(day) { pushWidget() }
         }
     }
