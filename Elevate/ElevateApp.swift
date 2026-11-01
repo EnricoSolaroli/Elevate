@@ -30,6 +30,7 @@ struct ElevateApp: App {
 
 struct RootView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.health) private var health
     @Environment(\.scenePhase) private var scenePhase
     @State private var authorized = false
     @State private var errorMessage: String?
@@ -69,8 +70,8 @@ struct RootView: View {
         .task { await requestAccess() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active && authorized {
-                Diary.syncPending(context: context)
-                Task { await HealthService.shared.removeDuplicateWorkouts() }
+                Diary.syncPending(context: context, health: health)
+                Task { await health.removeDuplicateWorkouts(days: 14) }
                 Task { await ScoreHistory.shared.refresh() }
             }
         }
@@ -78,10 +79,10 @@ struct RootView: View {
 
     private func requestAccess() async {
         do {
-            try await HealthService.shared.requestAuthorization()
+            try await health.requestAuthorization()
             authorized = true
-            Diary.syncPending(context: context)
-            await HealthService.shared.removeDuplicateWorkouts(days: 60)
+            Diary.syncPending(context: context, health: health)
+            await health.removeDuplicateWorkouts(days: 60)
         } catch {
             errorMessage = error.localizedDescription
         }
