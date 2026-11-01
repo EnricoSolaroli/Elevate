@@ -1,0 +1,162 @@
+import SwiftUI
+import SwiftData
+
+@main
+struct ElevateApp: App {
+    private let container: ModelContainer
+
+    init() {
+        let container: ModelContainer
+        do {
+            container = try ModelContainer(for: Food.self, FoodEntry.self, Exercise.self, Program.self, ProgramDay.self,
+                                           PlannedExercise.self, WorkoutSession.self, LoggedExercise.self, LoggedSet.self,
+                                           CalorieDayType.self, DayLog.self)
+        } catch {
+            fatalError("Impossibile aprire il database: \(error)")
+        }
+        self.container = container
+        WatchSync.shared.activate(container: container)
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+        }
+        .modelContainer(container)
+    }
+}
+
+struct RootView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var authorized = false
+    @State private var errorMessage: String?
+    @State private var tab: AppTab = .home
+
+    var body: some View {
+        Group {
+            if authorized {
+                TabView(selection: $tab) {
+                    HomeView()
+                        .tabItem { Label("Home", systemImage: "house.fill") }
+                        .tag(AppTab.home)
+                    DiaryView()
+                        .tabItem { Label("Nutrizione", systemImage: "fork.knife") }
+                        .tag(AppTab.nutrition)
+                    FitnessView()
+                        .tabItem { Label("Fitness", systemImage: "dumbbell.fill") }
+                        .tag(AppTab.fitness)
+                    BiologyView()
+                        .tabItem { Label("Biologia", systemImage: "heart.text.square") }
+                        .tag(AppTab.biology)
+                }
+                .environment(\.selectTab, { tab = $0 })
+                .onOpenURL { url in
+                    // aperture dai widget: elevate://nutrition, elevate://home
+                    tab = url.host == "nutrition" ? .nutrition : .home
+                }
+            } else {
+                OnboardingView(errorMessage: errorMessage) {
+                    await requestAccess()
+                }
+            }
+        }
+        .overlay(alignment: .top) { SyncPill() }
+        .preferredColorScheme(.dark)
+        .tint(Theme.accent)
+        .task { await requestAccess() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active && authorized {
+                Diary.syncPending(context: context)
+                Task { await HealthService.shared.removeDuplicateWorkouts() }
+                Task { await ScoreHistory.shared.refresh() }
+            }
+        }
+    }
+
+    private func requestAccess() async {
+        do {
+            try await HealthService.shared.requestAuthorization()
+            authorized = true
+            Diary.syncPending(context: context)
+            await HealthService.shared.removeDuplicateWorkouts(days: 60)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
+struct OnboardingView: View {
+    let errorMessage: String?
+    let onRequest: () async -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "chart.bar.fill")
+                .font(.system(size: 56))
+                .foregroundStyle(Theme.accent)
+            Text("Elevate")
+                .font(.largeTitle.bold())
+            Text("Legge i dati da Salute (Fitbit tramite Google Health e Apple) e te li mostra in un posto solo. Niente server: i dati restano sul telefono.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+            Button("Consenti accesso a Salute") {
+                Task { await onRequest() }
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding(32)
+    }
+}
+
+
+/// Pillola in alto mentre Elevate legge i dati da Salute e ricalcola i punteggi (come Bevel).
+struct SyncPill: View {
+    private var history: ScoreHistory { ScoreHistory.shared }
+    @State private var showDone = false
+
+    var body: some View {
+        Group {
+            if history.loading {
+                pill(done: false)
+            } else if showDone {
+                pill(done: true)
+            }
+        }
+        .animation(.spring(duration: 0.35), value: history.loading)
+        .animation(.spring(duration: 0.35), value: showDone)
+        .onChange(of: history.loading) { _, loading in
+            guard !loading else { showDone = false; return }
+            showDone = true
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                showDone = false
+            }
+        }
+    }
+
+    private func pill(done: Bool) -> some View {
+        HStack(spacing: 8) {
+            if done {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.good)
+            } else {
+                ProgressView().controlSize(.small).tint(.white)
+            }
+            Text(done ? "Sincronizzazione completata" : "Sincronizzazione con Salute…")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(done ? Theme.good : .white)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 38)
+        .background(done ? Theme.good.opacity(0.18) : Theme.cardRaised, in: Capsule())
+        .overlay(Capsule().stroke(Color.white.opacity(0.08)))
+        .padding(.top, 4)
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .accessibilityLabel(done ? "Sincronizzazione completata" : "Sincronizzazione con Salute in corso")
+    }
+}

@@ -1,0 +1,2883 @@
+[
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Chest Incline",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Pectoral",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Delts Machine",
+  "muscle": "sideDelt",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Lat Machine",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Vertical Traction",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Upper Back",
+  "muscle": "rearDelt",
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Arm Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Arm Extension",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Chin/Dip Assist",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "triceps",
+   "chest"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Lower Back",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Abdominal Crunch",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Total Abdominal",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Rotary Torso",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Seated Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Prone Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Abductor",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Adductor",
+  "muscle": "adductors",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Glute",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Multi Hip",
+  "muscle": "glutes",
+  "secondary": [
+   "adductors",
+   "quads"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 700",
+  "name": "Rotary Calf",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Pectoral",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Lat Machine",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Vertical Traction",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Upper Back",
+  "muscle": "rearDelt",
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Arm Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Arm Extension",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Lower Back",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Total Abdominal",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Rotary Torso",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Seated Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Prone Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Abductor",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Adductor",
+  "muscle": "adductors",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Selection 900",
+  "name": "Pulley",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Pectoral",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Rear Delt Row",
+  "muscle": "rearDelt",
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Lat Machine",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Vertical Traction",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Arm Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Arm Extension",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Lower Back",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Total Abdominal",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Rotary Torso",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Abductor",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Adductor",
+  "muscle": "adductors",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Artis",
+  "name": "Multi Hip",
+  "muscle": "glutes",
+  "secondary": [
+   "adductors",
+   "quads"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Pectoral",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Lat Machine",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Vertical Traction",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Arm Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Arm Extension",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Lower Back",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Abdominal Crunch",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Abductor",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Adductor",
+  "muscle": "adductors",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Element+",
+  "name": "Multi Hip",
+  "muscle": "glutes",
+  "secondary": [
+   "adductors",
+   "quads"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Incline Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Wide Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Pulldown",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "T Bar Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Pullover",
+  "muscle": "lats",
+  "secondary": [
+   "chest",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Biceps Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Seated Dip",
+  "muscle": "triceps",
+  "secondary": [
+   "chest",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Linear Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Hack Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Belt Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Standing Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": true
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Deadlift",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings",
+   "lowerBack",
+   "quads",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Hip Thrust",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Standing Abductor",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": true
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Rear Kick",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": true
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Calf Press",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Technogym",
+  "line": "Pure Strength",
+  "name": "Seated Calf",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Bench Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Wide Chest",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Incline Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Super Incline Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Decline Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Lateral Raise",
+  "muscle": "sideDelt",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Front Lat Pulldown",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral High Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral D.Y. Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "T-Bar Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Pullover",
+  "muscle": "lats",
+  "secondary": [
+   "chest",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Seated Biceps",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Seated Dip",
+  "muscle": "triceps",
+  "secondary": [
+   "chest",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Seated/Standing Shrug",
+  "muscle": "traps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Abdominal/Oblique Crunch",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Hack Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "V-Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Belt Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Iso-Lateral Kneeling Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": true
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Glute Drive",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Glute Ham/Reverse Hyper",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "name": "Seated Calf Raise",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Ground Base",
+  "name": "Jammer",
+  "muscle": "fullBody",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Ground Base",
+  "name": "Squat/High Pull",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings",
+   "lowerBack",
+   "quads",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Incline Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Decline Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Front Pulldown",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral High Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Biceps Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Triceps Extension",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Abdominal Crunch",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "MTS",
+  "name": "Iso-Lateral Kneeling Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Select",
+  "name": "Pectoral Fly/Rear Deltoid",
+  "muscle": "chest",
+  "secondary": [
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Select",
+  "name": "Back Extension",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Select",
+  "name": "Hip Abduction",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Hammer Strength",
+  "line": "Select",
+  "name": "Hip Adduction",
+  "muscle": "adductors",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Vertical Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Inclined Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Pectoral Machine",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Peck Back",
+  "muscle": "chest",
+  "secondary": [
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Deltoid Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Lateral Deltoid",
+  "muscle": "sideDelt",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Lat Pulldown",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Pulley Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Rowing Machine Circular",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Curling Machine",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Triceps Machine",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Lower Back",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Abdominal Crunch",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Rotary Torso",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Horizontal Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Leg Curling",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Seated Leg Curling",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Abductor Machine",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Adductor Machine",
+  "muscle": "adductors",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Gluteus Machine",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Multi Hip",
+  "muscle": "glutes",
+  "secondary": [
+   "adductors",
+   "quads"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Panatta",
+  "line": "Fit Evo",
+  "name": "Calf Machine",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Horizontal Bench Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Vertical Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Inclined Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Middle Chest Flight Machine",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Deltoid Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Lateral Deltoids",
+  "muscle": "sideDelt",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Back Deltoids",
+  "muscle": "rearDelt",
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Lat Machine Convergent",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super High Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "T-Bar Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Pullover Machine",
+  "muscle": "lats",
+  "secondary": [
+   "chest",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Shrug Machine",
+  "muscle": "traps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Dips Press",
+  "muscle": "triceps",
+  "secondary": [
+   "chest",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Three Angles Biceps Machine",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super French Press Machine",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Leg Press 45°",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Horizontal Leg Press Dual System",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Hack Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Pendulum Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Power Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Leg Curling",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Seated Leg Curling",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Hip Thrust",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Standing Abductor",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": true
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Seated Calf",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Panatta",
+  "line": "Freeweight Special",
+  "name": "Super Calf Hack",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Deltoid Fly",
+  "muscle": "rearDelt",
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Deltoid Raise",
+  "muscle": "sideDelt",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Lat Pull Down",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Biceps Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Tricep Extension",
+  "muscle": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Low Back",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Abdominal",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Seated Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Seated Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Abductor",
+  "muscle": "glutes",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Adductor",
+  "muscle": "adductors",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Impact",
+  "name": "Standing Calf",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Incline Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Lat Pull Down",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "High Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Biceps Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Tricep Dip",
+  "muscle": "triceps",
+  "secondary": [
+   "chest",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Abdominal Crunch",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Angled Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Leverage",
+  "name": "Lying Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Plate Loaded",
+  "name": "Deadlift/Shrug",
+  "muscle": "traps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Nautilus",
+  "line": "Plate Loaded",
+  "name": "Glute Drive",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Pectoral",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Reverse Fly",
+  "muscle": "rearDelt",
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Lateral Raise",
+  "muscle": "sideDelt",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Lat Pulldown",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Row Machine",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Arm Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Dip Press",
+  "muscle": "triceps",
+  "secondary": [
+   "chest",
+   "frontDelt"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Weight Assisted Chin/Dip Combo",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "triceps",
+   "chest"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Back Extension",
+  "muscle": "lowerBack",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Ab Machine",
+  "muscle": "core",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Seated Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Prone Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Abductor and Adductor",
+  "muscle": "adductors",
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "machine",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Total Hip",
+  "muscle": "glutes",
+  "secondary": [
+   "adductors",
+   "quads"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Impulse",
+  "line": "IT95",
+  "name": "Glute Machine",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "unilateral": true
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "triceps",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Incline Chest Press",
+  "muscle": "chest",
+  "secondary": [
+   "frontDelt",
+   "triceps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Shoulder Press",
+  "muscle": "frontDelt",
+  "secondary": [
+   "triceps",
+   "sideDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Pulldown",
+  "muscle": "lats",
+  "secondary": [
+   "biceps",
+   "rearDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Low Row",
+  "muscle": "lats",
+  "secondary": [
+   "rearDelt",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Bicep Curl",
+  "muscle": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Tricep Dip",
+  "muscle": "triceps",
+  "secondary": [
+   "chest",
+   "frontDelt"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Leg Press",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Hack Squat",
+  "muscle": "quads",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Leg Extension",
+  "muscle": "quads",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Leg Curl",
+  "muscle": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Rear Kick",
+  "muscle": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "plateLoaded",
+  "unilateral": true
+ },
+ {
+  "brand": "Impulse",
+  "line": "Sterling",
+  "name": "Seated Calf Raise",
+  "muscle": "calves",
+  "secondary": [],
+  "equipment": "plateLoaded",
+  "unilateral": false
+ }
+]

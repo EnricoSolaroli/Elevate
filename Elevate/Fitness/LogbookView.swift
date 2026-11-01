@@ -1,0 +1,560 @@
+import SwiftUI
+import SwiftData
+import Charts
+
+/// Storico degli allenamenti conclusi.
+struct LogbookView: View {
+    @Environment(\.modelContext) private var context
+    @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt, order: .reverse)
+    private var sessions: [WorkoutSession]
+
+    var body: some View {
+        if sessions.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(Theme.textSecondary)
+                Text("Nessun allenamento ancora").font(.headline)
+                Text("Quando termini un allenamento lo trovi qui.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            List {
+                ForEach(sessions) { session in
+                    NavigationLink {
+                        SessionDetailView(session: session)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(session.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalized)
+                                .font(.caption)
+                                .foregroundStyle(Theme.textSecondary)
+                            Text(session.title).font(.headline)
+                            Text("\(formatDuration(session.duration)) · \(session.doneSets.count) serie · \(Int(session.volume)) kg")
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(Theme.textSecondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .listRowBackground(Theme.card)
+                }
+                .onDelete { offsets in
+                    for i in offsets { context.delete(sessions[i]) }
+                    try? context.save()
+                }
+            }
+            .scrollContentBackground(.hidden)
+        }
+    }
+}
+
+struct SessionDetailView: View {
+    let session: WorkoutSession
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    detailStat(formatDuration(session.duration), "durata")
+                    detailStat("\(session.doneSets.count)", "serie")
+                    detailStat("\(Int(session.volume))", "kg di volume")
+                }
+                .card()
+                if !session.programName.isEmpty {
+                    Text("Programma: \(session.programName)")
+                        .font(.caption)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                ForEach(session.sortedExercises) { exercise in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(exercise.name).font(.headline)
+                        if exercise.isSwapped {
+                            Label("Al posto di \(exercise.originalName)", systemImage: "arrow.triangle.2.circlepath")
+                                .font(.caption).foregroundStyle(Theme.sleep)
+                        }
+                        if let change = session.orderChange(for: exercise) {
+                            Label("Fatto per \(change.actual)° invece che per \(change.planned)°", systemImage: "arrow.up.arrow.down")
+                                .font(.caption).foregroundStyle(Theme.warning)
+                        }
+                        if !exercise.sessionNote.isEmpty {
+                            Label(exercise.sessionNote, systemImage: "doc.text")
+                                .font(.caption).foregroundStyle(Theme.textSecondary)
+                        }
+                        ForEach(exercise.sortedSets) { set in
+                            HStack {
+                                Text("Serie \(set.index + 1)").foregroundStyle(Theme.textSecondary)
+                                Spacer()
+                                Text(set.label).monospacedDigit()
+                                if let e = set.estimated1RM {
+                                    Text("1RM ~\(formatKg(e.rounded()))")
+                                        .font(.caption2)
+                                        .foregroundStyle(Theme.textSecondary)
+                                        .frame(width: 90, alignment: .trailing)
+                                }
+                            }
+                            .font(.subheadline)
+                            if !set.note.isEmpty {
+                                Label(set.note, systemImage: "text.bubble")
+                                    .font(.caption).foregroundStyle(Theme.textSecondary)
+                            }
+                        }
+                    }
+                    .card()
+                }
+            }
+            .padding()
+        }
+        .background(Theme.background)
+        .navigationTitle(session.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .renameSession(session)
+    }
+
+    private func detailStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.title2.bold()).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Progressi
+
+struct WeekVolume: Identifiable {
+    let week: Date
+    let volume: Double
+    let sessions: Int
+    var id: Date { week }
+}
+
+struct GroupSets: Identifiable {
+    let group: MuscleGroup
+    let sets: Int
+    var id: String { group.rawValue }
+}
+
+struct FitnessProgressView: View {
+    @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt)
+    private var sessions: [WorkoutSession]
+    @Query private var library: [Exercise]
+
+    var body: some View {
+        if sessions.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "chart.bar").font(.largeTitle).foregroundStyle(Theme.textSecondary)
+                Text("Ancora nessun dato").font(.headline)
+                Text("Dopo i primi allenamenti qui vedi volume, serie per muscolo e progressi per esercizio.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.textSecondary)
+                    .padding(.horizontal, 32)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    thisWeek
+                    volumeChart
+                    Text("Esercizi").sectionTitle()
+                    ForEach(exerciseKeys, id: \.self) { key in
+                        NavigationLink {
+                            ExerciseProgressView(key: key, name: name(for: key))
+                        } label: {
+                            exerciseRow(key)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding()
+            }
+        }
+    }
+
+    private var startOfWeek: Date {
+        let calendar = Calendar.current
+        let weekday = calendar.component(.weekday, from: .now)
+        return calendar.date(byAdding: .day, value: -((weekday + 5) % 7), to: calendar.startOfDay(for: .now)) ?? .now
+    }
+
+    private var thisWeek: some View {
+        let week = sessions.filter { $0.startedAt >= startOfWeek }
+        var counts: [MuscleGroup: Int] = [:]
+        for s in week {
+            for ex in s.exercises {
+                let group = library.first { $0.key == ex.exerciseKey }?.muscle.group ?? .total
+                counts[group, default: 0] += ex.sets.filter(\.done).count
+            }
+        }
+        let rows = MuscleGroup.allCases.compactMap { g in counts[g].map { GroupSets(group: g, sets: $0) } }
+        let maxSets = max(rows.map(\.sets).max() ?? 1, 1)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Questa settimana").font(.headline)
+                Spacer()
+                Text("\(week.count) allenamenti").font(.subheadline).foregroundStyle(Theme.textSecondary)
+            }
+            if rows.isEmpty {
+                Text("Nessuna serie ancora questa settimana.").font(.subheadline).foregroundStyle(Theme.textSecondary)
+            }
+            ForEach(rows) { row in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(row.group.rawValue).font(.subheadline)
+                        Spacer()
+                        Text("\(row.sets) serie").font(.subheadline.weight(.semibold)).monospacedDigit()
+                    }
+                    ProgressBar(fraction: Double(row.sets) / Double(maxSets), color: row.group.color)
+                }
+            }
+        }
+        .card()
+    }
+
+    private var weeklyVolumes: [WeekVolume] {
+        let calendar = Calendar.current
+        var map: [Date: (Double, Int)] = [:]
+        for s in sessions {
+            let weekday = calendar.component(.weekday, from: s.startedAt)
+            let monday = calendar.date(byAdding: .day, value: -((weekday + 5) % 7), to: calendar.startOfDay(for: s.startedAt)) ?? s.startedAt
+            let current = map[monday] ?? (0, 0)
+            map[monday] = (current.0 + s.volume, current.1 + 1)
+        }
+        return map.map { WeekVolume(week: $0.key, volume: $0.value.0, sessions: $0.value.1) }
+            .sorted { $0.week < $1.week }
+            .suffix(12)
+            .map { $0 }
+    }
+
+    private var volumeChart: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Volume settimanale").font(.headline)
+            Text("Somma di carico × ripetizioni di tutte le serie.")
+                .font(.caption)
+                .foregroundStyle(Theme.textSecondary)
+            Chart(weeklyVolumes) { w in
+                BarMark(x: .value("Settimana", w.week, unit: .weekOfYear), y: .value("kg", w.volume))
+                    .foregroundStyle(FitnessColors.accent.gradient)
+            }
+            .frame(height: 180)
+        }
+        .card()
+    }
+
+    /// Esercizi con storico, dal più recente.
+    private var exerciseKeys: [String] {
+        var seen = Set<String>()
+        var keys: [String] = []
+        for s in sessions.reversed() {
+            for ex in s.sortedExercises {
+                for k in [ex.exerciseKey, ex.originalExerciseKey] where !k.isEmpty && !seen.contains(k) {
+                    seen.insert(k)
+                    keys.append(k)
+                }
+            }
+        }
+        return keys
+    }
+
+    private func name(for key: String) -> String {
+        library.first { $0.key == key }?.fullName
+            ?? sessions.lazy.flatMap(\.exercises).first { $0.exerciseKey == key }?.name
+            ?? sessions.lazy.flatMap(\.exercises).first { $0.originalExerciseKey == key }?.originalName
+            ?? "Esercizio"
+    }
+
+    private func exerciseRow(_ key: String) -> some View {
+        let history = sessions.compactMap { s -> Double? in
+            s.exercises.filter { $0.exerciseKey == key }.compactMap(\.bestEstimated1RM).max()
+        }
+        let last = history.last
+        let first = history.first
+        let swaps = sessions.reduce(0) { n, s in n + s.exercises.filter { $0.originalExerciseKey == key && $0.exerciseKey != key }.count }
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name(for: key)).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                Text("\(history.count) sessioni" + (last.map { " · 1RM stimato \(formatKg($0.rounded()))" } ?? ""))
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                if swaps > 0 {
+                    Text("sostituito \(swaps) \(swaps == 1 ? "volta" : "volte")")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.warning)
+                }
+            }
+            Spacer()
+            if let last, let first, history.count > 1 {
+                let diff = last - first
+                Text("\(diff >= 0 ? "+" : "−")\(formatKg(abs(diff).rounded()))")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(diff >= 0 ? Theme.good : Theme.warning)
+            }
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
+        }
+        .card(padding: 14)
+    }
+}
+
+enum PointKind: String, CaseIterable {
+    case normal = "Come da scheda"
+    case reordered = "Ordine diverso"
+    case substitute = "Al posto di un altro"
+
+    var color: Color {
+        switch self {
+        case .normal: return FitnessColors.accent
+        case .reordered: return Theme.warning
+        case .substitute: return Theme.sleep
+        }
+    }
+}
+
+struct ExercisePoint: Identifiable {
+    let date: Date
+    let estimated1RM: Double
+    let topWeight: Double
+    let volume: Double
+    let sets: [String]
+    let kind: PointKind
+    let detail: String?
+    var id: Date { date }
+}
+
+struct SwapEvent: Identifiable {
+    let date: Date
+    let substitute: String
+    var id: Date { date }
+}
+
+/// Andamento di un esercizio, con i giorni in cui l'hai sostituito o fatto in un ordine diverso.
+struct ExerciseProgressView: View {
+    let key: String
+    let name: String
+
+    @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt)
+    private var sessions: [WorkoutSession]
+    @Query private var library: [Exercise]
+    @State private var musclesTarget: Exercise?
+    @State private var selected: Date?
+
+    private var points: [ExercisePoint] {
+        sessions.compactMap { s -> ExercisePoint? in
+            let entries = s.exercises.filter { $0.exerciseKey == key }
+            let sets = entries.flatMap(\.sortedSets).filter(\.done)
+            guard let best = sets.compactMap(\.estimated1RM).max() else { return nil }
+            let top = sets.compactMap(\.weight).max() ?? 0
+            let volume = sets.reduce(0) { $0 + $1.volume }
+            var kind = PointKind.normal
+            var detail: String?
+            if let swapped = entries.first(where: \.isSwapped) {
+                kind = .substitute
+                detail = "Al posto di \(swapped.originalName)"
+            } else if let entry = entries.first, let change = s.orderChange(for: entry) {
+                kind = .reordered
+                detail = "Fatto per \(change.actual)° invece che per \(change.planned)°"
+            }
+            return ExercisePoint(date: s.startedAt, estimated1RM: best, topWeight: top, volume: volume,
+                                 sets: sets.map(\.label), kind: kind, detail: detail)
+        }
+    }
+
+    /// Sessioni della routine in cui questo esercizio è stato sostituito con un altro.
+    private var swapOuts: [SwapEvent] {
+        sessions.compactMap { s -> SwapEvent? in
+            guard let ex = s.exercises.first(where: { $0.originalExerciseKey == key && $0.exerciseKey != key }) else { return nil }
+            return SwapEvent(date: s.startedAt, substitute: ex.name)
+        }
+    }
+
+    private func nearest(to date: Date, in data: [ExercisePoint]) -> ExercisePoint? {
+        data.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+    }
+
+    var body: some View {
+        let data = points
+        let swaps = swapOuts
+        let picked = selected.flatMap { nearest(to: $0, in: data) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("1RM stimato").font(.headline)
+                    Text("Serie migliore di ogni sessione (formula di Epley). Tocca il grafico per i dettagli.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.textSecondary)
+                    if data.isEmpty {
+                        Text("Ancora nessuna serie registrata per questo esercizio.")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.textSecondary)
+                    } else {
+                        Chart {
+                            ForEach(data) { p in
+                                LineMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
+                                    .foregroundStyle(FitnessColors.accent.opacity(0.6))
+                                PointMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
+                                    .foregroundStyle(by: .value("Tipo", p.kind.rawValue))
+                                    .symbol(by: .value("Tipo", p.kind.rawValue))
+                                    .symbolSize(70)
+                            }
+                            ForEach(swaps) { e in
+                                RuleMark(x: .value("Data", e.date))
+                                    .foregroundStyle(Theme.textSecondary.opacity(0.6))
+                                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                            }
+                            if let picked {
+                                RuleMark(x: .value("Data", picked.date))
+                                    .foregroundStyle(.white.opacity(0.4))
+                            }
+                        }
+                        .chartForegroundStyleScale(domain: PointKind.allCases.map(\.rawValue),
+                                                   range: PointKind.allCases.map(\.color))
+                        .chartYScale(domain: .automatic(includesZero: false))
+                        .chartXSelection(value: $selected)
+                        .frame(height: 220)
+
+                        if !swaps.isEmpty {
+                            Label("Linee tratteggiate: giorni in cui l'hai sostituito", systemImage: "arrow.triangle.2.circlepath")
+                                .font(.caption)
+                                .foregroundStyle(Theme.textSecondary)
+                        }
+                    }
+                    if let picked {
+                        pointDetail(picked)
+                    }
+                }
+                .card()
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Carico massimo").font(.headline)
+                    Chart(data) { p in
+                        BarMark(x: .value("Data", p.date, unit: .day), y: .value("kg", p.topWeight))
+                            .foregroundStyle(by: .value("Tipo", p.kind.rawValue))
+                    }
+                    .chartForegroundStyleScale(domain: PointKind.allCases.map(\.rawValue),
+                                               range: PointKind.allCases.map(\.color))
+                    .chartLegend(.hidden)
+                    .frame(height: 160)
+                }
+                .card()
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Storico").font(.headline)
+                    ForEach(timeline) { row in
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack {
+                                Text(row.date.formatted(.dateTime.weekday(.abbreviated).day().month().year()))
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.textSecondary)
+                                Spacer()
+                                Text(row.value).font(.subheadline).monospacedDigit()
+                            }
+                            if let note = row.note {
+                                Label(note, systemImage: row.icon)
+                                    .font(.caption)
+                                    .foregroundStyle(row.color)
+                            }
+                        }
+                        Divider().overlay(Theme.separator)
+                    }
+                }
+                .card()
+            }
+            .padding()
+        }
+        .background(Theme.background)
+        .navigationTitle(name)
+        .toolbar {
+            if let ex = library.first(where: { $0.key == key }) {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { musclesTarget = ex } label: { Image(systemName: "figure.strengthtraining.traditional") }
+                        .accessibilityLabel("Modifica muscoli")
+                }
+            }
+        }
+        .sheet(item: $musclesTarget) { ex in ExerciseMusclesEditor(exercise: ex) }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func pointDetail(_ p: ExercisePoint) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(p.date.formatted(.dateTime.weekday(.wide).day().month())).font(.subheadline.weight(.semibold))
+                Spacer()
+                Text("1RM ~\(formatKg(p.estimated1RM.rounded()))").font(.subheadline.weight(.semibold)).monospacedDigit()
+            }
+            Text(p.sets.joined(separator: "  ·  ")).font(.caption).foregroundStyle(Theme.textSecondary)
+            if let detail = p.detail {
+                Text(detail).font(.caption).foregroundStyle(p.kind.color)
+            }
+        }
+        .padding(10)
+        .background(Theme.cardRaised, in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    struct TimelineRowData: Identifiable {
+        let id = UUID()
+        let date: Date
+        let value: String
+        let note: String?
+        let icon: String
+        let color: Color
+    }
+
+    /// Sessioni fatte + sessioni in cui l'hai sostituito, dalla più recente.
+    private var timeline: [TimelineRowData] {
+        let done = points.map { p in
+            TimelineRowData(date: p.date,
+                            value: "max \(formatKg(p.topWeight)) · 1RM ~\(formatKg(p.estimated1RM.rounded()))",
+                            note: p.detail,
+                            icon: p.kind == .substitute ? "arrow.triangle.2.circlepath" : "arrow.up.arrow.down",
+                            color: p.kind.color)
+        }
+        let swapped = swapOuts.map { e in
+            TimelineRowData(date: e.date, value: "non fatto",
+                            note: "Sostituito con \(e.substitute)",
+                            icon: "arrow.triangle.2.circlepath",
+                            color: Theme.textSecondary)
+        }
+        return (done + swapped).sorted { $0.date > $1.date }
+    }
+}
+
+// MARK: - Rinomina allenamento
+
+/// Matita nella barra in alto per dare un nome libero a un allenamento fatto.
+struct RenameSessionModifier: ViewModifier {
+    let session: WorkoutSession
+    @Environment(\.modelContext) private var context
+    @State private var showing = false
+    @State private var name = ""
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        name = session.title
+                        showing = true
+                    } label: {
+                        Image(systemName: "pencil")
+                    }
+                    .accessibilityLabel("Rinomina allenamento")
+                }
+            }
+            .alert("Rinomina allenamento", isPresented: $showing) {
+                TextField("Nome dell'allenamento", text: $name)
+                Button("Annulla", role: .cancel) {}
+                Button("Salva") {
+                    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !trimmed.isEmpty else { return }
+                    session.title = trimmed
+                    try? context.save()
+                }
+            }
+    }
+}
+
+extension View {
+    func renameSession(_ session: WorkoutSession) -> some View {
+        modifier(RenameSessionModifier(session: session))
+    }
+}

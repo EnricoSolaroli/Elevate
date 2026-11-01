@@ -1,0 +1,61 @@
+# Elevate
+
+App iOS personale che legge i dati da **Salute** (Fitbit Air tramite Google Health + iPhone/Apple Watch)
+e li mostra in modo più compatto e leggibile. Solo lettura, niente server: i dati restano sul telefono.
+
+## Schermate
+Tutto è toccabile: tessere e biomarcatori della Home aprono il grafico della metrica, la card Nutrizione apre la scheda Nutrizione, gli eventi della giornata aprono Sonno/Attività, i grafici mostrano il valore del punto toccato.
+
+- **Home** (stile Bevel) – tre anelli Sforzo · Recupero · Sonno (tocca un anello per vedere da cosa dipende il punteggio), frase di coaching, "Monitor della salute" (FR, FCR, VFC, SpO₂, Temp, Sonno con giudizio rispetto al tuo normale), sequenza temporale della giornata, biomarcatori con tendenza a 90 giorni. Ingranaggio in alto: fabbisogno di sonno e obiettivo passi.
+- **Diario settimanale** (Home → "Questa settimana", oppure icona calendario in Nutrizione): per ogni settimana peso medio (e differenza dalla precedente), calorie medie vs obiettivo, sgarri, passi medi, allenamenti fatti/previsti; giorno per giorno peso, calorie, allenamenti di Elevate e altri da Salute (bici, cardio…), ✅, sgarro e note. Il peso arriva da Salute (bilancia). Tocca un giorno per sgarro, calorie a mano, tipo di giornata e nota. "Copia come nota" genera il testo nel formato del tuo diario con la media. Icona bandiera: fase (cut/bulk) e numerazione delle settimane.
+- **Obiettivo calorico per tipo di giornata**: Nutrizione → 🎯 → "Obiettivi diversi per tipo di giornata" (es. Allenamento 2300, Cardio 2000, Refeed 2800; proteine e grassi fissi, carboidrati calcolati). Ogni routine della scheda ha il suo tipo, e c'è un tipo per i giorni di riposo; nel giorno di Nutrizione puoi cambiarlo a mano.
+- **Biologia** – dettagli di Sonno, Cuore, Attività e Recupero con grafici a 7 / 30 / 90 giorni.
+- **Nutrizione** (stile Yazio, solo inserimento alimenti) – riepilogo con anello "Rimanenti", mangiate/bruciate e barre dei macro; Colazione, Pranzo, Cena, Spuntini con il loro obiettivo; aggiunta tramite ricerca su Open Food Facts, codice a barre, Recenti / Preferiti / Frequenti o "Crea" alimento dall'etichetta; **Alimenti base** (265 alimenti senza codice a barre: frutta, verdura, pasta e riso crudi/cotti, carne, pesce, formaggi…, valori Ciqual 2025 ANSES) con ricerca istantanea e sfoglia per categoria; inserimento anche per i giorni futuri (vanno in Salute quando arriva l'ora del pasto); quantità in grammi o porzioni; "Dettagli" con tutti i nutrienti. Ogni alimento viene salvato anche in Salute (calorie, macro, fibre, zuccheri, grassi saturi, sodio). Obiettivi (icona bersaglio): calorie + percentuali oppure grammi dei macro con calorie calcolate.
+- **Fitness** (stile Hevy) – schermata Allenamento con "Inizia un allenamento vuoto" e i programmi come cartelle di routine (▾ nome, OGGI sulla routine del giorno, "Avvia la routine"). Allenamento in corso: Durata/Volume/Serie, per ogni esercizio *Recupero* (ruota) e *Nota*, colonne SERIE · PRECEDENTE · KG · RIPETIZIONI · RIR · ✓, scorri a sinistra per eliminare una serie, menu ⋮ con **Riordina**, **Sostituisci**, Rimuovi; timer manuale in alto; Impostazioni (timer predefinito, schermo acceso, RIR) e Abbandona. **Note** di 3 tipi: fissata all'esercizio (sempre), fissata alla routine (quell'esercizio in quella scheda), solo questo allenamento. A fine allenamento, se hai **sostituito esercizi o cambiato l'ordine**, ti chiede se aggiornare la routine. **Progressi** per esercizio con punti colorati (come da scheda / ordine diverso / al posto di un altro), linee tratteggiate nei giorni in cui è stato sostituito, storico con le note dei cambi; grafici toccabili. Per ogni esercizio della scheda: ripetizioni min–max e RIR obiettivo generali oppure **diversi per ogni serie**; RIR registrato per serie (0–5) con **Cedimento** oltre RIR 0. Libreria di ~150 esercizi, programmi settimanali o a ciclo, con durata in settimane o **senza scadenza**, logbook, volume settimanale e serie per muscolo.
+
+### Come sono calcolati i punteggi
+- **Sonno**: durata vs fabbisogno (50%), efficienza (20%), profondo+REM (20%), regolarità dell'orario (10%).
+- **Recupero**: HRV vs tua media 30 gg (50%), frequenza a riposo vs media (30%), punteggio sonno (20%).
+- **Sforzo**: minuti nelle 5 zone di frequenza (riserva cardiaca, età da Salute) pesati ×1…×5; senza frequenza usa le calorie attive.
+
+## Apple Watch e Live Activity
+- **Apple Watch** (target *ElevateWatch Watch App*): quando avvii una routine sull'iPhone compare la serie da fare; carico e ripetizioni con la Digital Crown, RIR/Cedimento, ✓ Fatto; recupero a schermo intero con vibrazione; lista esercizi ("Fai questo ora"); frequenza cardiaca, calorie e Termina. A fine allenamento è il Watch a salvarlo in Salute con il battito.
+- **Live Activity** (target *ElevateWidgetsExtension*): esercizio e serie in corso, conto alla rovescia del recupero o durata, sulla schermata di blocco e nella Dynamic Island.
+- Installazione sul Watch: Modalità sviluppatore attiva sull'orologio, schema "ElevateWatch Watch App" con il Watch come destinazione, ▶︎.
+
+## Prima di tutto: far arrivare il Fitbit in Salute
+App **Google Health** sull'iPhone → impostazioni → Apple Salute → attiva la condivisione (servono la versione 5.05 o successiva e i permessi per sonno, parametri vitali, passi e allenamenti).
+
+## Installare sull'iPhone
+1. Apri `Elevate.xcodeproj` con Xcode 16 o successivo.
+2. Clicca sul progetto **Elevate** → target **Elevate** → *Signing & Capabilities* → *Team*: scegli il tuo Apple ID (aggiungilo da Xcode → Settings → Accounts se non c'è).
+   - Se dice che il bundle identifier è già in uso, cambialo (es. `it.solaroli.enrico.elevate`).
+   - Controlla che compaia la capability **HealthKit** (è già nel file entitlements).
+3. Collega l'iPhone col cavo, sceglilo in alto come destinazione e premi ▶︎ (Cmd+R).
+4. Sull'iPhone la prima volta: Impostazioni → Generali → VPN e gestione dispositivi → autorizza il tuo profilo sviluppatore. Su iOS 16+ attiva anche Impostazioni → Privacy e sicurezza → **Modalità sviluppatore**.
+5. Apri Elevate → *Consenti accesso a Salute* → attiva tutte le categorie.
+
+Con un Apple ID gratuito l'app scade dopo 7 giorni: basta ricollegare il telefono e premere di nuovo ▶︎.
+Con l'Apple Developer Program (99 €/anno) dura un anno.
+
+## Se il progetto non si apre
+Xcode → File → New → Project → iOS App (SwiftUI, nome Elevate), poi trascina dentro i file `.swift` della cartella `Elevate/`,
+aggiungi la capability HealthKit e in Info la chiave *Privacy – Health Share Usage Description*.
+
+## Struttura del codice
+- `HealthService.swift` – tutte le query HealthKit (valori giornalieri, FC a blocchi, notti di sonno, allenamenti)
+- `Metric.swift` – metriche, unità, formati, colori, statistiche
+- `Sleep.swift` – modello delle fasi del sonno
+- `Components.swift` – riquadri, grafici e righe di statistiche riutilizzabili
+- `*View.swift` – le cinque schermate
+
+
+## Punteggi (modello Bevel) — 30 ottobre 2026
+- `Scores.swift`: motore riscritto. Sonno = 60% durata su fabbisogno dinamico (base + ¼ debito 7 gg + extra sforzo) + profondo/REM vs tuo normale, efficienza, calo FC notturno, regolarità. Recupero = posizione nella tua storia (percentile+z) di HRV 45%, FC riposo 30%, respirazione 10%, temperatura 5%, sonno 10%. Sforzo = carico logaritmico da minuti per zona (pesi 1/2/4/7/10) + kcal attive, con intervallo ottimale 0,466–0,886 × recupero. Stress = (FC−FCriposo)/FCriposo×68 corretto con HRV, allenamenti esclusi; fasce <25/25–50/>50. Energia stimata.
+- `ScoreHistory.swift`: calcola gli ultimi 95 giorni (una sola query FC a 10 min) → Home, calendari, trend.
+- `ScoreViews.swift`: dettaglio punteggio stile Bevel (anello, 2 stat, coaching, "da cosa dipende", cronologia, trend con fascia normale, (i) spiegazione), calendario mensile ad anelli, card Stress + barra Energia in Home, grafico stress giornaliero.
+
+## Fitness → Panoramica (stile Bevel) — 30 ottobre 2026
+- `Fitness/TrainingLoad.swift`: carico cardiaco (dal carico interno di sforzo ÷ 6) e muscolare (4 punti/serie × intensità RIR), acuto 7 gg vs cronico 42 gg, stati Calibrazione/Insufficiente/Vicino al picco/Mantenimento/Produttivo/Affaticato/Eccessivo, ottimale 0,8–1,3 × cronico; recupero per gruppo muscolare (fatica esponenziale τ 60/45/34 h, capacità settimanale); focus cardio e zone 0–5 sugli allenamenti del periodo.
+- `Fitness/FitnessOverviewView.swift`: striscia settimana, due quadranti del carico, card cardio (attività, kcal, VO₂max, focus, zone), card forza (set, volume, recupero muscolare), dettagli con grafico carico/fascia ottimale, figura fronte/retro colorata, lista muscoli.
+- Dettaglio allenamento: distribuzione del carico muscolare della sessione.
