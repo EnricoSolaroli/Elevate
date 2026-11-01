@@ -94,6 +94,12 @@
 			path = "ElevateWatch Watch App";
 			sourceTree = "<group>";
 		};
+		D94B6D173097AF7A0091BBC3 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+			usesTabs = 0;
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -128,6 +134,7 @@
 			children = (
 				D948119E30934D6600B05D17 /* ElevateWatch-Watch-App-Info.plist */,
 				A1B2C3D4E5F6000000000010 /* Elevate.entitlements */,
+				D94B6D173097AF7A0091BBC3 /* Shared */,
 				A1B2C3D4E5F6000000000002 /* Elevate */,
 				D948117C30934B9300B05D17 /* ElevateWidgets */,
 				D948119330934C5A00B05D17 /* ElevateWatch Watch App */,
@@ -176,6 +183,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				A1B2C3D4E5F6000000000002 /* Elevate */,
+				D94B6D173097AF7A0091BBC3 /* Shared */,
 			);
 			name = Elevate;
 			packageProductDependencies = (
@@ -198,6 +206,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				D948117C30934B9300B05D17 /* ElevateWidgets */,
+				D94B6D173097AF7A0091BBC3 /* Shared */,
 			);
 			name = ElevateWidgetsExtension;
 			packageProductDependencies = (

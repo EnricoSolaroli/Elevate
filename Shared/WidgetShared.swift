@@ -1,7 +1,7 @@
 import Foundation
 import WidgetKit
 
-// ⚠️ File identico in Elevate/WidgetShared.swift e ElevateWidgets/WidgetShared.swift: se lo cambi, cambia entrambi.
+// Unico file condiviso tra app e widget: la cartella Shared/ è sincronizzata con entrambi i target.
 
 /// Ultimi valori calcolati dall'app, condivisi con i widget tramite l'App Group.
 struct WidgetSnapshot: Codable {
