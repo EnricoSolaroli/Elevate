@@ -1,0 +1,47 @@
+# Elevate — istruzioni per Claude
+
+App iOS personale (SwiftUI, HealthKit, SwiftData) che sto rendendo adatta a un pubblico generale.
+Sono uno studente di ingegneria informatica: oltre al codice voglio capire cosa fai e perché.
+Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
+
+## Struttura
+- Target: **Elevate** (app iPhone), **ElevateWidgetsExtension** (widget + Live Activity), **ElevateWatch Watch App**, **ElevateTests** (Swift Testing).
+- `Shared/` è compilata sia nell'app sia nei widget. Contiene `AppSettings.swift`, l'unico punto in cui sono definite chiavi, default e archivio delle impostazioni.
+- `Elevate/Data/`: `HealthDataSource` (protocolli del livello dati), iniettato con `@Environment(\.health)` nelle viste e con parametri o init con default altrove. `MockHealth` (solo DEBUG) serve per le Preview. `HealthService.shared` compare solo nella composition root (`ElevateApp`) e nei default: non aggiungerne altri usi.
+- Logica pura e testabile: `Scores.swift`, `ScoreHistory.swift`, `Fitness/TrainingLoad.swift`.
+- `_old/`, `_pending/`, `_frames/` sono archivi esclusi da git: non toccarli.
+
+## Compilare e testare
+- Simulatori disponibili: `xcrun simctl list devices available` (scegli un iPhone recente e usa lo stesso per tutta la sessione).
+- Build: `xcodebuild -project Elevate.xcodeproj -scheme Elevate -destination 'platform=iOS Simulator,name=<iPhone>' build`
+- Test: stesso comando con `test` al posto di `build`. Per un solo test: `-only-testing:ElevateTests/<Suite>/<test>`
+- Widget: `-scheme ElevateWidgetsExtension`. Release: aggiungi `-configuration Release`.
+- Per non intasare il contesto, filtra l'output (es. `2>&1 | grep -E "error:|warning:|Test.*(passed|failed)|\*\* (BUILD|TEST)" | head -80`).
+- Dopo ogni modifica compila da solo e correggi gli errori di compilazione senza chiedermelo. Quando dici "compila" o "i test passano", deve essere perché li hai eseguiti, non perché lo supponi.
+
+## Regole di lavoro
+1. Una fase alla volta. Prima del codice dammi il piano: file toccati, cosa cambia, alternative scartate e perché. Aspetta il mio OK.
+2. Refactoring e comportamento nuovo vanno in commit separati. In un refactoring l'app deve fare esattamente le stesse cose.
+3. Passi piccoli, un commit per passo, con messaggio in italiano. Prima di ogni commit mostrami un riassunto del diff. Il push lo faccio io, salvo che te lo chieda.
+4. Per ogni passo spiegami in 3–4 righe il concetto di ingegneria del software che c'è dietro e cosa guardare nel diff.
+5. NON cambiare mai le stringhe delle chiavi di UserDefaults né i modelli SwiftData in modo incompatibile: sul mio iPhone ci sono dati veri. Se serve una migrazione, fermati e spiegami.
+6. Dimmi quali ipotesi fai sui dati (cosa succede se un valore manca).
+7. Se trovi un bug o un comportamento strano mentre fai altro, non correggerlo di nascosto: annotalo in `TODO.md` e dimmelo.
+8. Preferisci la soluzione semplice: niente astrazioni o codice "per il futuro" se oggi non servono (YAGNI), a meno che costino quasi zero.
+9. Le cose che vanno provate a mano sul telefono (permessi di Salute, Watch, widget, dati reali) dimmele in un elenco alla fine del passo.
+
+## Test (fase 3 e successive)
+- Swift Testing (`import Testing`, `@testable import Elevate`), istante fisso e calendario gregoriano con fuso Europe/Rome.
+- Test di proprietà dove possibile (range, monotonia, casi limite). Per i valori esatti (caratterizzazione) il valore atteso si ricava ESEGUENDO il codice attuale, mai calcolandolo a mano.
+- Un test che fallisce in modo inatteso non autorizza a cambiare il codice di produzione: si annota in TODO.md e si decide con me.
+
+## Fasi
+- [x] 0 Git e GitHub
+- [x] 1 Impostazioni centralizzate (`AppSettings`)
+- [x] 2 Livello dati (`HealthDataSource`, Environment, MockHealth)
+- [ ] 3 Test: target ElevateTests, tempo iniettato in Scores.swift, test di Scores.swift, poi TrainingLoad.swift
+- [ ] 4 Dividere i file troppo grandi (WorkoutSessionView ~1.700 righe, ScoreViews ~1.000), comportamento invariato
+- [ ] 5 Dati mancanti: cosa succede a ogni punteggio senza wearable, senza Watch di notte, senza VFC o data di nascita; messaggi non legati a Fitbit/Google Health; valori iniziali scritti a mano (es. "Nuovo tipo" in DayTypesView: 2200 kcal / 150 g / 70 g)
+- [ ] 6 Onboarding per utenti nuovi (saltabile per me)
+- [ ] 7 Localizzazione: testi separati dalla logica, String Catalog, inglese
+- [ ] (opzionale, dopo la 3) Tipi nostri al posto di HKWorkout/HKSource nel protocollo dati
