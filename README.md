@@ -1,4 +1,5 @@
 # Elevate
+Elevate your STANDARD
 
 App iOS personale che legge i dati da **Salute** (Fitbit Air tramite Google Health + iPhone/Apple Watch)
 e li mostra in modo più compatto e leggibile. Solo lettura, niente server: i dati restano sul telefono.
