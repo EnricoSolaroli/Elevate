@@ -21,6 +21,13 @@
 			remoteGlobalIDString = D948117530934B9300B05D17;
 			remoteInfo = ElevateWidgetsExtension;
 		};
+		D94B6DAA309803570091BBC3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1B2C3D4E5F6000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B2C3D4E5F6000000000006;
+			remoteInfo = Elevate;
+		};
 		E1E2E3E4E5E6000000000002 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A1B2C3D4E5F6000000000009 /* Project object */;
@@ -63,6 +70,7 @@
 		D948117A30934B9300B05D17 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		D948119230934C5A00B05D17 /* ElevateWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ElevateWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D948119E30934D6600B05D17 /* ElevateWatch-Watch-App-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "ElevateWatch-Watch-App-Info.plist"; sourceTree = "<group>"; };
+		D94B6DA6309803570091BBC3 /* ElevateTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ElevateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -100,6 +108,11 @@
 			sourceTree = "<group>";
 			usesTabs = 0;
 		};
+		D94B6DA7309803570091BBC3 /* ElevateTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ElevateTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -126,6 +139,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D94B6DA3309803570091BBC3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -138,6 +158,7 @@
 				A1B2C3D4E5F6000000000002 /* Elevate */,
 				D948117C30934B9300B05D17 /* ElevateWidgets */,
 				D948119330934C5A00B05D17 /* ElevateWatch Watch App */,
+				D94B6DA7309803570091BBC3 /* ElevateTests */,
 				D948117730934B9300B05D17 /* Frameworks */,
 				A1B2C3D4E5F6000000000005 /* Products */,
 			);
@@ -149,6 +170,7 @@
 				A1B2C3D4E5F6000000000001 /* Elevate.app */,
 				D948117630934B9300B05D17 /* ElevateWidgetsExtension.appex */,
 				D948119230934C5A00B05D17 /* ElevateWatch Watch App.app */,
+				D94B6DA6309803570091BBC3 /* ElevateTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -237,6 +259,29 @@
 			productReference = D948119230934C5A00B05D17 /* ElevateWatch Watch App.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D94B6DA5309803570091BBC3 /* ElevateTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D94B6DAC309803570091BBC3 /* Build configuration list for PBXNativeTarget "ElevateTests" */;
+			buildPhases = (
+				D94B6DA2309803570091BBC3 /* Sources */,
+				D94B6DA3309803570091BBC3 /* Frameworks */,
+				D94B6DA4309803570091BBC3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D94B6DAB309803570091BBC3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				D94B6DA7309803570091BBC3 /* ElevateTests */,
+			);
+			name = ElevateTests;
+			packageProductDependencies = (
+			);
+			productName = ElevateTests;
+			productReference = D94B6DA6309803570091BBC3 /* ElevateTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -244,7 +289,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
+				LastSwiftUpdateCheck = 2710;
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					A1B2C3D4E5F6000000000006 = {
@@ -255,6 +300,10 @@
 					};
 					D948119130934C5A00B05D17 = {
 						CreatedOnToolsVersion = 27.0;
+					};
+					D94B6DA5309803570091BBC3 = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = A1B2C3D4E5F6000000000006;
 					};
 				};
 			};
@@ -275,6 +324,7 @@
 				A1B2C3D4E5F6000000000006 /* Elevate */,
 				D948117530934B9300B05D17 /* ElevateWidgetsExtension */,
 				D948119130934C5A00B05D17 /* ElevateWatch Watch App */,
+				D94B6DA5309803570091BBC3 /* ElevateTests */,
 			);
 		};
 /* End PBXProject section */
@@ -295,6 +345,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D948119030934C5A00B05D17 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D94B6DA4309803570091BBC3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -325,6 +382,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D94B6DA2309803570091BBC3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -332,6 +396,11 @@
 			isa = PBXTargetDependency;
 			target = D948117530934B9300B05D17 /* ElevateWidgetsExtension */;
 			targetProxy = D948118630934B9400B05D17 /* PBXContainerItemProxy */;
+		};
+		D94B6DAB309803570091BBC3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B2C3D4E5F6000000000006 /* Elevate */;
+			targetProxy = D94B6DAA309803570091BBC3 /* PBXContainerItemProxy */;
 		};
 		E1E2E3E4E5E6000000000003 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -696,6 +765,76 @@
 			};
 			name = Release;
 		};
+		D94B6DAD309803570091BBC3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PN9UHP6L67;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = it.solaroli.elevate.ElevateTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Elevate.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Elevate";
+			};
+			name = Debug;
+		};
+		D94B6DAE309803570091BBC3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PN9UHP6L67;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = it.solaroli.elevate.ElevateTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Elevate.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Elevate";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -731,6 +870,15 @@
 			buildConfigurations = (
 				D948119B30934C5B00B05D17 /* Debug */,
 				D948119C30934C5B00B05D17 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D94B6DAC309803570091BBC3 /* Build configuration list for PBXNativeTarget "ElevateTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D94B6DAD309803570091BBC3 /* Debug */,
+				D94B6DAE309803570091BBC3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
