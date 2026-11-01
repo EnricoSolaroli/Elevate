@@ -21,6 +21,8 @@ struct ElevateApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // unico punto in cui si sceglie l'implementazione vera dei dati di Salute
+                .environment(\.health, HealthService.shared)
         }
         .modelContainer(container)
     }
