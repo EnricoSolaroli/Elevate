@@ -2,6 +2,7 @@ import SwiftUI
 import HealthKit
 
 struct ActivityView: View {
+    @Environment(\.health) private var health
     @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
     @State private var range: RangeOption = .month
     @State private var steps: [DailyValue] = []
@@ -73,7 +74,7 @@ struct ActivityView: View {
     }
 
     private func load() async {
-        let s = HealthService.shared
+        let s = health
         let days = range.rawValue
         async let st = s.daily(.steps, days: days)
         async let e = s.daily(.activeEnergy, days: days)
@@ -121,3 +122,17 @@ struct WorkoutRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Con dati") {
+    NavigationStack { ActivityView() }
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Senza dati") {
+    NavigationStack { ActivityView() }
+        .environment(\.health, MockHealth(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif

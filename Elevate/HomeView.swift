@@ -2,6 +2,7 @@ import SwiftUI
 import HealthKit
 
 struct HomeView: View {
+    @Environment(\.health) private var health
     @AppStorage(AppSettings.sleepNeedHours) private var sleepNeedHours: Double
     @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
 
@@ -392,7 +393,7 @@ struct HomeView: View {
     // MARK: Caricamento
 
     private func load() async {
-        let s = HealthService.shared
+        let s = health
         async let scoresTask: Void = history.refresh()
         age = s.age()
 
@@ -445,6 +446,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.stepSource) private var stepSource: String
     @State private var sources: [HKSource] = []
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.health) private var health
 
     var body: some View {
         NavigationStack {
@@ -480,7 +482,7 @@ struct SettingsView: View {
             .background(Theme.background)
             .task {
                 var seen = Set<String>()
-                sources = await HealthService.shared.stepSources().filter { seen.insert($0.bundleIdentifier).inserted }
+                sources = await health.stepSources().filter { seen.insert($0.bundleIdentifier).inserted }
             }
             .navigationTitle("Impostazioni")
             .navigationBarTitleDisplayMode(.inline)
@@ -497,6 +499,7 @@ struct SettingsView: View {
 
 /// Mostra quanti passi ha scritto in Salute ciascuna fonte, oggi e ieri, e il totale unito.
 struct StepSourcesView: View {
+    @Environment(\.health) private var health
     @State private var today = StepBreakdown()
     @State private var yesterday = StepBreakdown()
 
@@ -534,7 +537,16 @@ struct StepSourcesView: View {
     }
 
     private func load() async {
-        today = await HealthService.shared.stepBreakdown(for: .now)
-        yesterday = await HealthService.shared.stepBreakdown(for: Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now)
+        today = await health.stepBreakdown(for: .now)
+        yesterday = await health.stepBreakdown(for: Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now)
     }
 }
+
+// HomeView non ha Preview: usa anche SwiftData e ScoreHistory, che non sono ancora iniettabili.
+#if DEBUG
+#Preview("Fonti dei passi") {
+    NavigationStack { StepSourcesView() }
+        .environment(\.health, MockHealth())
+        .preferredColorScheme(.dark)
+}
+#endif
