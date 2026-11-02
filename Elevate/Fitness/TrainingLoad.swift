@@ -59,6 +59,9 @@ struct TrainingLoad {
     /// Sessioni negli ultimi 42 giorni e nelle ultime 4 settimane.
     let sessions42: Int
     let sessions28: Int
+    /// "Adesso" e calendario del calcolo (iniettati per i test): dati e istante restano coerenti.
+    var now: Date = .now
+    var calendar: Calendar = .current
 
     private static func mean(_ values: ArraySlice<DailyValue>) -> Double { values.map(\.value).mean ?? 0 }
 
@@ -68,24 +71,25 @@ struct TrainingLoad {
     func chronic(at date: Date) -> Double { Self.mean(window(ending: date, days: 42)) }
 
     private func window(ending date: Date, days: Int) -> ArraySlice<DailyValue> {
-        let cal = Calendar.current
-        let end = cal.startOfDay(for: date)
-        guard let start = cal.date(byAdding: .day, value: -(days - 1), to: end) else { return [] }
+        let end = calendar.startOfDay(for: date)
+        guard let start = calendar.date(byAdding: .day, value: -(days - 1), to: end) else { return [] }
         let slice = daily.filter { $0.date >= start && $0.date <= end }
         return slice[...]
     }
 
-    var acute: Double { acute(at: .now) }
-    var chronic: Double { chronic(at: .now) }
+    var acute: Double { acute(at: now) }
+    var chronic: Double { chronic(at: now) }
     var isCalibrating: Bool { sessions42 < 10 || sessions28 == 0 || chronic < 1 }
 
     /// Intervallo consigliato: 0,8–1,3 × carico cronico.
-    func optimal(at date: Date = .now) -> ClosedRange<Double> {
+    func optimal() -> ClosedRange<Double> { optimal(at: now) }
+    func optimal(at date: Date) -> ClosedRange<Double> {
         let c = max(chronic(at: date), 1)
         return (c * 0.8).rounded()...(c * 1.3).rounded()
     }
 
-    func state(at date: Date = .now) -> LoadState {
+    func state() -> LoadState { state(at: now) }
+    func state(at date: Date) -> LoadState {
         if isCalibrating { return .calibration }
         let c = chronic(at: date)
         guard c > 0 else { return .calibration }
@@ -94,10 +98,9 @@ struct TrainingLoad {
 
     /// Giorni per stato negli ultimi `days` giorni (per la "ripartizione").
     func distribution(days: Int = 30) -> [(LoadState, Int)] {
-        let cal = Calendar.current
         var counts: [LoadState: Int] = [:]
         for i in 0..<days {
-            guard let d = cal.date(byAdding: .day, value: -i, to: .now) else { continue }
+            guard let d = calendar.date(byAdding: .day, value: -i, to: now) else { continue }
             counts[state(at: d), default: 0] += 1
         }
         return LoadState.allCases.map { ($0, counts[$0] ?? 0) }
@@ -106,25 +109,26 @@ struct TrainingLoad {
 
 enum TrainingLoadEngine {
     /// Carico cardio di un giorno dai punteggi di sforzo (il carico interno in punti, diviso 6).
-    static func cardioLoad(from history: [DayScores]) -> TrainingLoad {
+    static func cardioLoad(from history: [DayScores], now: Date = .now, calendar: Calendar = .current) -> TrainingLoad {
         let daily = history.map { d -> DailyValue in
             let value = d.strain?.value ?? 0
             let load = value >= 99.9 ? 1500 : -300 * log(1 - value / 100)
             return DailyValue(date: d.date, value: load / 6)
         }
-        let cal = Calendar.current
-        let d42 = cal.date(byAdding: .day, value: -42, to: .now) ?? .now
-        let d28 = cal.date(byAdding: .day, value: -28, to: .now) ?? .now
+        let d42 = calendar.date(byAdding: .day, value: -42, to: now) ?? now
+        let d28 = calendar.date(byAdding: .day, value: -28, to: now) ?? now
         let all = history.flatMap(\.workouts).filter { $0.duration >= 600 }
         return TrainingLoad(daily: daily,
                             sessions42: all.filter { $0.startDate >= d42 }.count,
-                            sessions28: all.filter { $0.startDate >= d28 }.count)
+                            sessions28: all.filter { $0.startDate >= d28 }.count,
+                            now: now, calendar: calendar)
     }
 
     /// Carico muscolare di un giorno: 4 punti per serie dura, scalati con il RIR.
-    static func muscularLoad(sessions: [WorkoutSession], days: Int) -> TrainingLoad {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
+    static func muscularLoad(sessions: [WorkoutSession], days: Int,
+                             now: Date = .now, calendar: Calendar = .current) -> TrainingLoad {
+        let cal = calendar
+        let today = cal.startOfDay(for: now)
         var map: [Date: Double] = [:]
         for s in sessions {
             let day = cal.startOfDay(for: s.startedAt)
@@ -134,12 +138,13 @@ enum TrainingLoadEngine {
         let daily = (0..<days).reversed().compactMap { i -> DailyValue? in
             cal.date(byAdding: .day, value: -i, to: today).map { DailyValue(date: $0, value: map[$0] ?? 0) }
         }
-        let d42 = cal.date(byAdding: .day, value: -42, to: .now) ?? .now
-        let d28 = cal.date(byAdding: .day, value: -28, to: .now) ?? .now
+        let d42 = cal.date(byAdding: .day, value: -42, to: now) ?? now
+        let d28 = cal.date(byAdding: .day, value: -28, to: now) ?? now
         let done = sessions.filter { !$0.doneSets.isEmpty }
         return TrainingLoad(daily: daily,
                             sessions42: done.filter { $0.startedAt >= d42 }.count,
-                            sessions28: done.filter { $0.startedAt >= d28 }.count)
+                            sessions28: done.filter { $0.startedAt >= d28 }.count,
+                            now: now, calendar: calendar)
     }
 }
 
@@ -229,9 +234,10 @@ enum MuscleRecoveryEngine {
         return list
     }
 
-    static func compute(sessions: [WorkoutSession], library: [Exercise], at now: Date = .now) -> [MuscleRecovery] {
+    static func compute(sessions: [WorkoutSession], library: [Exercise], at now: Date = .now,
+                        calendar: Calendar = .current) -> [MuscleRecovery] {
         let byKey = Dictionary(library.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
-        let cal = Calendar.current
+        let cal = calendar
         let from42 = cal.date(byAdding: .day, value: -42, to: now) ?? now
         let from7 = cal.date(byAdding: .day, value: -7, to: now) ?? now
 
