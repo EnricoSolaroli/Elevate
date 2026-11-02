@@ -9,6 +9,9 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   gli allenamenti sono sempre `[]`. Restano scoperti la stima dei minuti dalla durata (partite inserite a mano,
   allenamenti senza battito) e l'esclusione degli allenamenti dallo stress. Si potrà coprire quando il protocollo
   dati userà tipi nostri al posto di `HKWorkout` (fase opzionale dopo la 3).
+- **Etichetta della fascia di stress incoerente.** `StressResult.level` dice "Medio" per 25–50, mentre la
+  spiegazione dello stress (`ScoreKind.explanation`) e `stressCoaching` dicono "moderato". Da uniformare,
+  probabilmente con la localizzazione (fase 7). Fotografato da `CharacterizationTests/typicalStress`.
 
 ## Risolti
 
