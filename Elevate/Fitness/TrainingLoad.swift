@@ -30,7 +30,7 @@ enum LoadState: String, CaseIterable, Identifiable {
         let what = cardio ? "forma cardiovascolare" : "forza"
         switch self {
         case .calibration:
-            return "Elevate calibra il carico in base alla cronologia recente dei tuoi allenamenti. Servono almeno 10 sessioni nelle ultime 6 settimane, con attività nelle ultime 4. Per risultati più precisi registra ogni allenamento."
+            return "Elevate calibra il carico in base alla cronologia recente dei tuoi allenamenti. Servono almeno 10 sessioni nelle ultime 6 settimane, con attività nelle ultime 4 e almeno 4 settimane di dati. Per risultati più precisi registra ogni allenamento."
         case .insufficient: return "La tua \(what) è in calo ed è il momento di aumentare l'intensità degli allenamenti."
         case .nearPeak: return "Hai raggiunto il massimo della \(what) e hai recuperato bene: è il momento ideale per una prestazione."
         case .maintenance: return "Il tuo allenamento mantiene il tuo attuale livello di \(what)."
@@ -54,7 +54,8 @@ enum LoadState: String, CaseIterable, Identifiable {
 
 /// Carico di allenamento (cardio o muscolare) nel tempo.
 struct TrainingLoad {
-    /// Punti di carico per giorno (tutti i giorni, anche a 0).
+    /// Punti di carico per giorno, dal primo giorno con dati (anche a 0). I giorni prima mancano:
+    /// non sono carico zero, e le medie usano solo i giorni presenti nella finestra.
     let daily: [DailyValue]
     /// Sessioni negli ultimi 42 giorni e nelle ultime 4 settimane.
     let sessions42: Int
@@ -80,8 +81,11 @@ struct TrainingLoad {
     var acute: Double { acute(at: now) }
     var chronic: Double { chronic(at: now) }
     var isCalibrating: Bool { isCalibrating(at: now) }
-    /// Le sessioni sono contate solo per `now`; il carico cronico è quello della data.
-    func isCalibrating(at date: Date) -> Bool { sessions42 < 10 || sessions28 == 0 || chronic(at: date) < 1 }
+    /// Le sessioni sono contate solo per `now`; dati e carico cronico sono quelli della data:
+    /// servono almeno 28 giorni di dati nella finestra di 42.
+    func isCalibrating(at date: Date) -> Bool {
+        sessions42 < 10 || sessions28 == 0 || window(ending: date, days: 42).count < 28 || chronic(at: date) < 1
+    }
 
     /// Intervallo consigliato: 0,8–1,3 × carico cronico.
     func optimal() -> ClosedRange<Double> { optimal(at: now) }
@@ -110,7 +114,9 @@ struct TrainingLoad {
 enum TrainingLoadEngine {
     /// Carico cardio di un giorno dai punteggi di sforzo (il carico interno in punti, diviso 6).
     static func cardioLoad(from history: [DayScores], now: Date = .now, calendar: Calendar = .current) -> TrainingLoad {
-        let daily = history.map { d -> DailyValue in
+        // i giorni prima del primo sforzo calcolato mancano (non sono carico zero)
+        let first = history.filter { $0.strain != nil }.map(\.date).min()
+        let daily = history.filter { d in first.map { d.date >= $0 } ?? false }.map { d -> DailyValue in
             let value = d.strain?.value ?? 0
             let load = value >= 99.9 ? 1500 : -300 * log(1 - value / 100)
             return DailyValue(date: d.date, value: load / 6)
@@ -135,12 +141,14 @@ enum TrainingLoadEngine {
             let points = s.doneSets.reduce(0.0) { $0 + 4 * $1.fatigueWeight }
             map[day, default: 0] += points
         }
+        // i giorni prima della prima sessione con serie fatte mancano (non sono carico zero)
+        let done = sessions.filter { !$0.doneSets.isEmpty }
+        let first = done.map { cal.startOfDay(for: $0.startedAt) }.min()
         let daily = (0..<days).reversed().compactMap { i -> DailyValue? in
             cal.date(byAdding: .day, value: -i, to: today).map { DailyValue(date: $0, value: map[$0] ?? 0) }
-        }
+        }.filter { d in first.map { d.date >= $0 } ?? false }
         let d42 = cal.date(byAdding: .day, value: -42, to: now) ?? now
         let d28 = cal.date(byAdding: .day, value: -28, to: now) ?? now
-        let done = sessions.filter { !$0.doneSets.isEmpty }
         return TrainingLoad(daily: daily,
                             sessions42: done.filter { $0.startedAt >= d42 }.count,
                             sessions28: done.filter { $0.startedAt >= d28 }.count,

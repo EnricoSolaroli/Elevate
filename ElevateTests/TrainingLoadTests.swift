@@ -211,14 +211,21 @@ struct TrainingLoadTests {
 
     // MARK: cardioLoad
 
-    @Test func cardioLoadFromStrain() {
-        let days = [nil, 0, 30, 60, 99.9, 100].enumerated().map { i, strain in
-            Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: i - 5, to: today)!, strain: strain)
+    @Test func cardioLoadFromStrain() throws {
+        let days = [nil, nil, 0, 30, nil, 60, 99.9, 100].enumerated().map { i, strain in
+            Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: i - 7, to: today)!, strain: strain)
         }
         let values = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar).daily.map(\.value)
-        #expect(values[0] == 0 && values[1] == 0)
+        // i due giorni senza sforzo prima del primo dato mancano; quello dopo vale 0 (fase 5, vedi TODO)
+        try #require(values.count == 6)
+        #expect(values[0] == 0 && values[2] == 0)
         #expect(values[4] == 250 && values[5] == 250)
-        #expect(isMonotonic(values, increasing: true))
+        #expect(values[1] > 0 && values[3] > values[1] && values[4] > values[3])
+    }
+
+    @Test func cardioLoadWithoutAnyStrainIsEmpty() {
+        let days = (0..<10).map { Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: -$0, to: today)!, strain: nil) }
+        #expect(TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar).daily.isEmpty)
     }
 
     @Test func cardioLoadWithoutWorkoutsIsCalibrating() {
@@ -231,12 +238,56 @@ struct TrainingLoadTests {
 
     // MARK: muscularLoad
 
-    @Test(arguments: [1, 30, 60])
-    func muscularLoadHasOneValuePerDayEndingToday(days: Int) throws {
-        let l = TrainingLoadEngine.muscularLoad(sessions: [], days: days, now: Fixtures.now, calendar: Fixtures.calendar)
-        #expect(l.daily.count == days)
+    @Test func muscularLoadWithoutSessionsIsEmpty() {
+        #expect(TrainingLoadEngine.muscularLoad(sessions: [], days: 60, now: Fixtures.now, calendar: Fixtures.calendar).daily.isEmpty)
+    }
+
+    @Test(arguments: [(60, 20, 21), (60, 59, 60), (30, 45, 30), (1, 5, 1)])
+    func muscularLoadStartsAtTheFirstSession(days: Int, firstSessionDaysAgo: Int, expectedCount: Int) throws {
+        let store = try FitnessStore()
+        let bench = store.exercise("bench", .chest)
+        let sessions = [
+            store.session(at: Fixtures.daysAgo(firstSessionDaysAgo + 3), [(bench, FitnessStore.sets(3, .init(done: false)))]),
+            store.session(at: Fixtures.daysAgo(firstSessionDaysAgo), [(bench, FitnessStore.sets(3))]),
+        ]
+        let l = TrainingLoadEngine.muscularLoad(sessions: sessions, days: days, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(l.daily.count == expectedCount)
         #expect(l.daily.last?.date == today)
-        #expect(l.daily.allSatisfy { $0.value == 0 })
+    }
+
+    // MARK: giorni mancanti prima del primo dato
+
+    @Test func missingDaysDoNotLowerTheAverages() {
+        // 20 giorni di dati a 30: senza gli zeri prima del primo dato, acuto e cronico valgono 30
+        let l = load(Array(repeating: 30.0, count: 20))
+        #expect(abs(l.acute - 30) < 1e-9 && abs(l.chronic - 30) < 1e-9)
+    }
+
+    @Test(arguments: [(27, LoadState.calibration), (28, .maintenance), (42, .maintenance)])
+    func calibratingUntilTwentyEightDaysOfData(days: Int, expected: LoadState) {
+        #expect(load(Array(repeating: 30.0, count: days)).state() == expected)
+    }
+
+    /// Utente nuovo con mesi di storia in Salute: lo sforzo c'è già per i 370 giorni di ScoreHistory, quindi il
+    /// cardio non è in calibrazione; il carico muscolare (sessioni registrate nell'app da 20 giorni) sì.
+    /// Le sessioni cardio vengono dagli HKWorkout, che nei test non si creano: qui sono date a mano (vedi TODO).
+    @Test func newUserWithHealthHistoryHasCardioButNotMuscularLoad() throws {
+        let days = (0..<ScoreHistory.historyDays).reversed().map {
+            Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: -$0, to: today)!, strain: 45)
+        }
+        let cardio = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar)
+        let cardioWithWorkouts = TrainingLoad(daily: cardio.daily, sessions42: 14, sessions28: 9,
+                                              now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(cardio.daily.count == ScoreHistory.historyDays)
+        #expect(cardioWithWorkouts.state() == .maintenance)
+        #expect(cardioWithWorkouts.distribution(days: 30).first { $0.0 == .calibration }?.1 == 0)
+
+        let store = try FitnessStore()
+        let squat = store.exercise("squat", .quads)
+        let sessions = stride(from: 20, through: 1, by: -2).map { store.session(at: Fixtures.daysAgo($0), [(squat, FitnessStore.sets(4))]) }
+        let muscular = TrainingLoadEngine.muscularLoad(sessions: sessions, days: 60, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(muscular.sessions42 == 10 && muscular.sessions28 == 10)
+        #expect(muscular.state() == .calibration)
     }
 
     @Test func muscularLoadIsFourPointsPerSetTimesFatigue() throws {

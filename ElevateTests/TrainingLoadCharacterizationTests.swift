@@ -13,8 +13,8 @@ private func close(_ a: Double?, _ b: Double) -> Bool {
 @Suite("Valori esatti del fitness")
 @MainActor
 struct TrainingLoadCharacterizationTests {
-    /// Push/pull/legs per 6 settimane, un giorno di riposo ogni 4, alle 18:00; oggi niente.
-    private func pushPullLegs(_ store: FitnessStore) -> (sessions: [WorkoutSession], library: [Exercise]) {
+    /// Push/pull/legs da `startDaysAgo` giorni (6 settimane), un giorno di riposo ogni 4, alle 18:00; oggi niente.
+    private func pushPullLegs(_ store: FitnessStore, startDaysAgo: Int = 42) -> (sessions: [WorkoutSession], library: [Exercise]) {
         let bench = store.exercise("bench", .chest, secondary: [.triceps, .frontDelt])
         let press = store.exercise("press", .frontDelt, secondary: [.triceps])
         let pulldown = store.exercise("pulldown", .lats, secondary: [.biceps])
@@ -28,7 +28,7 @@ struct TrainingLoadCharacterizationTests {
         ]
         var sessions: [WorkoutSession] = []
         var next = 0
-        for back in stride(from: 42, through: 1, by: -1) where back % 4 != 0 {
+        for back in stride(from: startDaysAgo, through: 1, by: -1) where back % 4 != 0 {
             sessions.append(store.session(at: Fixtures.daysAgo(back), days[next % 3]))
             next += 1
         }
@@ -62,9 +62,20 @@ struct TrainingLoadCharacterizationTests {
         #expect(close(l.chronic, 21.023809523809533))
         #expect(l.optimal() == 17...27)
         #expect(l.state() == .maintenance)
-        // ordine di LoadState.allCases; i giorni "eccessivi" vengono dagli zeri prima dell'inizio del programma
-        // nella finestra di 42 giorni (comportamento attuale, vedi TODO su isCalibrating)
-        #expect(l.distribution(days: 30).map(\.1) == [0, 0, 1, 2, 8, 4, 15])
+        // ordine di LoadState.allCases: i 14 giorni con meno di 4 settimane di dati sono "Calibrazione"
+        // (prima della regola sui giorni mancanti erano [0, 0, 1, 2, 8, 4, 15], con 15 giorni "eccessivi")
+        #expect(l.distribution(days: 30).map(\.1) == [14, 0, 4, 8, 4, 0, 0])
+    }
+
+    /// Storia lunga (120 giorni): la regola sui giorni mancanti non cambia niente.
+    /// Valori ricavati eseguendo il codice prima della regola.
+    @Test func longPushPullLegsMuscularLoad() throws {
+        let store = try FitnessStore()
+        let (sessions, _) = pushPullLegs(store, startDaysAgo: 120)
+        let l = TrainingLoadEngine.muscularLoad(sessions: sessions, days: 121, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(l.state() == .maintenance)
+        #expect(l.optimal() == 17...27)
+        #expect(l.distribution(days: 30).map(\.1) == [0, 0, 7, 15, 8, 0, 0])
     }
 
     /// Sforzo che sale per 3 settimane (20 → 60) e poi una settimana dura (80).

@@ -25,13 +25,16 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   Caso simile: se l'esercizio di una sessione non è più nella libreria (es. personalizzato ed eliminato),
   `LoggedExercise` ha solo la chiave e le sue serie non contano più nel recupero né in `sets`/`volume`
   (fotografato da `MuscleRecoveryTests/unknownExerciseCountsNothing`).
-- **I giorni prima del primo dato contano come zero nel carico di allenamento.** Le medie acuta (7 gg) e
-  cronica (42 gg) includono i giorni prima del primo allenamento o del primo sforzo come carico 0: per un
-  utente nuovo il carico cronico è sottostimato e lo stato risulta "eccessivo" per settimane (nel
-  push/pull/legs di `TrainingLoadCharacterizationTests` 15 giorni su 30). Regola proposta: quei giorni
-  sono mancanti, non zero. In attesa di decisione.
+- **Fase 5: giorni senza sforzo dopo il primo dato nel carico cardio.** Un giorno senza punteggio di sforzo
+  (es. Watch dimenticato) vale carico 0 nelle medie acuta e cronica. Per lo stesso principio dei giorni prima
+  del primo dato dovrebbe essere mancante, ma va deciso insieme agli altri dati mancanti (fase 5).
 
 ## Risolti
+
+- ~~**I giorni prima del primo dato contavano come zero nel carico di allenamento.**~~ Le medie acuta e
+  cronica includevano come carico 0 i giorni prima del primo allenamento o del primo sforzo: per un utente
+  nuovo lo stato risultava "eccessivo" per settimane. Ora quei giorni mancano da `daily` e la calibrazione
+  richiede almeno 28 giorni di dati nella finestra di 42.
 
 - ~~**`TrainingLoad.state(at:)` usava la calibrazione di oggi per ogni giorno.**~~ `isCalibrating` guardava il
   carico cronico di `now`: un giorno passato con carico cronico tra 0 e 1 riceveva uno stato vero (anche
