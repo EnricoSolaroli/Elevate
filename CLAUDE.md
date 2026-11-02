@@ -39,7 +39,7 @@ Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
 - [x] 0 Git e GitHub
 - [x] 1 Impostazioni centralizzate (`AppSettings`)
 - [x] 2 Livello dati (`HealthDataSource`, Environment, MockHealth)
-- [ ] 3 Test: target ElevateTests, tempo iniettato in Scores.swift, test di Scores.swift, poi TrainingLoad.swift
+- [x] 3 Test: target ElevateTests, tempo iniettato in Scores.swift, test di Scores.swift, poi TrainingLoad.swift
 - [ ] 4 Dividere i file troppo grandi (WorkoutSessionView ~1.700 righe, ScoreViews ~1.000), comportamento invariato
 - [ ] 5 Dati mancanti: cosa succede a ogni punteggio senza wearable, senza Watch di notte, senza VFC o data di nascita; messaggi non legati a Fitbit/Google Health; valori iniziali scritti a mano (es. "Nuovo tipo" in DayTypesView: 2200 kcal / 150 g / 70 g); il recupero si calcola anche con una sola tra VFC e FC a riposo: decidere se mostrarlo, segnalarlo come parziale o nasconderlo
 - [ ] 6 Onboarding per utenti nuovi (saltabile per me); idea: importare lo storico degli allenamenti da Hevy/Strong (CSV), così il carico muscolare di un utente nuovo parte già calibrato
