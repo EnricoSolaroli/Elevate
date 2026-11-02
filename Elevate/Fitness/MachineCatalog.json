@@ -1436,8 +1436,8 @@
   "brand": "Hammer Strength",
   "line": "Ground Base",
   "name": "Jammer",
-  "muscle": "fullBody",
-  "secondary": [],
+  "muscle": "frontDelt",
+  "secondary": ["triceps", "chest", "quads"],
   "equipment": "plateLoaded",
   "unilateral": false
  },

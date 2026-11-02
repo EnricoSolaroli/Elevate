@@ -232,12 +232,14 @@ struct MuscleRecovery: Identifiable {
 
 enum MuscleRecoveryEngine {
     /// Serie-equivalenti (primario 1, secondario 0,5) per ogni gruppo, da una serie.
+    /// "Corpo intero" non ha un gruppo: in quel caso i secondari contano 1.
     private static func contributions(_ exercise: Exercise?) -> [(BodyPart, Double)] {
         guard let exercise else { return [] }
         var list: [(BodyPart, Double)] = []
         if let p = BodyPart.of(exercise.muscle) { list.append((p, 1.0)) }
+        let secondaryShare = exercise.muscle == .fullBody ? 1.0 : 0.5
         for m in exercise.secondary {
-            if let p = BodyPart.of(m), !list.contains(where: { $0.0 == p }) { list.append((p, 0.5)) }
+            if let p = BodyPart.of(m), !list.contains(where: { $0.0 == p }) { list.append((p, secondaryShare)) }
         }
         return list
     }

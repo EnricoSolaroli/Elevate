@@ -178,7 +178,7 @@ enum ExerciseLibrary {
         s("Dead bug", "", .core, [], .bodyweight),
         s("Bird dog", "", .core, [.lowerBack], .bodyweight),
         s("Hollow hold", "", .core, [], .bodyweight),
-        s("Mountain climber", "", .core, [.fullBody], .bodyweight),
+        s("Mountain climber", "", .core, [.frontDelt, .quads], .bodyweight),
 
         // Altri esercizi comuni
         s("Panca declinata", "manubri", .chest, [.triceps], .dumbbell),
@@ -259,13 +259,13 @@ enum ExerciseLibrary {
         s("Side bend", "manubrio", .core, [], .dumbbell, uni: true),
         s("Ginocchia al petto", "alla sbarra", .core, [], .pullupBar),
 
-        // Corpo intero
-        s("Kettlebell swing", "", .fullBody, [.glutes, .hamstrings], .kettlebell),
-        s("Thruster", "manubri", .fullBody, [.quads, .frontDelt], .dumbbell),
-        s("Girata al petto", "bilanciere", .fullBody, [.traps, .quads], .barbell),
-        s("Farmer walk", "manubri", .fullBody, [.forearms, .core], .dumbbell),
+        // Esercizi composti ("Corpo intero" solo dove non c'è un muscolo principale)
+        s("Kettlebell swing", "", .glutes, [.hamstrings, .lowerBack, .core], .kettlebell),
+        s("Thruster", "manubri", .quads, [.frontDelt, .glutes, .triceps], .dumbbell),
+        s("Girata al petto", "bilanciere", .glutes, [.hamstrings, .lowerBack, .traps], .barbell),
+        s("Farmer walk", "manubri", .forearms, [.traps, .core], .dumbbell),
         s("Burpees", "", .fullBody, [.chest, .quads], .bodyweight),
-        s("Muscle-up", "sbarra", .fullBody, [.lats, .triceps], .pullupBar),
+        s("Muscle-up", "sbarra", .lats, [.triceps, .biceps, .chest], .pullupBar),
     ]
 
     static func key(name: String, variant: String) -> String {

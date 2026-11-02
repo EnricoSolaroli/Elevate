@@ -90,7 +90,7 @@ struct FitnessPureTests {
 
     // MARK: BodyPart
 
-    // comportamento attuale, vedi TODO (A): "Corpo intero" non appartiene a nessun gruppo
+    // "Corpo intero" non appartiene a nessun gruppo, per scelta: contano i secondari
     @Test(arguments: Muscle.allCases)
     func everyMuscleButFullBodyBelongsToExactlyOneBodyPart(muscle: Muscle) {
         let count = BodyPart.allCases.filter { $0.muscles.contains(muscle) }.count
@@ -98,14 +98,22 @@ struct FitnessPureTests {
         #expect((BodyPart.of(muscle) == nil) == (muscle == .fullBody))
     }
 
-    // comportamento attuale, vedi TODO (A): un esercizio "Corpo intero" conta solo i secondari, a 0,5
-    @Test func fullBodyExerciseCountsOnlyItsSecondariesAtHalf() throws {
+    @Test func fullBodyExerciseCountsItsSecondariesFully() throws {
         let store = try FitnessStore()
-        let swing = store.exercise("swing", .fullBody, secondary: [.glutes, .hamstrings])
-        let session = store.session(at: Fixtures.daysAgo(1), [(swing, FitnessStore.sets(4))])
+        let burpees = store.exercise("burpees", .fullBody, secondary: [.chest, .quads])
+        let bench = store.exercise("bench", .chest, secondary: [.triceps])
+        let session = store.session(at: Fixtures.daysAgo(1), [(burpees, FitnessStore.sets(4)), (bench, FitnessStore.sets(2))])
         let range = RangeOption(kind: .custom, start: Fixtures.date(2026, 3, 1), end: Fixtures.date(2026, 3, 10))
-        let sets = MuscleRecoveryEngine.sets(sessions: [session], library: [swing], in: range)
-        #expect(sets == [.glutes: 2, .hamstrings: 2])
+        let sets = MuscleRecoveryEngine.sets(sessions: [session], library: [burpees, bench], in: range)
+        #expect(sets == [.chest: 6, .quads: 4, .triceps: 1])
+    }
+
+    /// Nella libreria e nel catalogo delle macchine "Corpo intero" resta solo dove non c'è un muscolo principale.
+    @Test func fullBodyOnlyWhereThereIsNoMainMuscle() {
+        #expect(ExerciseLibrary.seeds.filter { $0.muscle == .fullBody }.map(\.name) == ["Burpees"])
+        #expect(ExerciseLibrary.seeds.allSatisfy { !$0.secondary.contains(.fullBody) })
+        #expect(!MachineCatalog.all.isEmpty)
+        #expect(MachineCatalog.all.allSatisfy { $0.muscle != .fullBody && !$0.secondary.contains(.fullBody) })
     }
 
     @Test func recoveryHoursArePositive() {
