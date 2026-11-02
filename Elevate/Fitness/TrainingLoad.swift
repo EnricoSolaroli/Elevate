@@ -121,18 +121,6 @@ enum TrainingLoadEngine {
                             sessions28: all.filter { $0.startDate >= d28 }.count)
     }
 
-    /// Quanto "costa" una serie: dipende da quanto vicino al cedimento (RIR).
-    static func setIntensity(rir: Int?, failure: Bool) -> Double {
-        if failure { return 1.25 }
-        switch rir {
-        case .some(0): return 1.15
-        case .some(1): return 1.05
-        case .some(2), .none: return 1.0
-        case .some(3): return 0.85
-        default: return 0.7
-        }
-    }
-
     /// Carico muscolare di un giorno: 4 punti per serie dura, scalati con il RIR.
     static func muscularLoad(sessions: [WorkoutSession], days: Int) -> TrainingLoad {
         let cal = Calendar.current
