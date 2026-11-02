@@ -165,8 +165,8 @@ struct MockHealth: HealthDataSource {
 
     // MARK: Attività
 
-    /// HKSource non si può creare a mano: nessuna fonte.
-    func stepSources() async -> [HKSource] { [] }
+    /// Nessuna fonte.
+    func stepSources() async -> [StepSource] { [] }
 
     func stepBreakdown(for day: Date) async -> StepBreakdown {
         guard !isEmpty else { return StepBreakdown() }

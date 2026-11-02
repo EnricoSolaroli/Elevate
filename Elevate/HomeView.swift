@@ -444,7 +444,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.sleepNeedHours) private var sleepNeedHours: Double
     @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
     @AppStorage(AppSettings.stepSource) private var stepSource: String
-    @State private var sources: [HKSource] = []
+    @State private var sources: [StepSource] = []
     @Environment(\.dismiss) private var dismiss
     @Environment(\.health) private var health
 

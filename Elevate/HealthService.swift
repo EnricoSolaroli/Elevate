@@ -42,7 +42,11 @@ final class HealthService {
     // MARK: - Fonte dei passi
 
     /// App e dispositivi che scrivono passi in Salute.
-    func stepSources() async -> [HKSource] {
+    func stepSources() async -> [StepSource] {
+        await healthKitStepSources().map(StepSource.init)
+    }
+
+    private func healthKitStepSources() async -> [HKSource] {
         let descriptor = HKSourceQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.stepCount), predicate: nil))
         let result = try? await descriptor.result(for: store)
         return Array(result ?? []).sorted { $0.name < $1.name }
@@ -71,7 +75,7 @@ final class HealthService {
     func preferredStepSources() async -> Set<HKSource>? {
         let bundle = AppSettings.stepSource.value
         guard !bundle.isEmpty else { return nil }
-        let match = await stepSources().filter { $0.bundleIdentifier == bundle }
+        let match = await healthKitStepSources().filter { $0.bundleIdentifier == bundle }
         return match.isEmpty ? nil : Set(match)
     }
 
@@ -315,6 +319,14 @@ final class HealthService {
             sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)]
         )
         return try await query.result(for: store)
+    }
+}
+
+// MARK: - Traduzione nei tipi nostri
+
+extension StepSource {
+    init(_ source: HKSource) {
+        self.init(name: source.name, bundleIdentifier: source.bundleIdentifier)
     }
 }
 

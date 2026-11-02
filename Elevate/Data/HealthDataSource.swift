@@ -32,7 +32,7 @@ protocol HeartRateSource {
 
 /// Passi e allenamenti (lettura e scrittura).
 protocol ActivityDataSource {
-    func stepSources() async -> [HKSource]
+    func stepSources() async -> [StepSource]
     func stepBreakdown(for day: Date) async -> StepBreakdown
     func workouts(days: Int) async throws -> [HKWorkout]
     func saveManualWorkout(_ type: HKWorkoutActivityType, start: Date, end: Date,
