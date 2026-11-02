@@ -185,8 +185,7 @@ struct SleepTests {
     func scoreIsInRange(minutes: Int) throws {
         let history = Fixtures.nightHistory(count: 14, before: today)
         let value = try #require(score(Fixtures.typicalNight(wakeDay: today, asleepMinutes: minutes), history: history)).value
-        // comportamento attuale, vedi TODO: con tutti i fattori a 100 weighted dà 100.00000000000001
-        #expect(value >= -1e-9 && value <= 100 + 1e-9)
+        #expect((0...100).contains(value))
     }
 
     @Test(arguments: [0, 14])

@@ -134,7 +134,8 @@ enum ScoreEngine {
     static func weighted(_ factors: [ScoreFactor]) -> Score? {
         let total = factors.reduce(0) { $0 + $1.weight }
         guard total > 0 else { return nil }
-        let value = factors.reduce(0) { $0 + $1.score * $1.weight } / total
+        // clamp: con tutti i fattori a 100 l'arrotondamento dei Double darebbe 100.00000000000001
+        let value = clamp(factors.reduce(0) { $0 + $1.score * $1.weight } / total)
         return Score(value: value, factors: factors)
     }
 
