@@ -22,6 +22,9 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 - **B) Ripiego silenzioso su "Corpo intero".** `Exercise.muscle` (`muscleRaw` non riconosciuto) e il muscolo
   delle macchine (`MachineCatalog`, `muscleKey` non riconosciuto) diventano `.fullBody` senza avviso: per A
   quelle serie spariscono dal recupero muscolare. Da fare: renderlo visibile senza perdere dati salvati.
+  Caso simile: se l'esercizio di una sessione non è più nella libreria (es. personalizzato ed eliminato),
+  `LoggedExercise` ha solo la chiave e le sue serie non contano più nel recupero né in `sets`/`volume`
+  (fotografato da `MuscleRecoveryTests/unknownExerciseCountsNothing`).
 - **`TrainingLoad.state(at:)` usa la calibrazione di oggi per ogni giorno.** `isCalibrating` guarda il carico
   cronico di `now`, non della data chiesta: in `distribution` tutti i 30 giorni sono "Calibrazione" se lo è
   oggi, e un giorno passato con carico cronico tra 0 e 1 riceve uno stato vero (anche "Allenamento

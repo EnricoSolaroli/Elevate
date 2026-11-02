@@ -293,3 +293,116 @@ struct NormBandTests {
         #expect(band.position(of: band.high + 0.01) == .above)
     }
 }
+
+@Suite("Recupero muscolare")
+@MainActor
+struct MuscleRecoveryTests {
+    let march = RangeOption(kind: .custom, start: Fixtures.date(2026, 3, 1), end: Fixtures.date(2026, 3, 10))
+
+    private func recovery(_ sessions: [WorkoutSession], _ library: [Exercise], at now: Date = Fixtures.now) -> [BodyPart: MuscleRecovery] {
+        let list = MuscleRecoveryEngine.compute(sessions: sessions, library: library, at: now, calendar: Fixtures.calendar)
+        return Dictionary(uniqueKeysWithValues: list.map { ($0.part, $0) })
+    }
+
+    @Test func withoutSessionsEverythingIsRecoveredAndCalibrating() {
+        let list = MuscleRecoveryEngine.compute(sessions: [], library: [], at: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(list.map(\.part) == BodyPart.allCases)
+        #expect(list.allSatisfy { $0.recovered == 100 && $0.state == .calibration && $0.weeklySets == 0 && $0.capacity == 8 && $0.lastTrained == nil })
+    }
+
+    @Test(arguments: [1, 10, 60])
+    func recoveredIsInRangeAndCapacityAtLeastEight(sets: Int) throws {
+        let store = try FitnessStore()
+        let squat = store.exercise("squat", .quads, secondary: [.glutes])
+        let s = store.session(at: Fixtures.now.addingTimeInterval(-3600), [(squat, FitnessStore.sets(sets, .init(failure: true)))])
+        for r in recovery([s], [squat]).values {
+            #expect((0...100).contains(r.recovered))
+            #expect(r.capacity >= 8)
+        }
+    }
+
+    @Test func calibratingWithFewerThanThreeSessions() throws {
+        let store = try FitnessStore()
+        let bench = store.exercise("bench", .chest)
+        let sessions = (1...3).map { store.session(at: Fixtures.daysAgo($0 * 4), [(bench, FitnessStore.sets(3))]) }
+        #expect(recovery(Array(sessions.prefix(2)), [bench])[.chest]?.state == .calibration)
+        #expect(recovery(sessions, [bench])[.chest]?.state != .calibration)
+    }
+
+    @Test func moreRecentSetsNeverRaiseRecovery() throws {
+        let store = try FitnessStore()
+        let squat = store.exercise("squat", .quads)
+        let history = (2...5).map { store.session(at: Fixtures.daysAgo($0 * 3), [(squat, FitnessStore.sets(4))]) }
+        let values = try (0...20).map { n in
+            let today = store.session(at: Fixtures.now.addingTimeInterval(-7200), [(squat, FitnessStore.sets(n))])
+            return try #require(recovery(history + [today], [squat])[.quads]).recovered
+        }
+        #expect(isMonotonic(values, increasing: false))
+    }
+
+    @Test func recoveryNeverDropsAsTimePasses() throws {
+        let store = try FitnessStore()
+        let row = store.exercise("row", .lats, secondary: [.biceps])
+        let sessions = (0...3).map { store.session(at: Fixtures.daysAgo($0 * 2, hour: 8), [(row, FitnessStore.sets(5, .init(rir: 1)))]) }
+        for part in [BodyPart.lats, .biceps] {
+            let values = try stride(from: 0, through: 120, by: 6).map { hours in
+                try #require(recovery(sessions, [row], at: Fixtures.now.addingTimeInterval(Double(hours) * 3600))[part]).recovered
+            }
+            #expect(isMonotonic(values, increasing: true))
+        }
+    }
+
+    @Test func secondaryMusclesCountHalf() throws {
+        let store = try FitnessStore()
+        let bench = store.exercise("bench", .chest, secondary: [.triceps, .frontDelt])
+        let s = store.session(at: Fixtures.daysAgo(1), [(bench, FitnessStore.sets(6))])
+        let r = recovery([s], [bench])
+        #expect(r[.chest]?.weeklySets == 6)
+        #expect(r[.triceps]?.weeklySets == 3)
+        #expect(r[.shoulders]?.weeklySets == 3)
+        #expect(r[.quads]?.weeklySets == 0)
+    }
+
+    @Test func futureSetsAreIgnored() throws {
+        let store = try FitnessStore()
+        let squat = store.exercise("squat", .quads)
+        let s = store.session(at: Fixtures.now.addingTimeInterval(3600), [(squat, FitnessStore.sets(8))])
+        let r = try #require(recovery([s], [squat])[.quads])
+        #expect(r.recovered == 100 && r.weeklySets == 0 && r.lastTrained == nil)
+    }
+
+    @Test func lastTrainedIsTheLatestCompletedSet() throws {
+        let store = try FitnessStore()
+        let curl = store.exercise("curl", .biceps)
+        let done = Fixtures.daysAgo(1, hour: 19)
+        let s = store.session(at: Fixtures.daysAgo(1, hour: 18), [(curl, [.init(completedAt: done.addingTimeInterval(-600)), .init(completedAt: done)])])
+        #expect(recovery([s], [curl])[.biceps]?.lastTrained == done)
+    }
+
+    // MARK: sets e volume
+
+    @Test func setsCountDoneSetsWithShares() throws {
+        let store = try FitnessStore()
+        let row = store.exercise("row", .lats, secondary: [.biceps])
+        let inRange = store.session(at: Fixtures.daysAgo(2), [(row, FitnessStore.sets(4) + [.init(done: false)])])
+        let outOfRange = store.session(at: Fixtures.date(2026, 2, 20, 18), [(row, FitnessStore.sets(10))])
+        let sets = MuscleRecoveryEngine.sets(sessions: [inRange, outOfRange], library: [row], in: march)
+        #expect(sets == [.lats: 4, .biceps: 2])
+    }
+
+    @Test func volumeIsWeightTimesRepsWithShares() throws {
+        let store = try FitnessStore()
+        let press = store.exercise("press", .frontDelt, secondary: [.triceps])
+        let s = store.session(at: Fixtures.daysAgo(2), [(press, [.init(weight: 40, reps: 10), .init(weight: 40, reps: 8),
+                                                                  .init(weight: 100, reps: 10, done: false)])])
+        let volume = MuscleRecoveryEngine.volume(sessions: [s], library: [press], in: march)
+        #expect(volume == [.shoulders: 720, .triceps: 360])
+    }
+
+    @Test func unknownExerciseCountsNothing() throws {
+        let store = try FitnessStore()
+        let ghost = store.exercise("ghost", .chest)
+        let s = store.session(at: Fixtures.daysAgo(2), [(ghost, FitnessStore.sets(5))])
+        #expect(MuscleRecoveryEngine.sets(sessions: [s], library: [], in: march).isEmpty)
+    }
+}
