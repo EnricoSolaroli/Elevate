@@ -12,6 +12,16 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 - **Etichetta della fascia di stress incoerente.** `StressResult.level` dice "Medio" per 25–50, mentre la
   spiegazione dello stress (`ScoreKind.explanation`) e `stressCoaching` dicono "moderato". Da uniformare,
   probabilmente con la localizzazione (fase 7). Fotografato da `CharacterizationTests/typicalStress`.
+- **A) Esercizi "Corpo intero" nella libreria.** `Muscle.fullBody` non appartiene a nessun `BodyPart`, quindi
+  nel recupero muscolare e in `sets`/`volume` un esercizio con principale "Corpo intero" conta solo i
+  secondari a 0,5; come secondario "Corpo intero" è ignorato. Riguarda 6 esercizi della libreria
+  (kettlebell swing, thruster, girata al petto, farmer walk, burpees, muscle-up) e il mountain climber
+  (secondario). Il carico muscolare complessivo invece li conta. Da fare: muscolo principale e secondari
+  realistici per ciascuno, `.fullBody` solo dove ha senso; poi una regola per gli esercizi "Corpo intero"
+  creati dagli utenti. Fotografato da `FitnessPureTests` (vedi "comportamento attuale, vedi TODO").
+- **B) Ripiego silenzioso su "Corpo intero".** `Exercise.muscle` (`muscleRaw` non riconosciuto) e il muscolo
+  delle macchine (`MachineCatalog`, `muscleKey` non riconosciuto) diventano `.fullBody` senza avviso: per A
+  quelle serie spariscono dal recupero muscolare. Da fare: renderlo visibile senza perdere dati salvati.
 
 ## Risolti
 
