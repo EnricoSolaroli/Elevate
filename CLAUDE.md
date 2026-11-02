@@ -14,7 +14,7 @@ Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
 ## Compilare e testare
 - Simulatori disponibili: `xcrun simctl list devices available` (scegli un iPhone recente e usa lo stesso per tutta la sessione).
 - Build: `xcodebuild -project Elevate.xcodeproj -scheme Elevate -destination 'platform=iOS Simulator,name=<iPhone>' build`
-- Test: stesso comando con `test` al posto di `build`. Per un solo test: `-only-testing:ElevateTests/<Suite>/<test>`
+- Test: stesso comando con `-collect-test-diagnostics never test` al posto di `build` (senza il flag, se un test fallisce xcodebuild resta fermo fino a 10 minuti a raccogliere la diagnostica del simulatore). Per un solo test: `-only-testing:ElevateTests/<Suite>/<test>`
 - Widget: `-scheme ElevateWidgetsExtension`. Release: aggiungi `-configuration Release`.
 - Per non intasare il contesto, filtra l'output (es. `2>&1 | grep -E "error:|warning:|Test.*(passed|failed)|\*\* (BUILD|TEST)" | head -80`).
 - Dopo ogni modifica compila da solo e correggi gli errori di compilazione senza chiedermelo. Quando dici "compila" o "i test passano", deve essere perché li hai eseguiti, non perché lo supponi.
