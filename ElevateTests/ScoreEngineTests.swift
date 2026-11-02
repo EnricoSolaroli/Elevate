@@ -80,3 +80,123 @@ struct BaseFunctionTests {
         #expect((0...100).contains(range.lowerBound) && (0...100).contains(range.upperBound))
     }
 }
+
+@Suite("Sonno")
+struct SleepTests {
+    let base: TimeInterval = 450 * 60          // fabbisogno di base 7 h 30'
+    let today = Fixtures.calendar.startOfDay(for: Fixtures.now)
+
+    private func daysAgo(_ n: Int) -> Date {
+        Fixtures.calendar.date(byAdding: .day, value: -n, to: today)!
+    }
+
+    // MARK: sleepDebt
+
+    @Test func debtIsZeroWithoutNights() {
+        #expect(ScoreEngine.sleepDebt(base: base, history: [], before: today, calendar: Fixtures.calendar) == 0)
+    }
+
+    @Test func debtIsZeroWhenSleepingExactlyTheBase() {
+        let history = Fixtures.nightHistory(count: 7, before: today, asleepMinutes: 450)
+        #expect(ScoreEngine.sleepDebt(base: base, history: history, before: today, calendar: Fixtures.calendar) == 0)
+    }
+
+    @Test func debtIgnoresNightsOlderThanSevenDaysAndFromTheDayOn() {
+        let short = [8, 9, 30].map { Fixtures.typicalNight(wakeDay: daysAgo($0), asleepMinutes: 240) }
+                  + [0, -1].map { Fixtures.typicalNight(wakeDay: daysAgo($0), asleepMinutes: 240) }
+        let inWindow = Fixtures.nightHistory(count: 7, before: today, asleepMinutes: 450)
+        #expect(ScoreEngine.sleepDebt(base: base, history: short + inWindow, before: today, calendar: Fixtures.calendar) == 0)
+    }
+
+    @Test(arguments: [300, 360, 420, 450, 480, 540])
+    func sleepingLessNeverLowersTheDebt(minutes: Int) {
+        let debt = { (m: Int) in
+            ScoreEngine.sleepDebt(base: self.base, history: Fixtures.nightHistory(count: 7, before: self.today, asleepMinutes: m),
+                                  before: self.today, calendar: Fixtures.calendar)
+        }
+        #expect(debt(minutes - 30) >= debt(minutes))
+    }
+
+    // MARK: sleepNeed
+
+    private func need(nightsOf minutes: Int, strain: Double?) -> TimeInterval {
+        ScoreEngine.sleepNeed(base: base, history: Fixtures.nightHistory(count: 7, before: today, asleepMinutes: minutes),
+                              before: today, strainYesterday: strain, calendar: Fixtures.calendar)
+    }
+
+    @Test(arguments: [450, 480, 600])
+    func needIsTheBaseWithoutDebt(minutes: Int) {
+        #expect(need(nightsOf: minutes, strain: nil) == base)
+    }
+
+    @Test(arguments: [120, 300, 450, 600], [nil, 0, 60, 80, 100] as [Double?])
+    func needStaysBetweenBaseAndBasePlusNinetyMinutes(minutes: Int, strain: Double?) {
+        let n = need(nightsOf: minutes, strain: strain)
+        #expect(n >= base && n <= base + 90 * 60)
+    }
+
+    @Test(arguments: [0.0, 30, 60])
+    func lowStrainYesterdayChangesNothing(strain: Double) {
+        #expect(need(nightsOf: 400, strain: strain) == need(nightsOf: 400, strain: nil))
+    }
+
+    @Test func higherStrainYesterdayNeverLowersTheNeed() {
+        let needs = stride(from: 0.0, through: 100, by: 5).map { need(nightsOf: 400, strain: $0) }
+        #expect(zip(needs, needs.dropFirst()).allSatisfy { $0 <= $1 })
+    }
+
+    // MARK: sleep
+
+    private func score(_ night: SleepNight?, history: [SleepNight] = [], requireRecent: Bool = true,
+                       now: Date = Fixtures.now) -> Score? {
+        ScoreEngine.sleep(night: night, history: history, need: base, requireRecent: requireRecent,
+                          now: now, calendar: Fixtures.calendar)
+    }
+
+    @Test func noNightNoScore() {
+        #expect(score(nil) == nil)
+    }
+
+    @Test func noSleepNoScore() {
+        let awakeOnly = Fixtures.night(bedtime: Fixtures.date(2026, 3, 9, 23), [(.awake, 480)])
+        #expect(score(awakeOnly) == nil)
+    }
+
+    @Test(arguments: [0, 1])
+    func recentNightHasAScore(daysAgo n: Int) {
+        #expect(score(Fixtures.typicalNight(wakeDay: daysAgo(n))) != nil)
+    }
+
+    @Test(arguments: [2, 5, 30])
+    func oldNightHasAScoreOnlyWithoutRequireRecent(daysAgo n: Int) {
+        let night = Fixtures.typicalNight(wakeDay: daysAgo(n))
+        #expect(score(night) == nil)
+        #expect(score(night, requireRecent: false) != nil)
+    }
+
+    /// 25 ottobre 2026 a Roma si torna all'ora solare (giorno di 25 ore): "ieri" deve restare ieri.
+    @Test func yesterdayAcrossDaylightSavingChange() {
+        let night = Fixtures.typicalNight(wakeDay: Fixtures.date(2026, 10, 25))
+        #expect(score(night, now: Fixtures.date(2026, 10, 26, 0, 30)) != nil)
+        #expect(score(night, now: Fixtures.date(2026, 10, 27, 0, 30)) == nil)
+    }
+
+    @Test(arguments: [30, 240, 420, 450, 600, 900])
+    func scoreIsInRange(minutes: Int) throws {
+        let history = Fixtures.nightHistory(count: 14, before: today)
+        let value = try #require(score(Fixtures.typicalNight(wakeDay: today, asleepMinutes: minutes), history: history)).value
+        // comportamento attuale, vedi TODO: con tutti i fattori a 100 weighted dà 100.00000000000001
+        #expect(value >= -1e-9 && value <= 100 + 1e-9)
+    }
+
+    @Test(arguments: [0, 14])
+    func moreSleepAtTheEndNeverLowersTheScore(historyCount: Int) throws {
+        let history = Fixtures.nightHistory(count: historyCount, before: today)
+        let bedtime = Fixtures.date(2026, 3, 9, 23)
+        let segments: [(SleepStage, Int)] = [(.core, 20), (.deep, 50), (.awake, 25), (.rem, 70), (.core, 160)]
+        let values = try [0, 15, 30, 60, 90, 120].map { extra in
+            try #require(score(Fixtures.night(bedtime: bedtime, segments + [(.core, extra)]), history: history)).value
+        }
+        #expect(zip(values, values.dropFirst()).allSatisfy { $0 <= $1 })
+    }
+}
