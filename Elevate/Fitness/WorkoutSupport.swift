@@ -139,7 +139,7 @@ extension HealthService {
         let overlap = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
         let query = HKSampleQueryDescriptor(predicates: [.workout(overlap)], sortDescriptors: [], limit: 20)
         if let existing = try? await query.result(for: store),
-           existing.contains(where: { $0.sourceRevision.source.bundleIdentifier != Bundle.main.bundleIdentifier }) {
+           existing.contains(where: { !HealthWorkout($0).isSavedByThisApp }) {
             return
         }
         let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())

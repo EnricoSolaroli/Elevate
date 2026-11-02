@@ -1,4 +1,5 @@
 import Foundation
+import HealthKit
 @testable import Elevate
 
 /// Dati finti per i test: istante fisso e calendario gregoriano con fuso Europe/Rome,
@@ -67,5 +68,16 @@ enum Fixtures {
     /// `count` valori che oscillano attorno a `mean` (±`spread`), senza casualità.
     static func history(_ count: Int, mean: Double, spread: Double = 5) -> [Double] {
         (0..<count).map { i in mean + spread * [-1, 0.5, 1, -0.5, 0][i % 5] }
+    }
+
+    // MARK: Allenamenti di Salute
+
+    /// Allenamento di Salute di `minutes` minuti senza pause, da un'app qualsiasi (non Elevate).
+    static func workout(_ type: HKWorkoutActivityType = .running, at start: Date, minutes: Double,
+                        averageBPM: Double? = nil, warmup: Double? = nil, played: Double? = nil,
+                        source: String = "com.apple.health") -> HealthWorkout {
+        HealthWorkout(id: UUID(), activityType: type, startDate: start, endDate: start.addingTimeInterval(minutes * 60),
+                      duration: minutes * 60, activeKcal: nil, averageBPM: averageBPM, maxBPM: nil, distanceKm: nil,
+                      sourceName: "Test", sourceBundleID: source, warmupMinutes: warmup, playedMinutes: played)
     }
 }

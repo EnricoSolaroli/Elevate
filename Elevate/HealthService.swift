@@ -89,9 +89,8 @@ final class HealthService {
         let query = HKSampleQueryDescriptor(predicates: [.workout(predicate)],
                                             sortDescriptors: [SortDescriptor(\.startDate)])
         guard let workouts = try? await query.result(for: store) else { return }
-        let mine = Bundle.main.bundleIdentifier ?? ""
-        let own = workouts.filter { $0.sourceRevision.source.bundleIdentifier == mine }
-        let others = workouts.filter { $0.sourceRevision.source.bundleIdentifier != mine }
+        let own = workouts.filter { HealthWorkout($0).isSavedByThisApp }
+        let others = workouts.filter { !HealthWorkout($0).isSavedByThisApp }
         let duplicates = own.filter { w in
             others.contains { o in
                 let overlap = min(w.endDate, o.endDate).timeIntervalSince(max(w.startDate, o.startDate))
@@ -327,6 +326,32 @@ final class HealthService {
 extension StepSource {
     init(_ source: HKSource) {
         self.init(name: source.name, bundleIdentifier: source.bundleIdentifier)
+    }
+}
+
+extension HealthWorkout {
+    init(_ w: HKWorkout) {
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let heart = w.statistics(for: HKQuantityType(.heartRate))
+        let game = Self.manualGame(from: w.metadata)
+        self.init(id: w.uuid,
+                  activityType: w.workoutActivityType,
+                  startDate: w.startDate,
+                  endDate: w.endDate,
+                  duration: w.duration,
+                  activeKcal: w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie()),
+                  averageBPM: heart?.averageQuantity()?.doubleValue(for: bpm),
+                  maxBPM: heart?.maximumQuantity()?.doubleValue(for: bpm),
+                  distanceKm: w.totalDistance?.doubleValue(for: .meterUnit(with: .kilo)),
+                  sourceName: w.sourceRevision.source.name,
+                  sourceBundleID: w.sourceRevision.source.bundleIdentifier,
+                  warmupMinutes: game.warmup,
+                  playedMinutes: game.played)
+    }
+
+    /// Minuti della partita inserita a mano, salvati nei metadata come numeri (Salute restituisce NSNumber).
+    static func manualGame(from metadata: [String: Any]?) -> (warmup: Double?, played: Double?) {
+        (metadata?[HealthService.warmupMinutesKey] as? Double, metadata?[HealthService.playedMinutesKey] as? Double)
     }
 }
 
