@@ -394,14 +394,14 @@ struct WeeklyJournalView: View {
         let elevateDays = Set(sessions.map { calendar.startOfDay(for: $0.startedAt) })
         for workout in ((try? await wk) ?? []).reversed() {
             let day = calendar.startOfDay(for: workout.startDate)
-            let isManualGame = workout.metadata?[HealthService.warmupMinutesKey] != nil
-            switch workout.workoutActivityType {
+            let isManualGame = workout.warmupMinutes != nil
+            switch workout.activityType {
             case .basketball:
                 let label = isManualGame ? "partita basket" : "basket"
                 if !(hMap[day] ?? []).contains(label) { hMap[day, default: []].append(label) }
             case .traditionalStrengthTraining, .functionalStrengthTraining:
                 // quelli salvati da Elevate sono già nell'elenco dei tuoi allenamenti
-                if workout.sourceRevision.source.bundleIdentifier.hasPrefix("it.solaroli.elevate") { continue }
+                if workout.isFromElevate { continue }
                 if elevateDays.contains(day) { continue }
                 if !(hMap[day] ?? []).contains("forza") { hMap[day, default: []].append("forza") }
             default:

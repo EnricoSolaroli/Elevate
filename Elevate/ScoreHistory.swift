@@ -18,7 +18,7 @@ struct DayScores: Identifiable {
     var temperature: Double?
     var activeEnergy: Double?
     var steps: Double?
-    var workouts: [HKWorkout] = []
+    var workouts: [HealthWorkout] = []
     var heartRate: [IntradayPoint] = []
     var id: Date { date }
 
@@ -131,7 +131,7 @@ final class ScoreHistory {
         let nights: [SleepNight]
         let hrv: [DailyValue], rhr: [DailyValue], resp: [DailyValue], temp: [DailyValue]
         let energy: [DailyValue], steps: [DailyValue]
-        let workouts: [HKWorkout]
+        let workouts: [HealthWorkout]
         let hr: [IntradayPoint], hrToday: [IntradayPoint]
         let hrvRaw: [(date: Date, value: Double)]
     }

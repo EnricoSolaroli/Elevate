@@ -30,9 +30,11 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   solo i campioni che ha salvato lei. In pratica il doppione è raro: se l'allenamento sul Watch è attivo,
   l'iPhone non salva niente e lascia che salvi il Watch (`WorkoutSupport.swift`). Restano due limiti, non
   bug: due allenamenti di fonti diverse dall'iPhone (es. Elevate sul Watch e l'app Allenamento insieme)
-  restano entrambi; il Diario usa invece `hasPrefix("it.solaroli.elevate")` scritto a mano, che è giusto lì
-  (nasconde anche la forza salvata dal Watch, già nelle sessioni) ma è una seconda regola sullo stesso
-  dato. Nessuna modifica: da rivedere solo se si vuole un'unica definizione di "allenamento di Elevate".
+  restano entrambi; il Diario usa invece la regola con `hasPrefix`, giusta lì (nasconde anche la forza
+  salvata dal Watch, già nelle sessioni). Le due regole ora hanno un nome in `HealthWorkout`:
+  `isFromElevate` (app o Watch, `hasPrefix`: Diario) e `isSavedByThisApp` (questa app sull'iPhone, `==`:
+  `removeDuplicateWorkouts` e `saveStrengthWorkout`), testate in `HealthWorkoutTests/sourceRules`.
+  Comportamento invariato; il prefisso `"it.solaroli.elevate"` resta scritto a mano in `isFromElevate`.
 
 ## Risolti
 

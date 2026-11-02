@@ -500,8 +500,8 @@ struct ScoreDetailView: View {
             for w in d.workouts {
                 let kcal = w.activeKcal.map { " · \(Int($0)) kcal" } ?? ""
                 list.append(ChronoEvent(time: w.startDate.formatted(date: .omitted, time: .shortened),
-                                        title: w.workoutActivityType.italianName,
-                                        detail: w.duration.hoursMinutes + kcal, icon: w.workoutActivityType.symbol, color: .green))
+                                        title: w.activityType.italianName,
+                                        detail: w.duration.hoursMinutes + kcal, icon: w.activityType.symbol, color: .green))
             }
         }
         return list

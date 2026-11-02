@@ -14,7 +14,7 @@ struct HomeView: View {
     @State private var temperature: (Metric, [DailyValue]) = (.wristTemp, [])
     @State private var energy: [DailyValue] = []
     @State private var heartToday: [IntradayPoint] = []
-    @State private var workoutsToday: [HKWorkout] = []
+    @State private var workoutsToday: [HealthWorkout] = []
     @State private var biomarkers: [Metric: [DailyValue]] = [:]
     @State private var recentSteps: [DailyValue] = []
     @State private var age: Int?
@@ -357,10 +357,10 @@ struct HomeView: View {
                                       title: "Sonno principale", detail: detail))
         }
         for w in (isToday ? workoutsToday : (todayScores?.workouts ?? [])) {
-            let kcal = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
+            let kcal = w.activeKcal
             let detail = [w.duration.hoursMinutes, kcal.map { "\(Int($0)) kcal" }].compactMap { $0 }.joined(separator: " · ")
-            list.append(TimelineEvent(time: w.startDate, icon: w.workoutActivityType.symbol, color: Theme.strain,
-                                      title: w.workoutActivityType.italianName, detail: detail))
+            list.append(TimelineEvent(time: w.startDate, icon: w.activityType.symbol, color: Theme.strain,
+                                      title: w.activityType.italianName, detail: detail))
         }
         return list.sorted { $0.time < $1.time }
     }

@@ -310,14 +310,14 @@ final class HealthService {
 
     // MARK: - Allenamenti
 
-    func workouts(days: Int) async throws -> [HKWorkout] {
+    func workouts(days: Int) async throws -> [HealthWorkout] {
         let start = calendar.date(byAdding: .day, value: -days, to: .now)!
         let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: [])
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(predicate)],
             sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)]
         )
-        return try await query.result(for: store)
+        return try await query.result(for: store).map(HealthWorkout.init)
     }
 }
 

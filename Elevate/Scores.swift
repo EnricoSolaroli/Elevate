@@ -326,7 +326,7 @@ enum ScoreEngine {
     static func strainValue(load: Double) -> Double { 100 * (1 - exp(-load / 300)) }
 
     static func strain(heartRate: [IntradayPoint], restingHR: Double?, age: Int?,
-                       activeEnergy: Double?, workouts: [HKWorkout] = []) -> Score? {
+                       activeEnergy: Double?, workouts: [HealthWorkout] = []) -> Score? {
         let rest = restingHR ?? 60
         let maxHR = Double(220 - (age ?? 30))
         guard !heartRate.isEmpty || activeEnergy != nil || !workouts.isEmpty else { return nil }
@@ -335,13 +335,12 @@ enum ScoreEngine {
         // allenamenti senza battito registrato (es. segnati a mano): stima dalla durata
         for w in workouts where heartRate.filter({ $0.date >= w.startDate && $0.date <= w.endDate }).count < 3 {
             // partita inserita a mano: riscaldamento in zona 2, minuti in campo in zona 4
-            if let warm = w.metadata?[HealthService.warmupMinutesKey] as? Double,
-               let played = w.metadata?[HealthService.playedMinutesKey] as? Double {
+            if let warm = w.warmupMinutes, let played = w.playedMinutes {
                 minutes[1] += Int(warm)
                 minutes[3] += Int(played)
                 continue
             }
-            let avg = w.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
+            let avg = w.averageBPM
             let pct = avg.map { ($0 - rest) / max(maxHR - rest, 1) } ?? 0.55
             let zone = max(0, min(4, Int((pct - 0.5) / 0.1)))
             if pct >= 0.5 || avg == nil { minutes[zone] += Int(w.duration / 60) }
@@ -402,7 +401,7 @@ enum ScoreEngine {
     /// Stress per intervallo: 11 + 52 × (FC − FC a riposo) / FC a riposo, corretto con l'HRV rispetto al tuo normale.
     /// Tarato su Bevel: a riposo nel sonno ~10–15, a 76 bpm con riposo 44 ≈ 49.
     static func stress(heartRate: [IntradayPoint], restingHR: Double?, hrvToday: Double?, hrvHistory: [Double],
-                       workouts: [HKWorkout], night: SleepNight?) -> StressResult? {
+                       workouts: [HealthWorkout], night: SleepNight?) -> StressResult? {
         guard !heartRate.isEmpty, let rhr = restingHR, rhr > 0 else { return nil }
         var hrvAdjust = 0.0
         if let h = hrvToday, let m = hrvHistory.mean, m > 0 {

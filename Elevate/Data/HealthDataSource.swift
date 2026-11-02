@@ -34,7 +34,7 @@ protocol HeartRateSource {
 protocol ActivityDataSource {
     func stepSources() async -> [StepSource]
     func stepBreakdown(for day: Date) async -> StepBreakdown
-    func workouts(days: Int) async throws -> [HKWorkout]
+    func workouts(days: Int) async throws -> [HealthWorkout]
     func saveManualWorkout(_ type: HKWorkoutActivityType, start: Date, end: Date,
                            activeKcal: Double, metadata: [String: Any]) async throws
     func saveStrengthWorkout(start: Date, end: Date) async

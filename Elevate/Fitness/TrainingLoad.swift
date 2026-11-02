@@ -350,8 +350,7 @@ struct CardioFocus {
             let step = ScoreEngine.minutesBetween(d.heartRate)
             for w in d.workouts {
                 let pts = d.heartRate.filter { $0.date >= w.startDate && $0.date <= w.endDate }
-                if pts.count < 2, let warm = w.metadata?[HealthService.warmupMinutesKey] as? Double,
-                   let played = w.metadata?[HealthService.playedMinutesKey] as? Double {
+                if pts.count < 2, let warm = w.warmupMinutes, let played = w.playedMinutes {
                     minutes[2] += Int(warm)
                     minutes[4] += Int(played)
                     continue

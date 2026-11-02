@@ -8,7 +8,7 @@ struct ActivityView: View {
     @State private var steps: [DailyValue] = []
     @State private var energy: [DailyValue] = []
     @State private var distance: [DailyValue] = []
-    @State private var workouts: [HKWorkout] = []
+    @State private var workouts: [HealthWorkout] = []
 
     var body: some View {
             ScrollView {
@@ -42,7 +42,7 @@ struct ActivityView: View {
                         if workouts.isEmpty {
                             EmptyState(text: "Nessun allenamento nel periodo")
                         } else {
-                            ForEach(workouts, id: \.uuid) { workout in
+                            ForEach(workouts, id: \.id) { workout in
                                 NavigationLink {
                                     WorkoutDetailView(workout: workout)
                                 } label: {
@@ -54,7 +54,7 @@ struct ActivityView: View {
                                     }
                                 }
                                 .buttonStyle(.plain)
-                                if workout.uuid != workouts.last?.uuid { Divider() }
+                                if workout.id != workouts.last?.id { Divider() }
                             }
                         }
                     }
@@ -88,13 +88,13 @@ struct ActivityView: View {
 }
 
 struct WorkoutRow: View {
-    let workout: HKWorkout
+    let workout: HealthWorkout
 
     var body: some View {
-        let type = workout.workoutActivityType
-        let kcal = workout.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
-        let bpm = workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
-        let km = workout.totalDistance?.doubleValue(for: .meterUnit(with: .kilo))
+        let type = workout.activityType
+        let kcal = workout.activeKcal
+        let bpm = workout.averageBPM
+        let km = workout.distanceKm
 
         HStack(spacing: 12) {
             Image(systemName: type.symbol)

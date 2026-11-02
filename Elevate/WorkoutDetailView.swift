@@ -7,7 +7,7 @@ import Charts
 struct WorkoutsListView: View {
     @Environment(\.health) private var health
     @State private var range: RangeOption = .month
-    @State private var workouts: [HKWorkout] = []
+    @State private var workouts: [HealthWorkout] = []
     @State private var loaded = false
 
     var body: some View {
@@ -26,7 +26,7 @@ struct WorkoutsListView: View {
                     if workouts.isEmpty {
                         EmptyState(text: loaded ? "Nessun allenamento nel periodo" : "Caricamento…")
                     } else {
-                        ForEach(workouts, id: \.uuid) { workout in
+                        ForEach(workouts, id: \.id) { workout in
                             NavigationLink {
                                 WorkoutDetailView(workout: workout)
                             } label: {
@@ -38,7 +38,7 @@ struct WorkoutsListView: View {
                                 }
                             }
                             .buttonStyle(.plain)
-                            if workout.uuid != workouts.last?.uuid { Divider() }
+                            if workout.id != workouts.last?.id { Divider() }
                         }
                     }
                 }
@@ -65,22 +65,10 @@ struct WorkoutsListView: View {
     }
 }
 
-extension HKWorkout {
-    var activeKcal: Double? {
-        statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
-    }
-    var averageBPM: Double? {
-        statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
-    }
-    var maxBPM: Double? {
-        statistics(for: HKQuantityType(.heartRate))?.maximumQuantity()?.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
-    }
-}
-
 /// Dettaglio di un allenamento: numeri, battito minuto per minuto, zone cardiache e serie (se registrato in Elevate).
 struct WorkoutDetailView: View {
     @Environment(\.health) private var health
-    let workout: HKWorkout
+    let workout: HealthWorkout
 
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt, order: .reverse)
     private var sessions: [WorkoutSession]
@@ -119,7 +107,7 @@ struct WorkoutDetailView: View {
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle(workout.workoutActivityType.italianName)
+        .navigationTitle(workout.activityType.italianName)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             heart = (try? await health.heartRate(from: workout.startDate, to: workout.endDate, minutes: 1)) ?? []
@@ -129,16 +117,16 @@ struct WorkoutDetailView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            Image(systemName: workout.workoutActivityType.symbol)
+            Image(systemName: workout.activityType.symbol)
                 .font(.title2)
                 .foregroundStyle(.green)
                 .frame(width: 52, height: 52)
                 .background(Color.green.opacity(0.15), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
-                Text(workout.workoutActivityType.italianName).font(.title3.bold())
+                Text(workout.activityType.italianName).font(.title3.bold())
                 Text(workout.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalized)
                     .font(.subheadline)
-                Text("\(workout.startDate.formatted(date: .omitted, time: .shortened)) – \(workout.endDate.formatted(date: .omitted, time: .shortened)) · \(workout.sourceRevision.source.name)")
+                Text("\(workout.startDate.formatted(date: .omitted, time: .shortened)) – \(workout.endDate.formatted(date: .omitted, time: .shortened)) · \(workout.sourceName)")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -148,7 +136,7 @@ struct WorkoutDetailView: View {
     }
 
     private var statsGrid: some View {
-        let km = workout.totalDistance?.doubleValue(for: .meterUnit(with: .kilo))
+        let km = workout.distanceKm
         let avg: Double? = workout.averageBPM ?? heart.map(\.avg).mean
         let peak: Double? = workout.maxBPM ?? heart.map(\.high).max()
         var items: [(String, String, String)] = [

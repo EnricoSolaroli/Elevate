@@ -175,8 +175,8 @@ struct MockHealth: HealthDataSource {
                              bySource: [("Apple Watch", steps * 0.9), ("iPhone", steps * 0.6)])
     }
 
-    /// HKWorkout si crea solo con un inizializzatore deprecato: per ora nessun allenamento.
-    func workouts(days: Int) async throws -> [HKWorkout] { [] }
+    /// Nessun allenamento.
+    func workouts(days: Int) async throws -> [HealthWorkout] { [] }
 
     func saveManualWorkout(_ type: HKWorkoutActivityType, start: Date, end: Date,
                            activeKcal: Double, metadata: [String: Any]) async throws {}

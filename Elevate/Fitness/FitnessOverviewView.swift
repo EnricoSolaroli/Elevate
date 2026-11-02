@@ -124,7 +124,7 @@ struct FitnessOverviewView: View {
                     ZStack {
                         Circle().fill(ws.isEmpty && mine.isEmpty ? Color.white.opacity(0.06) : Theme.cardRaised).frame(width: 30, height: 30)
                         if let w = ws.first {
-                            Image(systemName: w.workoutActivityType.symbol).font(.caption).foregroundStyle(.green)
+                            Image(systemName: w.activityType.symbol).font(.caption).foregroundStyle(.green)
                         } else if !mine.isEmpty {
                             Image(systemName: "dumbbell.fill").font(.caption).foregroundStyle(.green)
                         } else if d > today {
