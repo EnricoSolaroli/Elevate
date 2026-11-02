@@ -112,3 +112,184 @@ struct FitnessPureTests {
         #expect(BodyPart.allCases.allSatisfy { $0.recoveryHours > 0 })
     }
 }
+
+@Suite("Carico di allenamento")
+@MainActor
+struct TrainingLoadTests {
+    let today = Fixtures.calendar.startOfDay(for: Fixtures.now)
+
+    private func load(_ values: [Double], sessions42: Int = 12, sessions28: Int = 6) -> TrainingLoad {
+        TrainingLoad(daily: Fixtures.dailyLoad(values), sessions42: sessions42, sessions28: sessions28,
+                     now: Fixtures.now, calendar: Fixtures.calendar)
+    }
+
+    // MARK: acute, chronic, optimal
+
+    @Test func noDataMeansZeroLoad() {
+        let l = load([])
+        #expect(l.acute == 0 && l.chronic == 0)
+    }
+
+    @Test(arguments: [0.0, 1, 37.5, 120])
+    func constantLoadGivesEqualAcuteAndChronic(value: Double) {
+        let l = load(Array(repeating: value, count: 60))
+        #expect(abs(l.acute - value) < 1e-9)
+        #expect(abs(l.chronic - value) < 1e-9)
+    }
+
+    @Test func windowIncludesTheDayAndIgnoresTheFuture() {
+        let tomorrow = Fixtures.calendar.date(byAdding: .day, value: 1, to: today)!
+        var daily = Fixtures.dailyLoad(Array(repeating: 0, count: 59) + [70])
+        daily.append(DailyValue(date: tomorrow, value: 1000))
+        let l = TrainingLoad(daily: daily, sessions42: 12, sessions28: 6, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(abs(l.acute - 10) < 1e-9)          // 70 di oggi su 7 giorni
+        #expect(abs(l.chronic - 70.0 / 42) < 1e-9)
+    }
+
+    @Test(arguments: [[], Array(repeating: 0.5, count: 60), Array(repeating: 40.0, count: 60),
+                      Array(repeating: 10.0, count: 50) + Array(repeating: 90, count: 10)])
+    func optimalRangeIsOrdered(values: [Double]) {
+        let range = load(values).optimal()
+        #expect(range.lowerBound <= range.upperBound)
+        #expect(range.lowerBound >= 1)
+    }
+
+    @Test func optimalUsesOneWhenChronicIsBelowOne() {
+        #expect(load(Array(repeating: 0.3, count: 60)).optimal() == 1...1)
+    }
+
+    // MARK: state
+
+    @Test func calibratingWithFewSessionsOrLowChronic() {
+        let steady = Array(repeating: 40.0, count: 60)
+        #expect(load(steady, sessions42: 9).state() == .calibration)
+        #expect(load(steady, sessions28: 0).state() == .calibration)
+        #expect(load(Array(repeating: 0.5, count: 60)).state() == .calibration)
+        #expect(load(steady).isCalibrating == false)
+    }
+
+    @Test func steadyLoadIsMaintenance() {
+        #expect(load(Array(repeating: 40.0, count: 60)).state() == .maintenance)
+    }
+
+    @Test func heavierLastWeekRaisesTheState() {
+        let order: [LoadState] = [.insufficient, .nearPeak, .maintenance, .productive, .fatigued, .excessive]
+        let ranks = stride(from: 10.0, through: 120, by: 10).map { lastWeek in
+            order.firstIndex(of: load(Array(repeating: 40, count: 53) + Array(repeating: lastWeek, count: 7)).state())!
+        }
+        #expect(zip(ranks, ranks.dropFirst()).allSatisfy { $0 <= $1 })
+    }
+
+    @Test(arguments: [1, 7, 30, 90])
+    func distributionCoversEveryDayAndState(days: Int) {
+        let dist = load(Array(repeating: 10.0, count: 30) + Array(repeating: 60, count: 30)).distribution(days: days)
+        #expect(dist.map(\.0) == LoadState.allCases)
+        #expect(dist.map(\.1).reduce(0, +) == days)
+    }
+
+    // MARK: isCalibrating — comportamento attuale, vedi TODO
+
+    @Test func distributionUsesTodaysCalibrationForEveryDay() {
+        // poche sessioni oggi: tutti i 30 giorni risultano "Calibrazione", anche con un carico regolare
+        let dist = load(Array(repeating: 40.0, count: 60), sessions42: 5).distribution(days: 30)
+        #expect(dist.first { $0.0 == .calibration }?.1 == 30)
+    }
+
+    @Test func pastDayWithLowChronicGetsARealState() {
+        // 15 giorni fa il carico cronico era 20/42 ≈ 0,48 (< 1, quindi "in calibrazione" a quella data),
+        // ma oggi la calibrazione è finita e quel giorno risulta "Allenamento eccessivo"
+        var values = Array(repeating: 0.0, count: 60)
+        values[60 - 1 - 20] = 20
+        for i in 50..<60 { values[i] = 50 }
+        let l = load(values)
+        let fifteenDaysAgo = Fixtures.calendar.date(byAdding: .day, value: -15, to: Fixtures.now)!
+        #expect(l.chronic(at: fifteenDaysAgo) < 1)
+        #expect(l.isCalibrating == false)
+        #expect(l.state(at: fifteenDaysAgo) == .excessive)
+    }
+
+    // MARK: cardioLoad
+
+    @Test func cardioLoadFromStrain() {
+        let days = [nil, 0, 30, 60, 99.9, 100].enumerated().map { i, strain in
+            Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: i - 5, to: today)!, strain: strain)
+        }
+        let values = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar).daily.map(\.value)
+        #expect(values[0] == 0 && values[1] == 0)
+        #expect(values[4] == 250 && values[5] == 250)
+        #expect(isMonotonic(values, increasing: true))
+    }
+
+    @Test func cardioLoadWithoutWorkoutsIsCalibrating() {
+        // gli allenamenti sono HKWorkout: nei test sono sempre [] (vedi TODO)
+        let days = (0..<60).map { Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: -$0, to: today)!, strain: 50) }
+        let l = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(l.sessions42 == 0 && l.sessions28 == 0)
+        #expect(l.state() == .calibration)
+    }
+
+    // MARK: muscularLoad
+
+    @Test(arguments: [1, 30, 60])
+    func muscularLoadHasOneValuePerDayEndingToday(days: Int) throws {
+        let l = TrainingLoadEngine.muscularLoad(sessions: [], days: days, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(l.daily.count == days)
+        #expect(l.daily.last?.date == today)
+        #expect(l.daily.allSatisfy { $0.value == 0 })
+    }
+
+    @Test func muscularLoadIsFourPointsPerSetTimesFatigue() throws {
+        let store = try FitnessStore()
+        let squat = store.exercise("squat", .quads)
+        let s = store.session(at: Fixtures.daysAgo(0, hour: 9), [(squat, FitnessStore.sets(3) + [.init(failure: true), .init(done: false)])])
+        let l = TrainingLoadEngine.muscularLoad(sessions: [s], days: 7, now: Fixtures.now, calendar: Fixtures.calendar)
+        let expected = 4 * s.doneSets.map(\.fatigueWeight).reduce(0, +)
+        #expect(l.daily.last?.value == expected)
+        #expect(s.doneSets.count == 4)
+    }
+
+    @Test func muscularLoadCountsOnlySessionsWithDoneSets() throws {
+        let store = try FitnessStore()
+        let bench = store.exercise("bench", .chest)
+        let sessions = [
+            store.session(at: Fixtures.daysAgo(2), [(bench, FitnessStore.sets(3))]),
+            store.session(at: Fixtures.daysAgo(3), [(bench, FitnessStore.sets(3, .init(done: false)))]),
+            store.session(at: Fixtures.daysAgo(35), [(bench, FitnessStore.sets(3))]),
+            store.session(at: Fixtures.daysAgo(50), [(bench, FitnessStore.sets(3))]),
+        ]
+        let l = TrainingLoadEngine.muscularLoad(sessions: sessions, days: 60, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(l.sessions42 == 2)
+        #expect(l.sessions28 == 1)
+    }
+}
+
+@Suite("Fascia normale (NormBand)")
+struct NormBandTests {
+    @Test(arguments: [0, 1, 2])
+    func nilWithFewerThanThreeValues(count: Int) {
+        #expect(NormBand(Array(repeating: 5, count: count)) == nil)
+    }
+
+    @Test(arguments: [[60.0, 60, 60], [1, 2, 3], Fixtures.history(30, mean: 55, spread: 8), [-5, 0, 100, 3]])
+    func bandIsOrderedAroundTheMean(values: [Double]) throws {
+        let band = try #require(NormBand(values))
+        #expect(band.low <= band.mean && band.mean <= band.high)
+        #expect(abs(band.mean - values.reduce(0, +) / Double(values.count)) < 1e-9)
+        #expect(abs((band.high - band.mean) - (band.mean - band.low)) < 1e-9)
+    }
+
+    @Test func equalValuesGiveAZeroWidthBand() throws {
+        let band = try #require(NormBand([42, 42, 42, 42]))
+        #expect(band.low == 42 && band.high == 42)
+        #expect(band.position(of: 42) == .inside)
+    }
+
+    @Test func positionRelativeToTheBand() throws {
+        let band = try #require(NormBand(Fixtures.history(30, mean: 55, spread: 8)))
+        #expect(band.position(of: band.low - 0.01) == .below)
+        #expect(band.position(of: band.low) == .inside)
+        #expect(band.position(of: band.mean) == .inside)
+        #expect(band.position(of: band.high) == .inside)
+        #expect(band.position(of: band.high + 0.01) == .above)
+    }
+}
