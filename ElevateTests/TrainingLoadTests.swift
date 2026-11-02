@@ -187,17 +187,17 @@ struct TrainingLoadTests {
         #expect(dist.map(\.1).reduce(0, +) == days)
     }
 
-    // MARK: isCalibrating — comportamento attuale, vedi TODO
+    // MARK: isCalibrating
 
-    @Test func distributionUsesTodaysCalibrationForEveryDay() {
-        // poche sessioni oggi: tutti i 30 giorni risultano "Calibrazione", anche con un carico regolare
+    @Test func distributionUsesTodaysSessionCountForEveryDay() {
+        // le sessioni si contano solo per oggi: con poche sessioni tutti i 30 giorni sono "Calibrazione"
         let dist = load(Array(repeating: 40.0, count: 60), sessions42: 5).distribution(days: 30)
         #expect(dist.first { $0.0 == .calibration }?.1 == 30)
     }
 
-    @Test func pastDayWithLowChronicGetsARealState() {
-        // 15 giorni fa il carico cronico era 20/42 ≈ 0,48 (< 1, quindi "in calibrazione" a quella data),
-        // ma oggi la calibrazione è finita e quel giorno risulta "Allenamento eccessivo"
+    @Test func pastDayWithLowChronicIsCalibrating() {
+        // 15 giorni fa il carico cronico era 20/42 ≈ 0,48: a quella data si era in calibrazione,
+        // anche se oggi la calibrazione è finita
         var values = Array(repeating: 0.0, count: 60)
         values[60 - 1 - 20] = 20
         for i in 50..<60 { values[i] = 50 }
@@ -205,7 +205,8 @@ struct TrainingLoadTests {
         let fifteenDaysAgo = Fixtures.calendar.date(byAdding: .day, value: -15, to: Fixtures.now)!
         #expect(l.chronic(at: fifteenDaysAgo) < 1)
         #expect(l.isCalibrating == false)
-        #expect(l.state(at: fifteenDaysAgo) == .excessive)
+        #expect(l.isCalibrating(at: fifteenDaysAgo))
+        #expect(l.state(at: fifteenDaysAgo) == .calibration)
     }
 
     // MARK: cardioLoad

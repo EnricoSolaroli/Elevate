@@ -25,13 +25,18 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   Caso simile: se l'esercizio di una sessione non è più nella libreria (es. personalizzato ed eliminato),
   `LoggedExercise` ha solo la chiave e le sue serie non contano più nel recupero né in `sets`/`volume`
   (fotografato da `MuscleRecoveryTests/unknownExerciseCountsNothing`).
-- **`TrainingLoad.state(at:)` usa la calibrazione di oggi per ogni giorno.** `isCalibrating` guarda il carico
-  cronico di `now`, non della data chiesta: in `distribution` tutti i 30 giorni sono "Calibrazione" se lo è
-  oggi, e un giorno passato con carico cronico tra 0 e 1 riceve uno stato vero (anche "Allenamento
-  eccessivo") se oggi la calibrazione è finita. Fotografato da `TrainingLoadTests` (isCalibrating).
-  Da correggere dopo i test, in un commit di comportamento.
+- **I giorni prima del primo dato contano come zero nel carico di allenamento.** Le medie acuta (7 gg) e
+  cronica (42 gg) includono i giorni prima del primo allenamento o del primo sforzo come carico 0: per un
+  utente nuovo il carico cronico è sottostimato e lo stato risulta "eccessivo" per settimane (nel
+  push/pull/legs di `TrainingLoadCharacterizationTests` 15 giorni su 30). Regola proposta: quei giorni
+  sono mancanti, non zero. In attesa di decisione.
 
 ## Risolti
+
+- ~~**`TrainingLoad.state(at:)` usava la calibrazione di oggi per ogni giorno.**~~ `isCalibrating` guardava il
+  carico cronico di `now`: un giorno passato con carico cronico tra 0 e 1 riceveva uno stato vero (anche
+  "Allenamento eccessivo"). Ora c'è `isCalibrating(at:)` con il carico cronico della data. Le sessioni
+  (`sessions42`/`sessions28`) restano contate solo per oggi: servirebbero le date delle sessioni.
 
 - ~~**`ScoreEngine.weighted` può superare 100 di un'inezia.**~~ Con tutti i fattori a 100 (es. sonno di 10 h)
   la media pesata dava `100.00000000000001` per l'arrotondamento dei `Double` nella somma e nella divisione.

@@ -79,7 +79,9 @@ struct TrainingLoad {
 
     var acute: Double { acute(at: now) }
     var chronic: Double { chronic(at: now) }
-    var isCalibrating: Bool { sessions42 < 10 || sessions28 == 0 || chronic < 1 }
+    var isCalibrating: Bool { isCalibrating(at: now) }
+    /// Le sessioni sono contate solo per `now`; il carico cronico è quello della data.
+    func isCalibrating(at date: Date) -> Bool { sessions42 < 10 || sessions28 == 0 || chronic(at: date) < 1 }
 
     /// Intervallo consigliato: 0,8–1,3 × carico cronico.
     func optimal() -> ClosedRange<Double> { optimal(at: now) }
@@ -90,10 +92,8 @@ struct TrainingLoad {
 
     func state() -> LoadState { state(at: now) }
     func state(at date: Date) -> LoadState {
-        if isCalibrating { return .calibration }
-        let c = chronic(at: date)
-        guard c > 0 else { return .calibration }
-        return .from(ratio: acute(at: date) / c)
+        if isCalibrating(at: date) { return .calibration }
+        return .from(ratio: acute(at: date) / chronic(at: date))
     }
 
     /// Giorni per stato negli ultimi `days` giorni (per la "ripartizione").
