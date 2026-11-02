@@ -12,18 +12,21 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 - **Etichetta della fascia di stress incoerente.** `StressResult.level` dice "Medio" per 25–50, mentre la
   spiegazione dello stress (`ScoreKind.explanation`) e `stressCoaching` dicono "moderato". Da uniformare,
   probabilmente con la localizzazione (fase 7). Fotografato da `CharacterizationTests/typicalStress`.
-- **B) Ripiego silenzioso su "Corpo intero".** `Exercise.muscle` (`muscleRaw` non riconosciuto) e il muscolo
-  delle macchine (`MachineCatalog`, `muscleKey` non riconosciuto) diventano `.fullBody` senza avviso: quelle
-  serie contano solo tramite i secondari. Da fare: renderlo visibile senza perdere dati salvati.
-  Caso simile: se l'esercizio di una sessione non è più nella libreria (es. personalizzato ed eliminato),
-  `LoggedExercise` ha solo la chiave e le sue serie non contano più nel recupero né in `sets`/`volume`
-  (fotografato da `MuscleRecoveryTests/unknownExerciseCountsNothing`).
+- **Serie di esercizi non più in libreria.** Se l'esercizio di una sessione non è più nella libreria (es.
+  personalizzato ed eliminato), `LoggedExercise` ha solo la chiave e le sue serie non contano più nel
+  recupero né in `sets`/`volume` (fotografato da `MuscleRecoveryTests/unknownExerciseCountsNothing`).
+  Soluzione possibile: salvare i muscoli anche in `LoggedExercise`, ma è una modifica dello schema
+  SwiftData: da decidere esplicitamente (regola 5).
 - **Fase 5: giorni senza sforzo dopo il primo dato nel carico cardio.** Un giorno senza punteggio di sforzo
   (es. Watch dimenticato) vale carico 0 nelle medie acuta e cronica. Per lo stesso principio dei giorni prima
   del primo dato dovrebbe essere mancante, ma va deciso insieme agli altri dati mancanti (fase 5).
 
 ## Risolti
 
+- ~~**B) Ripiego silenzioso su "Corpo intero".**~~ Un muscolo salvato che non si riconosce ora si vede:
+  `Exercise.hasUnknownMuscle` (calcolata, schema invariato) e "Muscolo non riconosciuto" in arancione
+  nell'elenco e nella scheda dell'esercizio; il valore salvato non si tocca. Per il catalogo delle
+  macchine un test blocca le chiavi sbagliate (`UnknownMuscleTests/machineCatalogUsesOnlyKnownKeys`).
 - ~~**A) Esercizi "Corpo intero" nella libreria.**~~ Kettlebell swing, thruster, girata al petto, farmer walk,
   muscle-up e la macchina Jammer hanno ora un muscolo principale; il mountain climber non ha più "Corpo
   intero" tra i secondari. Resta "Corpo intero" solo per i burpees. Regola: con principale "Corpo intero"

@@ -137,7 +137,14 @@ final class Exercise {
     var secondary: [Muscle] { secondaryRaw.compactMap(Muscle.parse) }
     var equipment: Equipment { Equipment(rawValue: equipmentRaw) ?? .bodyweight }
     var fullName: String { variant.isEmpty ? name : "\(name) · \(variant)" }
-    var subtitle: String { "\(muscle.rawValue) · \(equipment.rawValue.lowercased())" }
+    /// Un muscolo salvato non si riconosce (es. scritto da una versione futura): `muscle` ripiega su
+    /// "Corpo intero" e i secondari ignoti spariscono. Calcolata: il valore salvato resta com'è.
+    var hasUnknownMuscle: Bool {
+        Muscle.parse(muscleRaw) == nil || secondaryRaw.contains { Muscle.parse($0) == nil }
+    }
+    var subtitle: String {
+        "\(hasUnknownMuscle ? "Muscolo non riconosciuto" : muscle.rawValue) · \(equipment.rawValue.lowercased())"
+    }
 }
 
 // MARK: - Programma

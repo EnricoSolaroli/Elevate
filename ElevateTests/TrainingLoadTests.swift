@@ -466,3 +466,46 @@ struct MuscleRecoveryTests {
         #expect(MuscleRecoveryEngine.sets(sessions: [s], library: [], in: march).isEmpty)
     }
 }
+
+@Suite("Muscoli non riconosciuti")
+@MainActor
+struct UnknownMuscleTests {
+    @Test func knownAndLegacyMusclesAreRecognized() throws {
+        let store = try FitnessStore()
+        let bench = store.exercise("bench", .chest, secondary: [.triceps])
+        #expect(!bench.hasUnknownMuscle)
+        #expect(bench.subtitle == "Petto · bilanciere")
+        bench.muscleRaw = "Schiena"            // vecchio valore, letto come gran dorsale
+        #expect(!bench.hasUnknownMuscle && bench.muscle == .lats)
+    }
+
+    @Test func unknownMuscleIsVisibleAndTheSavedValueIsKept() throws {
+        let store = try FitnessStore()
+        let e = store.exercise("x", .chest)
+        e.muscleRaw = "Muscolo del futuro"
+        #expect(e.hasUnknownMuscle)
+        #expect(e.muscle == .fullBody)
+        #expect(e.subtitle == "Muscolo non riconosciuto · bilanciere")
+        #expect(e.muscleRaw == "Muscolo del futuro")
+    }
+
+    @Test func unknownSecondaryIsVisible() throws {
+        let store = try FitnessStore()
+        let e = store.exercise("x", .chest)
+        e.secondaryRaw = [Muscle.triceps.rawValue, "Boh"]
+        #expect(e.hasUnknownMuscle)
+        #expect(e.secondary == [.triceps])
+    }
+
+    /// Il catalogo delle macchine si scrive a mano: una chiave sbagliata va bloccata qui, non mostrata all'utente.
+    @Test func machineCatalogUsesOnlyKnownKeys() {
+        #expect(!MachineCatalog.all.isEmpty)
+        for m in MachineCatalog.all {
+            #expect(MachineCatalog.muscle(m.muscleKey) != nil, "\(m.brand) \(m.name): muscolo \(m.muscleKey)")
+            for k in m.secondaryKeys {
+                #expect(MachineCatalog.muscle(k) != nil, "\(m.brand) \(m.name): secondario \(k)")
+            }
+            #expect(Equipment.allCases.contains { String(describing: $0) == m.equipmentKey }, "\(m.brand) \(m.name): attrezzo \(m.equipmentKey)")
+        }
+    }
+}

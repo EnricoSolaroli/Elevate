@@ -150,7 +150,7 @@ struct ExercisePickerView: View {
                                         Text(exercise.fullName).foregroundStyle(.white)
                                         Text(exercise.subtitle)
                                             .font(.caption)
-                                            .foregroundStyle(Theme.textSecondary)
+                                            .foregroundStyle(exercise.hasUnknownMuscle ? .orange : Theme.textSecondary)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .contentShape(Rectangle())
@@ -332,7 +332,8 @@ struct PlannedExerciseEditor: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(exercise?.fullName ?? "Esercizio").font(.title2.bold())
                             if let exercise {
-                                Text(exercise.subtitle).font(.caption).foregroundStyle(Theme.textSecondary)
+                                Text(exercise.subtitle).font(.caption)
+                                    .foregroundStyle(exercise.hasUnknownMuscle ? .orange : Theme.textSecondary)
                             }
                         }
                         Spacer()
