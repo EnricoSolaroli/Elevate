@@ -199,3 +199,155 @@ struct SleepTests {
         #expect(zip(values, values.dropFirst()).allSatisfy { $0 <= $1 })
     }
 }
+
+/// Gli allenamenti sono sempre [] (HKWorkout non si crea nei test, vedi TODO.md).
+@Suite("Recupero, sforzo, stress, energia")
+struct RecoveryStrainStressEnergyTests {
+    let hrvHistory = Fixtures.history(30, mean: 55, spread: 8)
+    let rhrHistory = Fixtures.history(30, mean: 52, spread: 3)
+
+    private func isMonotonic(_ values: [Double], increasing: Bool) -> Bool {
+        zip(values, values.dropFirst()).allSatisfy { increasing ? $0 <= $1 : $0 >= $1 }
+    }
+
+    // MARK: recovery
+
+    @Test func recoveryIsNilWithShortHistories() {
+        let short = Fixtures.history(2, mean: 55)
+        #expect(ScoreEngine.recovery(hrv: 60, hrvHistory: short, restingHR: 50, rhrHistory: short, sleep: nil) == nil)
+        #expect(ScoreEngine.recovery(hrv: nil, hrvHistory: hrvHistory, restingHR: 50, rhrHistory: short, sleep: nil) == nil)
+        #expect(ScoreEngine.recovery(hrv: nil, hrvHistory: hrvHistory, restingHR: nil, rhrHistory: rhrHistory, sleep: nil) == nil)
+    }
+
+    @Test(arguments: [(20.0, 70.0), (55, 52), (120, 40), (55, 90)])
+    func recoveryIsInRange(hrv: Double, rhr: Double) throws {
+        let sleep = Score(value: 100, factors: [])
+        let value = try #require(ScoreEngine.recovery(hrv: hrv, hrvHistory: hrvHistory, restingHR: rhr, rhrHistory: rhrHistory,
+                                                      respiratory: 14, respHistory: Fixtures.history(30, mean: 15, spread: 1),
+                                                      temperature: 36.9, tempHistory: Fixtures.history(30, mean: 36.4, spread: 0.2),
+                                                      sleep: sleep)).value
+        #expect((0...100).contains(value))
+    }
+
+    @Test func moreHRVNeverLowersRecovery() throws {
+        let values = try stride(from: 10.0, through: 150, by: 2).map {
+            try #require(ScoreEngine.recovery(hrv: $0, hrvHistory: hrvHistory, restingHR: 52, rhrHistory: rhrHistory, sleep: nil)).value
+        }
+        #expect(isMonotonic(values, increasing: true))
+    }
+
+    @Test func higherRestingHRNeverRaisesRecovery() throws {
+        let values = try stride(from: 35.0, through: 90, by: 1).map {
+            try #require(ScoreEngine.recovery(hrv: 55, hrvHistory: hrvHistory, restingHR: $0, rhrHistory: rhrHistory, sleep: nil)).value
+        }
+        #expect(isMonotonic(values, increasing: false))
+    }
+
+    // MARK: zoneMinutes (FC a riposo 60, massima 190: riserva 130, il 50% è 125 bpm)
+
+    @Test func heartRateBelowHalfReserveHasNoZoneMinutes() {
+        let hr = Fixtures.steppedHR([(60, 30), (100, 30), (124, 30)])
+        #expect(ScoreEngine.zoneMinutes(heartRate: hr, restingHR: 60, maxHR: 190) == [0, 0, 0, 0, 0])
+    }
+
+    @Test(arguments: [1, 2, 5])
+    func zoneMinutesTotalIsPointsAboveThresholdTimesStep(step: Int) {
+        let hr = Fixtures.steppedHR([(100, 10), (130, 4), (145, 5), (160, 6), (175, 7), (189, 8)], step: step)
+        let minutes = ScoreEngine.zoneMinutes(heartRate: hr, restingHR: 60, maxHR: 190)
+        #expect(minutes.reduce(0, +) == (4 + 5 + 6 + 7 + 8) * step)
+        #expect(minutes.allSatisfy { $0 > 0 })
+    }
+
+    // MARK: strain
+
+    @Test func strainIsNilWithoutData() {
+        #expect(ScoreEngine.strain(heartRate: [], restingHR: 60, age: 30, activeEnergy: nil) == nil)
+    }
+
+    @Test func noZoneMinutesAndNoCaloriesIsZeroStrain() throws {
+        let calm = Fixtures.constantHR(70, count: 600)
+        #expect(try #require(ScoreEngine.strain(heartRate: calm, restingHR: 60, age: 30, activeEnergy: 0)).value == 0)
+        #expect(try #require(ScoreEngine.strain(heartRate: [], restingHR: 60, age: 30, activeEnergy: 0)).value == 0)
+    }
+
+    @Test func strainValueIsMonotonicAndBelowHundred() {
+        let values = stride(from: 0.0, through: 10_000, by: 10).map(ScoreEngine.strainValue)
+        #expect(values.first == 0)
+        #expect(values.allSatisfy { $0 >= 0 && $0 < 100 })
+        #expect(isMonotonic(values, increasing: true))
+    }
+
+    @Test func moreCaloriesNeverLowerStrain() throws {
+        let hr = Fixtures.steppedHR([(70, 60), (150, 30), (175, 10)])
+        let values = try stride(from: 0.0, through: 3000, by: 100).map {
+            try #require(ScoreEngine.strain(heartRate: hr, restingHR: 60, age: 30, activeEnergy: $0)).value
+        }
+        #expect(isMonotonic(values, increasing: true))
+    }
+
+    // MARK: stress
+
+    @Test func stressIsNilWithoutBeatsOrRestingHR() {
+        let hr = Fixtures.constantHR(70, count: 10)
+        #expect(ScoreEngine.stress(heartRate: [], restingHR: 50, hrvToday: nil, hrvHistory: [], workouts: [], night: nil) == nil)
+        #expect(ScoreEngine.stress(heartRate: hr, restingHR: nil, hrvToday: nil, hrvHistory: [], workouts: [], night: nil) == nil)
+    }
+
+    @Test(arguments: [nil, 20, 55, 150] as [Double?])
+    func stressValuesAreInRange(hrvToday: Double?) throws {
+        let hr = Fixtures.steppedHR([(30, 5), (45, 5), (70, 5), (110, 5), (220, 5)])
+        let result = try #require(ScoreEngine.stress(heartRate: hr, restingHR: 50, hrvToday: hrvToday, hrvHistory: hrvHistory,
+                                                     workouts: [], night: nil))
+        #expect(result.points.allSatisfy { (0...100).contains($0.value) })
+        for v in [result.latest, result.min, result.max, result.mean, result.awake] {
+            #expect((0...100).contains(try #require(v)))
+        }
+    }
+
+    @Test func higherHeartRateNeverLowersStress() throws {
+        let means = try stride(from: 40.0, through: 200, by: 5).map { bpm in
+            try #require(ScoreEngine.stress(heartRate: Fixtures.constantHR(bpm, count: 10), restingHR: 50, hrvToday: 45,
+                                            hrvHistory: hrvHistory, workouts: [], night: nil)?.mean)
+        }
+        #expect(isMonotonic(means, increasing: true))
+    }
+
+    @Test(arguments: [1, 5])
+    func stressMinutesAddUpToPointsTimesStep(step: Int) throws {
+        let hr = Fixtures.steppedHR([(50, 7), (70, 5), (95, 9)], step: step)
+        let m = try #require(ScoreEngine.stress(heartRate: hr, restingHR: 50, hrvToday: nil, hrvHistory: [],
+                                                workouts: [], night: nil)).minutes
+        #expect(m.low + m.moderate + m.high == hr.count * step)
+    }
+
+    // MARK: energy
+
+    private func energy(recovery: Double? = 70, sleep: Double? = 80, strain: Double? = 20, awakeHours: Double?) -> Double? {
+        ScoreEngine.energy(recovery: recovery, sleep: sleep, strain: strain,
+                           wakeTime: awakeHours.map { Fixtures.now.addingTimeInterval(-$0 * 3600) }, now: Fixtures.now)
+    }
+
+    @Test func energyIsNilWithoutRecoveryAndSleep() {
+        #expect(energy(recovery: nil, sleep: nil, awakeHours: 2) == nil)
+    }
+
+    @Test(arguments: [(nil, 100.0), (100, nil), (0, 0), (100, 100)] as [(Double?, Double?)])
+    func energyIsInRange(recovery: Double?, sleep: Double?) throws {
+        for hours in [nil, -3, 0, 4, 16, 30] as [Double?] {
+            for strain in [nil, 0, 50, 100] as [Double?] {
+                let value = try #require(energy(recovery: recovery, sleep: sleep, strain: strain, awakeHours: hours))
+                #expect((0...100).contains(value))
+            }
+        }
+    }
+
+    @Test func moreHoursAwakeNeverRaiseEnergy() throws {
+        let values = try stride(from: 0.0, through: 24, by: 0.5).map { try #require(energy(awakeHours: $0)) }
+        #expect(isMonotonic(values, increasing: false))
+    }
+
+    @Test func moreStrainNeverRaisesEnergy() throws {
+        let values = try stride(from: 0.0, through: 100, by: 5).map { try #require(energy(strain: $0, awakeHours: 3)) }
+        #expect(isMonotonic(values, increasing: false))
+    }
+}
