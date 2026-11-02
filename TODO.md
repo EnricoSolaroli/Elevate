@@ -21,6 +21,19 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   (es. Watch dimenticato) vale carico 0 nelle medie acuta e cronica. Per lo stesso principio dei giorni prima
   del primo dato dovrebbe essere mancante, ma va deciso insieme agli altri dati mancanti (fase 5).
 
+- **Verifica: `removeDuplicateWorkouts` e gli allenamenti del Watch.** Dubbio: il confronto `==` con il
+  bundle dell'iPhone (`it.solaroli.elevate`) ignora per sbaglio quelli del Watch (`it.solaroli.elevate.watchkitapp`)?
+  Valutazione: no, il `==` è voluto. Gli allenamenti del Watch finiscono tra gli "altri" (`others`), cioè quelli
+  che si tengono: si cancella solo il doppione salvato dall'iPhone (`saveStrengthWorkout`, senza battito)
+  quando nello stesso orario ce n'è uno di un'altra fonte, Watch compreso. Con `hasPrefix` il Watch
+  diventerebbe "nostro" e il doppione dell'iPhone non verrebbe più tolto; inoltre un'app può cancellare
+  solo i campioni che ha salvato lei. In pratica il doppione è raro: se l'allenamento sul Watch è attivo,
+  l'iPhone non salva niente e lascia che salvi il Watch (`WorkoutSupport.swift`). Restano due limiti, non
+  bug: due allenamenti di fonti diverse dall'iPhone (es. Elevate sul Watch e l'app Allenamento insieme)
+  restano entrambi; il Diario usa invece `hasPrefix("it.solaroli.elevate")` scritto a mano, che è giusto lì
+  (nasconde anche la forza salvata dal Watch, già nelle sessioni) ma è una seconda regola sullo stesso
+  dato. Nessuna modifica: da rivedere solo se si vuole un'unica definizione di "allenamento di Elevate".
+
 ## Risolti
 
 - ~~**B) Ripiego silenzioso su "Corpo intero".**~~ Un muscolo salvato che non si riconosce ora si vede:
