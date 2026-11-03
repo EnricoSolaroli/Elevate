@@ -237,7 +237,7 @@ struct TrainingLoadTests {
     }
 
     @Test func cardioLoadWithoutWorkoutsIsCalibrating() {
-        // gli allenamenti sono HKWorkout: nei test sono sempre [] (vedi TODO)
+        // nessun allenamento in Salute: 0 sessioni, sempre in calibrazione
         let days = (0..<60).map { Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: -$0, to: today)!, strain: 50) }
         let l = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar)
         #expect(l.sessions42 == 0 && l.sessions28 == 0)
@@ -278,17 +278,18 @@ struct TrainingLoadTests {
 
     /// Utente nuovo con mesi di storia in Salute: lo sforzo c'è già per i 370 giorni di ScoreHistory, quindi il
     /// cardio non è in calibrazione; il carico muscolare (sessioni registrate nell'app da 20 giorni) sì.
-    /// Le sessioni cardio vengono dagli HKWorkout, che nei test non si creano: qui sono date a mano (vedi TODO).
+    /// Le sessioni cardio sono gli allenamenti di Salute di almeno 10 minuti (qui uno ogni 3 giorni).
     @Test func newUserWithHealthHistoryHasCardioButNotMuscularLoad() throws {
-        let days = (0..<ScoreHistory.historyDays).reversed().map {
-            Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: -$0, to: today)!, strain: 45)
+        let days = (0..<ScoreHistory.historyDays).reversed().map { back in
+            var d = Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: -back, to: today)!, strain: 45)
+            if back % 3 == 1 { d.workouts = [Fixtures.workout(at: Fixtures.daysAgo(back, hour: 8), minutes: 40)] }
+            return d
         }
         let cardio = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar)
-        let cardioWithWorkouts = TrainingLoad(daily: cardio.daily, sessions42: 14, sessions28: 9,
-                                              now: Fixtures.now, calendar: Fixtures.calendar)
         #expect(cardio.daily.count == ScoreHistory.historyDays)
-        #expect(cardioWithWorkouts.state() == .maintenance)
-        #expect(cardioWithWorkouts.distribution(days: 30).first { $0.0 == .calibration }?.1 == 0)
+        #expect(cardio.sessions42 >= 10 && cardio.sessions28 > 0)
+        #expect(cardio.state() == .maintenance)
+        #expect(cardio.distribution(days: 30).first { $0.0 == .calibration }?.1 == 0)
 
         let store = try FitnessStore()
         let squat = store.exercise("squat", .quads)

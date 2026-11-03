@@ -200,7 +200,7 @@ struct SleepTests {
     }
 }
 
-/// Gli allenamenti sono sempre [] (HKWorkout non si crea nei test, vedi TODO.md).
+/// Qui senza allenamenti: quelli sono in WorkoutEffectTests.
 @Suite("Recupero, sforzo, stress, energia")
 struct RecoveryStrainStressEnergyTests {
     let hrvHistory = Fixtures.history(30, mean: 55, spread: 8)

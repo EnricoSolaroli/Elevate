@@ -95,10 +95,16 @@ struct TrainingLoadCharacterizationTests {
         #expect(close(l.acute, 80.47189562170503))
         #expect(close(l.chronic, 29.89942332052665))
         #expect(l.optimal() == 24...39)
-        // senza HKWorkout le sessioni sono 0: lo stato è sempre "Calibrazione" (vedi TODO)
+        // senza allenamenti in Salute le sessioni sono 0: lo stato è sempre "Calibrazione"
         #expect(l.state() == .calibration)
-        // con le sessioni date a mano, lo stato vero
-        let withSessions = TrainingLoad(daily: l.daily, sessions42: 20, sessions28: 12, now: Fixtures.now, calendar: Fixtures.calendar)
+        // con un allenamento di 40 minuti un giorno sì e uno no, lo stato vero
+        let withWorkouts = days.enumerated().map { i, d in
+            var d = d
+            if i % 2 == 1 { d.workouts = [Fixtures.workout(at: d.date.addingTimeInterval(8 * 3600), minutes: 40)] }
+            return d
+        }
+        let withSessions = TrainingLoadEngine.cardioLoad(from: withWorkouts, now: Fixtures.now, calendar: Fixtures.calendar)
+        #expect(withSessions.sessions42 >= 10 && withSessions.sessions28 > 0)
         #expect(withSessions.state() == .excessive)
         #expect(withSessions.distribution(days: 30).map(\.1) == [0, 0, 0, 4, 3, 2, 21])
     }

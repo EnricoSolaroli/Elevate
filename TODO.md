@@ -4,11 +4,6 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Aperti
 
-- **Gli allenamenti non sono coperti dai test di sforzo e stress.** `ScoreEngine.strain` e `ScoreEngine.stress`
-  ricevono `[HKWorkout]`, che nei test non si può creare senza un inizializzatore deprecato: nei test
-  gli allenamenti sono sempre `[]`. Restano scoperti la stima dei minuti dalla durata (partite inserite a mano,
-  allenamenti senza battito) e l'esclusione degli allenamenti dallo stress. Si potrà coprire quando il protocollo
-  dati userà tipi nostri al posto di `HKWorkout` (fase opzionale dopo la 3).
 - **Etichetta della fascia di stress incoerente.** `StressResult.level` dice "Medio" per 25–50, mentre la
   spiegazione dello stress (`ScoreKind.explanation`) e `stressCoaching` dicono "moderato". Da uniformare,
   probabilmente con la localizzazione (fase 7). Fotografato da `CharacterizationTests/typicalStress`.
@@ -38,6 +33,10 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Risolti
 
+- ~~**Gli allenamenti non erano coperti dai test di sforzo e stress.**~~ Il protocollo dati usa ora
+  `HealthWorkout` al posto di `HKWorkout` (che nei test non si poteva creare): `WorkoutEffectTests` copre la
+  stima dello sforzo dalla durata (partite inserite a mano, allenamenti senza battito), l'esclusione degli
+  allenamenti dallo stress, `CardioFocus` e il conteggio delle sessioni cardio.
 - ~~**B) Ripiego silenzioso su "Corpo intero".**~~ Un muscolo salvato che non si riconosce ora si vede:
   `Exercise.hasUnknownMuscle` (calcolata, schema invariato) e "Muscolo non riconosciuto" in arancione
   nell'elenco e nella scheda dell'esercizio; il valore salvato non si tocca. Per il catalogo delle
