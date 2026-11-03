@@ -31,6 +31,26 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   `removeDuplicateWorkouts` e `saveStrengthWorkout`), testate in `HealthWorkoutTests/sourceRules`.
   Comportamento invariato; il prefisso `"it.solaroli.elevate"` resta scritto a mano in `isFromElevate`.
 
+## Per la fase UX
+
+- **Dividere il corpo di `WorkoutSessionView`** (circa 560 righe: `logging` ed `exerciseSection`). Non fatto
+  nella fase 4 perché non è uno spostamento puro: con le estensioni in altri file bisognerebbe allargare
+  l'accesso a `@State` e funzioni oggi `private` (in Swift `private` vale solo nel file); estraendo
+  `exerciseSection` come sotto-vista con binding cambia l'identità delle viste in SwiftUI, e con lei
+  potenzialmente stato, focus dei campi e animazioni. Da fare all'inizio della fase UX, in un passo suo,
+  provandolo sul telefono (inserimento serie, focus tra i campi, recupero, scorrimento per eliminare).
+- **Testi visibili che citano altre app.** Nomi e commenti sono già senza marchi; restano questi testi:
+  - `Nutrition/DiaryView.swift:284` "… cibi importati da Yazio senza grammi"
+  - `Nutrition/DiaryView.swift:306` "… Yazio non passa i grammi a Salute: …"
+  - `Nutrition/DiaryView.swift:311` "Importa i miei cibi da Yazio"
+  - `Nutrition/ExternalFoods.swift:167` "… la porzione che registravi in Yazio (la trovi aprendo il cibo in Yazio) …"
+  - `Nutrition/ExternalFoods.swift:170` "Nessun cibo importato. Usa \"Importa i miei cibi da Yazio\" …"
+  - `Nutrition/ExternalFoods.swift:123, 136, 226` `servingName = "porzione Yazio"`: attenzione, questo
+    testo è **salvato in SwiftData** negli alimenti importati. Cambiarlo vale solo per i nuovi; per quelli
+    già sul telefono servirebbe aggiornare i dati (regola 5), oppure mostrare il nome tradotto senza
+    toccare il valore salvato.
+  - `ElevateWidgets/ElevateWidgets.swift:316` descrizione del widget nella galleria: "… anche quelli segnati in Yazio."
+
 ## Risolti
 
 - ~~**Gli allenamenti non erano coperti dai test di sforzo e stress.**~~ Il protocollo dati usa ora
