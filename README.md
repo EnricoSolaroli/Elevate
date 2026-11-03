@@ -54,7 +54,10 @@ aggiungi la capability HealthKit e in Info la chiave *Privacy – Health Share U
 ## Punteggi (modello Bevel) — 30 ottobre 2026
 - `Scores.swift`: motore riscritto. Sonno = 60% durata su fabbisogno dinamico (base + ¼ debito 7 gg + extra sforzo) + profondo/REM vs tuo normale, efficienza, calo FC notturno, regolarità. Recupero = posizione nella tua storia (percentile+z) di HRV 45%, FC riposo 30%, respirazione 10%, temperatura 5%, sonno 10%. Sforzo = carico logaritmico da minuti per zona (pesi 1/2/4/7/10) + kcal attive, con intervallo ottimale 0,466–0,886 × recupero. Stress = (FC−FCriposo)/FCriposo×68 corretto con HRV, allenamenti esclusi; fasce <25/25–50/>50. Energia stimata.
 - `ScoreHistory.swift`: calcola gli ultimi 370 giorni (una sola query FC a 10 min) → Home, calendari, trend.
-- `ScoreViews.swift`: dettaglio punteggio stile Bevel (anello, 2 stat, coaching, "da cosa dipende", cronologia, trend con fascia normale, (i) spiegazione), calendario mensile ad anelli, card Stress + barra Energia in Home, grafico stress giornaliero.
+- `ScoreViews.swift`: dettaglio punteggio stile Bevel (anello, 2 stat, coaching, "da cosa dipende", cronologia, (i) spiegazione).
+- `TrendViews.swift`: schede e dettaglio dei trend con fascia normale.
+- `ScoreCalendarViews.swift`: calendario mensile ad anelli, intestazione con data, calendario della Home.
+- `StressEnergyViews.swift`: card Stress + barra Energia in Home, grafico stress giornaliero.
 
 ## Fitness → Panoramica (stile Bevel) — 30 ottobre 2026
 - `Fitness/TrainingLoad.swift`: carico cardiaco (dal carico interno di sforzo ÷ 6) e muscolare (4 punti/serie × intensità RIR), acuto 7 gg vs cronico 42 gg, stati Calibrazione/Insufficiente/Vicino al picco/Mantenimento/Produttivo/Affaticato/Eccessivo, ottimale 0,8–1,3 × cronico; recupero per gruppo muscolare (fatica esponenziale τ 60/45/34 h, capacità settimanale); focus cardio e zone 0–5 sugli allenamenti del periodo.
