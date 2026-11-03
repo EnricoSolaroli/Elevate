@@ -29,6 +29,7 @@ Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
 7. Se trovi un bug o un comportamento strano mentre fai altro, non correggerlo di nascosto: annotalo in `TODO.md` e dimmelo.
 8. Preferisci la soluzione semplice: niente astrazioni o codice "per il futuro" se oggi non servono (YAGNI), a meno che costino quasi zero.
 9. Le cose che vanno provate a mano sul telefono (permessi di Salute, Watch, widget, dati reali) dimmele in un elenco alla fine del passo.
+10. Alla fine di una fase spunta la sua casella in CLAUDE.md e aggiorna il README se descrive cose cambiate, senza chiedere.
 
 ## Test (fase 3 e successive)
 - Swift Testing (`import Testing`, `@testable import Elevate`), istante fisso e calendario gregoriano con fuso Europe/Rome.
@@ -40,7 +41,7 @@ Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
 - [x] 1 Impostazioni centralizzate (`AppSettings`)
 - [x] 2 Livello dati (`HealthDataSource`, Environment, MockHealth)
 - [x] 3 Test: target ElevateTests, tempo iniettato in Scores.swift, test di Scores.swift, poi TrainingLoad.swift
-- [ ] 4 Dividere i file troppo grandi (WorkoutSessionView ~1.700 righe, ScoreViews ~1.000), comportamento invariato
+- [x] 4 Dividere i file troppo grandi (WorkoutSessionView ~1.700 righe, ScoreViews ~1.000), comportamento invariato
 - [ ] 5 Dati mancanti: cosa succede a ogni punteggio senza wearable, senza Watch di notte, senza VFC o data di nascita; messaggi non legati a Fitbit/Google Health; valori iniziali scritti a mano (es. "Nuovo tipo" in DayTypesView: 2200 kcal / 150 g / 70 g); il recupero si calcola anche con una sola tra VFC e FC a riposo: decidere se mostrarlo, segnalarlo come parziale o nasconderlo
 - [ ] 6 Onboarding per utenti nuovi (saltabile per me); idea: importare lo storico degli allenamenti da Hevy/Strong (CSV), così il carico muscolare di un utente nuovo parte già calibrato
 - [ ] 7 Localizzazione: testi separati dalla logica, String Catalog, inglese
