@@ -165,8 +165,12 @@ struct MockHealth: HealthDataSource {
 
     // MARK: Attività
 
-    /// Nessuna fonte.
-    func stepSources() async -> [StepSource] { [] }
+    /// Le stesse due fonti di `stepBreakdown`, in ordine di nome come in HealthService.
+    func stepSources() async -> [StepSource] {
+        guard !isEmpty else { return [] }
+        return [StepSource(name: "Apple Watch", bundleIdentifier: "com.apple.health.mock-watch"),
+                StepSource(name: "iPhone", bundleIdentifier: "com.apple.health.mock-iphone")]
+    }
 
     func stepBreakdown(for day: Date) async -> StepBreakdown {
         guard !isEmpty else { return StepBreakdown() }
@@ -175,8 +179,31 @@ struct MockHealth: HealthDataSource {
                              bySource: [("Apple Watch", steps * 0.9), ("iPhone", steps * 0.6)])
     }
 
-    /// Nessun allenamento.
-    func workouts(days: Int) async throws -> [HealthWorkout] { [] }
+    /// Settimana tipo, uguale per una data: corsa, forza da Elevate, camminata, partita di basket inserita
+    /// a mano (senza battito). Verso le 18, dove `heartRate` ha il picco. Dal più recente, come HealthService.
+    func workouts(days: Int) async throws -> [HealthWorkout] {
+        guard !isEmpty else { return [] }
+        return lastDays(days).reversed().compactMap { day in
+            let n = Int(dayNumber(day))
+            let start = day.addingTimeInterval(17.5 * 3600)
+            guard start <= .now else { return nil }
+            func workout(_ type: HKWorkoutActivityType, minutes: Double, kcal: Double, bpm: (Double, Double)?, km: Double?,
+                         source: (String, String), game: (Double, Double)? = nil) -> HealthWorkout {
+                HealthWorkout(id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", n)) ?? UUID(),
+                              activityType: type, startDate: start, endDate: start.addingTimeInterval(minutes * 60),
+                              duration: minutes * 60, activeKcal: kcal, averageBPM: bpm?.0, maxBPM: bpm?.1, distanceKm: km,
+                              sourceName: source.0, sourceBundleID: source.1, warmupMinutes: game?.0, playedMinutes: game?.1)
+            }
+            let watch = ("Apple Watch", "com.apple.health.mock-watch"), elevate = ("Elevate", "it.solaroli.elevate")
+            switch n % 7 {
+            case 0: return workout(.running, minutes: 45, kcal: 480, bpm: (152, 178), km: 7.2, source: watch)
+            case 2: return workout(.traditionalStrengthTraining, minutes: 60, kcal: 320, bpm: (118, 150), km: nil, source: elevate)
+            case 4: return workout(.walking, minutes: 35, kcal: 150, bpm: (102, 115), km: 3.1, source: watch)
+            case 5: return workout(.basketball, minutes: 90, kcal: 650, bpm: nil, km: nil, source: elevate, game: (15, 32))
+            default: return nil
+            }
+        }
+    }
 
     func saveManualWorkout(_ type: HKWorkoutActivityType, start: Date, end: Date,
                            activeKcal: Double, metadata: [String: Any]) async throws {}
