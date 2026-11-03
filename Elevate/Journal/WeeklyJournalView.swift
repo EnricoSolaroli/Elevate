@@ -81,7 +81,7 @@ struct WeeklyJournalView: View {
     @State private var weights: [Date: Double] = [:]
     @State private var steps: [Date: Double] = [:]
     @State private var healthWorkouts: [Date: [String]] = [:]
-    /// Calorie registrate in Salute da altre app (es. Yazio), per giorno.
+    /// Calorie registrate in Salute da altre app, per giorno.
     @State private var externalKcal: [Date: Double] = [:]
     @State private var expanded: Set<Date> = []
     @State private var editingDay: Date?

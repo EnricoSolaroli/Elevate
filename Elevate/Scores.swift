@@ -399,7 +399,7 @@ enum ScoreEngine {
     }
 
     /// Stress per intervallo: 11 + 52 × (FC − FC a riposo) / FC a riposo, corretto con l'HRV rispetto al tuo normale.
-    /// Tarato su Bevel: a riposo nel sonno ~10–15, a 76 bpm con riposo 44 ≈ 49.
+    /// Taratura: a riposo nel sonno ~10–15, a 76 bpm con riposo 44 ≈ 49.
     static func stress(heartRate: [IntradayPoint], restingHR: Double?, hrvToday: Double?, hrvHistory: [Double],
                        workouts: [HealthWorkout], night: SleepNight?) -> StressResult? {
         guard !heartRate.isEmpty, let rhr = restingHR, rhr > 0 else { return nil }

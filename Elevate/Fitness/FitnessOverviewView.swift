@@ -3,7 +3,7 @@ import SwiftData
 import Charts
 import HealthKit
 
-// MARK: - Panoramica (stile Bevel)
+// MARK: - Panoramica
 
 struct FitnessOverviewView: View {
     @Environment(\.health) private var health

@@ -41,7 +41,7 @@ extension View {
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    /// Titolo di sezione come in Bevel.
+    /// Titolo di sezione.
     func sectionTitle() -> some View {
         self
             .font(.title3.weight(.semibold))

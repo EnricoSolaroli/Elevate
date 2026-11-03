@@ -3,7 +3,7 @@ import HealthKit
 import SwiftData
 import SwiftUI
 
-/// Alimento registrato in Salute da un'altra app (es. Yazio), letto per mostrarlo in Elevate.
+/// Alimento registrato in Salute da un'altra app, letto per mostrarlo in Elevate.
 struct ExternalFood: Identifiable {
     let id: String
     let name: String
@@ -11,7 +11,7 @@ struct ExternalFood: Identifiable {
     let source: String
     var nutrients: Nutrients
 
-    /// Pasto dedotto dall'orario (Yazio non lo scrive in Salute).
+    /// Pasto dedotto dall'orario (le altre app possono non scriverlo in Salute).
     var meal: Meal {
         let h = Calendar.current.component(.hour, from: time)
         switch h {
@@ -35,7 +35,7 @@ extension Array where Element == ExternalFood {
 
 extension HealthService {
     /// Alimenti scritti in Salute da altre app (non da Elevate) tra due date.
-    /// Ogni alimento di Yazio arriva come più campioni (calorie, carboidrati…) con lo stesso nome e orario: qui vengono riuniti.
+    /// Un alimento di un'altra app può arrivare come più campioni (calorie, carboidrati…) con lo stesso nome e orario: qui vengono riuniti.
     func externalFoods(from start: Date, to end: Date) async -> [ExternalFood] {
         let mine = Bundle.main.bundleIdentifier ?? ""
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
@@ -83,7 +83,7 @@ extension HealthService {
     }
 }
 
-/// Porta in Elevate i cibi che registri in Yazio (o in altre app), così li ritrovi tra Recenti e Frequenti.
+/// Porta in Elevate i cibi che registri in altre app, così li ritrovi tra Recenti e Frequenti.
 @MainActor
 enum ExternalFoodImporter {
     struct Result {
@@ -96,7 +96,7 @@ enum ExternalFoodImporter {
     }
 
     /// Legge gli ultimi `days` giorni e crea un alimento per ogni nome diverso.
-    /// Yazio non scrive i grammi in Salute: la "porzione Yazio" vale quanto la quantità che registri di solito.
+    /// Le altre app possono non scrivere i grammi in Salute: la porzione importata vale quanto la quantità che registri di solito.
     static func importFoods(days: Int = 180, context: ModelContext,
                             health: any HealthDataSource = HealthService.shared) async -> Result {
         let start = Calendar.current.date(byAdding: .day, value: -days, to: .now) ?? .now
@@ -131,7 +131,7 @@ enum ExternalFoodImporter {
                 }
                 updated += 1
             } else {
-                // finché non indichi i grammi: valori "per 100" = una porzione Yazio
+                // finché non indichi i grammi: valori "per 100" = una porzione importata
                 food = Food(key: k, name: latest.name, brand: latest.source, barcode: nil,
                             per100: usual.nutrients, servingGrams: 100, servingName: "porzione Yazio")
                 food.needsGrams = true
@@ -150,7 +150,7 @@ enum ExternalFoodImporter {
 // MARK: - Grammi delle porzioni importate
 
 
-/// Yazio non scrive i grammi in Salute: qui indichi una volta quanti grammi è la tua porzione abituale.
+/// Le altre app possono non scrivere i grammi in Salute: qui indichi una volta quanti grammi è la tua porzione abituale.
 struct ImportedFoodsView: View {
     @Environment(\.modelContext) private var context
     @Query(filter: #Predicate<Food> { $0.key.starts(with: "ext:") }, sort: \Food.useCount, order: .reverse)
@@ -186,7 +186,7 @@ private struct ImportedFoodRow: View {
     @Environment(\.modelContext) private var context
     @State private var grams: Double?
 
-    /// Valori di 1 porzione Yazio.
+    /// Valori di 1 porzione importata.
     private var portion: Nutrients {
         food.needsGrams ? food.per100 : food.per100.scaled(toGrams: food.servingGrams ?? 100)
     }

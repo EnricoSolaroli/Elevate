@@ -106,7 +106,7 @@ struct DiaryDayView: View {
 
     @State private var burned: Double?
     @State private var addingMeal: Meal?
-    /// Alimenti registrati in Salute da altre app (es. Yazio) in questo giorno.
+    /// Alimenti registrati in Salute da altre app in questo giorno.
     @State private var external: [ExternalFood] = []
     @State private var importing = false
     @State private var importMessage: String?
@@ -232,7 +232,7 @@ struct DiaryDayView: View {
         }
     }
 
-    // MARK: Altre app (Yazio)
+    // MARK: Altre app
 
     @ViewBuilder private var externalSection: some View {
         if !external.isEmpty {

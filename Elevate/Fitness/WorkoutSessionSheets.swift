@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Fogli
 
-/// Tre tipi di nota, come in Hevy.
+/// Tre tipi di nota: fissata all'esercizio, fissata alla routine, solo questo allenamento.
 struct NoteEditorSheet: View {
     let logged: LoggedExercise
     let exercise: Exercise?

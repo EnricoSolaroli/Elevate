@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 import HealthKit
 
-// MARK: - Dettaglio punteggio (stile Bevel)
+// MARK: - Dettaglio punteggio
 
 struct ScoreDetailView: View {
     let kind: ScoreKind

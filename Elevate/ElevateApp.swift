@@ -118,7 +118,7 @@ struct OnboardingView: View {
 }
 
 
-/// Pillola in alto mentre Elevate legge i dati da Salute e ricalcola i punteggi (come Bevel).
+/// Pillola in alto mentre Elevate legge i dati da Salute e ricalcola i punteggi.
 struct SyncPill: View {
     private var history: ScoreHistory { ScoreHistory.shared }
     @State private var showDone = false

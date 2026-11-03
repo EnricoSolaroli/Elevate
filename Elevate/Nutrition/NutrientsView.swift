@@ -3,7 +3,7 @@ import SwiftUI
 /// Dettaglio della giornata: calorie e macro per pasto + tabella nutrienti completa.
 struct NutrientsView: View {
     let entries: [FoodEntry]
-    /// Alimenti di altre app (es. Yazio) dello stesso giorno.
+    /// Alimenti di altre app dello stesso giorno.
     var external: [ExternalFood] = []
     let goals: NutritionGoals
     let title: String

@@ -164,7 +164,7 @@ final class Food {
     var lastGrams: Double?
     /// Micronutrienti per 100 g (JSON, vedi MicroCodec).
     var microsJSON: String = ""
-    /// Importato da Yazio senza grammi: i valori sono per 1 porzione finché non indichi quanti grammi è.
+    /// Importato da un'altra app senza grammi: i valori sono per 1 porzione finché non indichi quanti grammi è.
     var needsGrams: Bool = false
 
     init(key: String, name: String, brand: String, barcode: String?, per100: Nutrients,

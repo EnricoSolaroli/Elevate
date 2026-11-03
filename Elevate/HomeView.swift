@@ -267,7 +267,7 @@ struct HomeView: View {
         }
     }
 
-    /// VFC e FC a riposo misurate nel sonno (le stesse del recupero, come "a riposo" in Bevel).
+    /// VFC e FC a riposo misurate nel sonno (le stesse del recupero).
     private func nightly(_ keyPath: KeyPath<DayScores, Double?>) -> [DailyValue] {
         history.days.compactMap { d in d[keyPath: keyPath].map { DailyValue(date: d.date, value: $0) } }
     }

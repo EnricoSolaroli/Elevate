@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Riga serie
 
-struct HevySetRow: View {
+struct SetRow: View {
     @Bindable var set: LoggedSet
     let previous: LoggedSet?
     let defaultReps: Int

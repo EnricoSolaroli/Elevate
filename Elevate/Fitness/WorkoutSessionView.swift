@@ -8,7 +8,7 @@ enum SetField: Hashable {
     case repsRight(UUID)
 }
 
-/// Allenamento in corso, in stile Hevy.
+/// Allenamento in corso.
 struct WorkoutSessionView: View {
     @Bindable var session: WorkoutSession
 
@@ -399,7 +399,7 @@ struct WorkoutSessionView: View {
         // serie (scorri a sinistra per eliminare)
         let prev = previous[logged.exerciseKey] ?? []
         ForEach(logged.sortedSets) { set in
-            HevySetRow(set: set,
+            SetRow(set: set,
                        previous: prev.first { $0.index == set.index },
                        defaultReps: set.targetMax ?? logged.repsMax,
                        showRIR: showRIR,

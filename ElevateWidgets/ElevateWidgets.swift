@@ -33,7 +33,7 @@ struct ElevateEntry: TimelineEntry {
     }
 }
 
-/// Legge i totali di oggi da Salute (passi e cibo, anche quello segnato in Yazio). Se Salute non è
+/// Legge i totali di oggi da Salute (passi e cibo, anche quello segnato in altre app). Se Salute non è
 /// leggibile (es. iPhone bloccato) usa l'ultimo valore salvato dall'app.
 struct ElevateProvider: TimelineProvider {
     func placeholder(in context: Context) -> ElevateEntry { .preview }

@@ -2,7 +2,7 @@ import SwiftUI
 import HealthKit
 import Charts
 
-/// Calorie assunte (da Salute: Elevate, Yazio…) contro calorie bruciate (attive, oppure attive + a riposo).
+/// Calorie assunte (da Salute: Elevate e le altre app di nutrizione) contro calorie bruciate (attive, oppure attive + a riposo).
 struct EnergyBalanceView: View {
     @Environment(\.health) private var health
     @State private var range: RangeOption = .month
