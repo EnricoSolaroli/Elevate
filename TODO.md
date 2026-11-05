@@ -64,6 +64,15 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
     toccare il valore salvato.
   - `ElevateWidgets/ElevateWidgets.swift:316` descrizione del widget nella galleria: "… anche quelli segnati in Yazio."
 
+## Idee per il futuro (non decise, non implementate)
+
+- **Spostare un cibo di altre app in un altro pasto.** Oggi il pasto dei cibi letti da Salute è dedotto
+  dall'orario (`Meal.current`) e non si può cambiare, perché in Salute un'app modifica solo i campioni che ha
+  scritto lei. Idea: salvare solo in Elevate l'associazione "cibo esterno → pasto" (chiave: l'`id` di
+  `ExternalFood`, cioè fonte + nome + orario) e usarla al posto dell'orario. Da decidere dove salvarla
+  (AppSettings o SwiftData: nel secondo caso è un modello nuovo, regola 5) e cosa fare se l'altra app cambia
+  nome o orario del cibo (l'associazione non si ritrova più e si torna all'orario).
+
 ## Risolti
 
 - ~~**Dividere il corpo di `WorkoutSessionView`.**~~ `exerciseSection` è ora la sotto-vista
