@@ -10,6 +10,7 @@ Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
 - `Elevate/Data/`: `HealthDataSource` (protocolli del livello dati), iniettato con `@Environment(\.health)` nelle viste e con parametri o init con default altrove. `MockHealth` (solo DEBUG) serve per le Preview. `HealthService.shared` compare solo nella composition root (`ElevateApp`) e nei default: non aggiungerne altri usi.
 - Logica pura e testabile: `Scores.swift`, `ScoreHistory.swift`, `Fitness/TrainingLoad.swift`.
 - `_old/`, `_pending/`, `_frames/` sono archivi esclusi da git: non toccarli.
+- Il database SwiftData sta nel **contenitore App Group** (`Shared/AppGroup/<id>/Library/Application Support/default.store`), non in quello dell'app: sopravvive alla reinstallazione e per ispezionarlo sul simulatore si trova con `find` dentro la cartella del dispositivo.
 
 ## Compilare e testare
 - Simulatori disponibili: `xcrun simctl list devices available` (scegli un iPhone recente e usa lo stesso per tutta la sessione).
@@ -17,6 +18,8 @@ Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
 - Test: stesso comando con `-collect-test-diagnostics never test` al posto di `build` (senza il flag, se un test fallisce xcodebuild resta fermo fino a 10 minuti a raccogliere la diagnostica del simulatore). Per un solo test: `-only-testing:ElevateTests/<Suite>/<test>`
 - Widget: `-scheme ElevateWidgetsExtension`. Release: aggiungi `-configuration Release`.
 - Per non intasare il contesto, filtra l'output (es. `2>&1 | grep -E "error:|warning:|Test.*(passed|failed)|\*\* (BUILD|TEST)" | head -80`).
+- I test girano su **cloni del simulatore** (test in parallelo) e reinstallano l'app: i dati creati da un test non arrivano mai nel simulatore vero. Per provare una migrazione si installa la build vecchia, si creano i dati, si installa sopra quella nuova e si controlla il database.
+- La build deve restare senza avvisi: un avviso nuovo si corregge o si annota in TODO.md con il motivo.
 - Dopo ogni modifica compila da solo e correggi gli errori di compilazione senza chiedermelo. Quando dici "compila" o "i test passano", deve essere perché li hai eseguiti, non perché lo supponi.
 
 ## Regole di lavoro
