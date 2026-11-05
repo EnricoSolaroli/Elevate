@@ -448,8 +448,9 @@ struct ExerciseProgressView: View {
                 .card()
 
                 SectionLabel(text: "Storico")
+                let rows = timeline
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(timeline) { row in
+                    ForEach(rows) { row in
                         VStack(alignment: .leading, spacing: 3) {
                             HStack {
                                 Text(row.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year(.twoDigits)))
@@ -466,7 +467,7 @@ struct ExerciseProgressView: View {
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
-                        if row.id != timeline.last?.id {
+                        if row.id != rows.last?.id {
                             Rectangle().fill(Theme.border).frame(height: 1)
                         }
                     }
