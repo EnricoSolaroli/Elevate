@@ -12,15 +12,7 @@ struct ExternalFood: Identifiable {
     var nutrients: Nutrients
 
     /// Pasto dedotto dall'orario (le altre app possono non scriverlo in Salute).
-    var meal: Meal {
-        let h = Calendar.current.component(.hour, from: time)
-        switch h {
-        case ..<11: return .breakfast
-        case ..<15: return .lunch
-        case ..<18: return .snacks
-        default: return .dinner
-        }
-    }
+    var meal: Meal { Meal.current(at: time) }
 }
 
 extension Array where Element == ExternalFood {

@@ -36,8 +36,10 @@ enum Meal: Int, CaseIterable, Identifiable, Codable {
         }
     }
 
-    static func current(at date: Date = .now) -> Meal {
-        let hour = Calendar.current.component(.hour, from: date)
+    /// Pasto di un orario: prima delle 11 colazione, prima delle 15 pranzo, prima delle 18 spuntini, poi cena.
+    /// Serve sia come pasto proposto quando si aggiunge un alimento sia per i cibi di altre app.
+    static func current(at date: Date = .now, calendar: Calendar = .current) -> Meal {
+        let hour = calendar.component(.hour, from: date)
         switch hour {
         case ..<11: return .breakfast
         case ..<15: return .lunch
