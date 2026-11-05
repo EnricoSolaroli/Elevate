@@ -78,25 +78,17 @@ struct ScoreDetailView: View {
     // MARK: Pezzi
 
     private var ring: some View {
-        ZStack {
-            Circle().stroke(color.opacity(0.15), lineWidth: 16)
-            if kind == .strain, let range = ScoreEngine.optimalStrain(recovery: day?.recovery?.value) {
-                Circle()
-                    .trim(from: CGFloat(range.lowerBound / 100), to: CGFloat(range.upperBound / 100))
-                    .stroke(Theme.good.opacity(0.35), style: StrokeStyle(lineWidth: 16, lineCap: .butt))
-                    .rotationEffect(.degrees(-90))
-            }
-            Circle()
-                .trim(from: 0, to: CGFloat((score?.value ?? 0) / 100))
-                .stroke(score.map { kind.levelColor($0.value) } ?? color, style: StrokeStyle(lineWidth: 16, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+        // anello del punteggio; per lo sforzo la corona esterna brand segna l'intervallo ottimale
+        ValueRing(fraction: score.map { $0.value / 100 }, color: color, size: 176, lineWidth: 16,
+                  optimal: kind == .strain ? ScoreEngine.optimalStrain(recovery: day?.recovery?.value) : nil) {
             VStack(spacing: 2) {
                 Text(score.map { kind == .stress ? "\($0.percent)" : "\($0.percent)%" } ?? "—")
-                    .font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit()
+                    .font(.numeric(44))
+                    .foregroundStyle(Theme.text)
                 Text(subtitle).font(.subheadline).foregroundStyle(Theme.textSecondary)
             }
         }
-        .frame(width: 190, height: 190)
+        .frame(width: 210, height: 210)
         .padding(.vertical, 6)
     }
 
@@ -144,7 +136,7 @@ struct ScoreDetailView: View {
     private func statBox(_ title: String, _ value: String, _ icon: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: icon).font(.caption).foregroundStyle(Theme.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-            Text(value).font(.title3.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(.numeric(20)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card(padding: 14)
@@ -208,7 +200,7 @@ struct ScoreDetailView: View {
                             Text(e.detail).font(.caption).foregroundStyle(Theme.textSecondary)
                         }
                         Spacer()
-                        Text(e.time).font(.caption).monospacedDigit().foregroundStyle(Theme.textSecondary)
+                        Text(e.time).font(.caption).fontDesign(.monospaced).foregroundStyle(Theme.textSecondary)
                     }
                 }
             }
@@ -235,7 +227,7 @@ struct ScoreDetailView: View {
                 let kcal = w.activeKcal.map { " · \(Int($0)) kcal" } ?? ""
                 list.append(ChronoEvent(time: w.startDate.formatted(date: .omitted, time: .shortened),
                                         title: w.activityType.italianName,
-                                        detail: w.duration.hoursMinutes + kcal, icon: w.activityType.symbol, color: .green))
+                                        detail: w.duration.hoursMinutes + kcal, icon: w.activityType.symbol, color: Theme.strain))
             }
         }
         return list
@@ -346,7 +338,7 @@ struct ScoreInfoSheet: View {
                 Text("Oggi").font(.headline)
                 stressRow("Ridotto", s.minutes.low, Theme.good)
                 stressRow("Moderato", s.minutes.moderate, Theme.warning)
-                stressRow("Elevato", s.minutes.high, Color(hex: 0xFF6B6B))
+                stressRow("Elevato", s.minutes.high, Theme.coral)
             }
             .card()
         } else {
@@ -358,7 +350,7 @@ struct ScoreInfoSheet: View {
         HStack {
             Text(title).font(.subheadline)
             Spacer()
-            Text(TimeInterval(minutes * 60).hoursMinutes).font(.subheadline).monospacedDigit().foregroundStyle(color)
+            Text(TimeInterval(minutes * 60).hoursMinutes).font(.subheadline).fontDesign(.monospaced).foregroundStyle(color)
         }
     }
 }

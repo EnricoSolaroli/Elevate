@@ -50,7 +50,7 @@ struct TrendCard: View {
         if Self.isStale(latest.date, reference: referenceDay) { return ("Nessun dato recente", Theme.textSecondary) }
         guard let band else { return ("Serve più storico", Theme.textSecondary) }
         switch band.position(of: latest.value) {
-        case .inside: return ("Intervallo normale", Theme.good)
+        case .inside: return ("Intervallo normale", Theme.textSecondary)
         case .above:
             guard let h = higherIsBetter else { return ("Superiore alla norma", Theme.neutral) }
             return ("Superiore alla norma", h ? Theme.neutral : Theme.warning)
@@ -78,8 +78,8 @@ struct TrendCard: View {
                     .lineLimit(1)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(latest.map { format($0.value) } ?? "Nessun dato")
-                        .font(.title2.bold())
-                        .monospacedDigit()
+                        .font(.numeric(22))
+                        .fontDesign(.monospaced)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if let day = latestDayLabel {
@@ -168,7 +168,7 @@ struct TrendDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(card.latest.map { card.format($0.value) } ?? "Nessun dato")
-                            .font(.system(size: 36, weight: .bold, design: .rounded)).monospacedDigit()
+                            .font(.system(size: 36, weight: .bold, design: .monospaced))
                         if let day = card.latestDayLabel {
                             Text(day).font(.subheadline).foregroundStyle(Theme.textSecondary)
                         }
@@ -213,14 +213,14 @@ struct TrendDetailView: View {
             }
             if let p = picked {
                 RuleMark(x: .value("Giorno", p.date, unit: .day))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Theme.tick)
                     .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(spacing: 1) {
-                            Text(card.format(p.value)).font(.caption.weight(.bold)).monospacedDigit()
+                            Text(card.format(p.value)).font(.caption.weight(.bold)).fontDesign(.monospaced)
                             Text(p.date.formatted(.dateTime.weekday(.abbreviated).day().month())).font(.caption2).foregroundStyle(Theme.textSecondary)
                         }
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Theme.cardRaised, in: RoundedRectangle(cornerRadius: 8))
+                        .panelBackground(radius: 8)
                     }
             }
         }
@@ -242,7 +242,7 @@ struct TrendDetailView: View {
 
     private func stat(_ title: String, _ value: Double?, plain: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value.map { plain ? "\(Int($0))" : card.format($0) } ?? "—").font(.subheadline.weight(.semibold)).monospacedDigit()
+            Text(value.map { plain ? "\(Int($0))" : card.format($0) } ?? "—").font(.subheadline.weight(.semibold)).fontDesign(.monospaced)
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text(title).font(.caption2).foregroundStyle(Theme.textSecondary)
         }

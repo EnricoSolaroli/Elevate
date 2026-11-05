@@ -81,21 +81,22 @@ struct ScoreCalendarView: View {
         } label: {
             VStack(spacing: 6) {
                 ZStack {
-                    Circle().stroke(Color.white.opacity(0.08), lineWidth: 4)
+                    Circle().stroke(Theme.border, lineWidth: 4)
                     if let value {
                         Circle()
                             .trim(from: 0, to: CGFloat(value / 100))
-                            .stroke(kind.levelColor(value), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                            .stroke(kind.levelColor(value), style: StrokeStyle(lineWidth: 4, lineCap: .butt))
                             .rotationEffect(.degrees(-90))
                     }
                 }
                 .frame(width: 30, height: 30)
                 Text("\(cal.component(.day, from: day))")
-                    .font(.footnote.weight(isSelected ? .bold : .regular))
+                    .font(.numeric(13, weight: isSelected ? .bold : .regular))
                     .foregroundStyle(future ? Theme.textSecondary.opacity(0.5) : (cal.isDateInToday(day) ? Theme.accent : .white))
             }
             .frame(maxWidth: .infinity, minHeight: 72)
-            .background(isSelected ? Theme.cardRaised : Theme.card, in: Capsule())
+            .background(isSelected ? Theme.brand.opacity(0.25) : Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(isSelected ? Theme.brand : Theme.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(future)
@@ -236,11 +237,12 @@ struct HomeCalendarView: View {
                 }
                 .frame(width: 34, height: 34)
                 Text("\(cal.component(.day, from: day))")
-                    .font(.footnote.weight(isSelected ? .bold : .regular))
+                    .font(.numeric(13, weight: isSelected ? .bold : .regular))
                     .foregroundStyle(future ? Theme.textSecondary.opacity(0.5) : (cal.isDateInToday(day) ? Theme.accent : .white))
             }
             .frame(maxWidth: .infinity, minHeight: 72)
-            .background(isSelected ? Theme.cardRaised : Theme.card, in: Capsule())
+            .background(isSelected ? Theme.brand.opacity(0.25) : Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(isSelected ? Theme.brand : Theme.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(future)
@@ -252,7 +254,7 @@ struct HomeCalendarView: View {
             Circle().stroke(color.opacity(0.15), lineWidth: 3)
             if let value {
                 Circle().trim(from: 0, to: CGFloat(value / 100))
-                    .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .butt))
                     .rotationEffect(.degrees(-90))
             }
         }

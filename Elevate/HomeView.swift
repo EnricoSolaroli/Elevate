@@ -650,13 +650,13 @@ struct StepSourcesView: View {
             HStack {
                 Text("Totale unito (come Salute)").fontWeight(.semibold)
                 Spacer()
-                Text(Int(data.merged).formatted()).monospacedDigit().fontWeight(.semibold)
+                Text(Int(data.merged).formatted()).fontDesign(.monospaced).fontWeight(.semibold)
             }
             ForEach(Array(data.bySource.enumerated()), id: \.offset) { _, item in
                 HStack {
                     Text(item.name)
                     Spacer()
-                    Text(Int(item.steps).formatted()).monospacedDigit().foregroundStyle(Theme.textSecondary)
+                    Text(Int(item.steps).formatted()).fontDesign(.monospaced).foregroundStyle(Theme.textSecondary)
                 }
             }
         } header: {

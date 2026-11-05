@@ -81,7 +81,7 @@ struct FactorRow: View {
                 if factor.weight > 0 {
                     Text("\(Int(factor.score.rounded()))")
                         .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
+                        .fontDesign(.monospaced)
                     Text("· peso \(Int((factor.weight * 100).rounded()))%")
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
@@ -89,8 +89,8 @@ struct FactorRow: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
-                    Capsule().fill(color)
+                    Rectangle().fill(Theme.border)
+                    Rectangle().fill(color)
                         .frame(width: max(4, geo.size.width * factor.score / 100))
                 }
             }
