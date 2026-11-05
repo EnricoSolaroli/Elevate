@@ -120,6 +120,7 @@ struct DayTypeEditor: View {
             .background(Theme.background)
             .navigationTitle(type.name)
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fatto") {

@@ -177,6 +177,7 @@ struct ImportedFoodsView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.background)
         .navigationTitle("Grammi delle porzioni")
+        .keyboardDoneButton()
         .scrollDismissesKeyboard(.interactively)
     }
 }

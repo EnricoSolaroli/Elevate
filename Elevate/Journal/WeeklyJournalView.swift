@@ -474,6 +474,7 @@ struct DayEditSheet: View {
             .background(Theme.background)
             .navigationTitle(date.formatted(.dateTime.weekday(.wide).day().month()).capitalized)
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla") { dismiss() }

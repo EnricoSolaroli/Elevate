@@ -191,7 +191,11 @@ struct WorkoutSessionView: View {
                     }
                 }
                 Spacer()
-                Button("Fine") { focus = nil }
+                Button("Fine") {
+                    focus = nil
+                    // le serie di drop set e mini-serie non sono legate a focus, e una riga uscita dallo schermo lo perde
+                    dismissKeyboard()
+                }
             }
         }
         .confirmationDialog("Terminare l'allenamento?", isPresented: $confirmFinish, titleVisibility: .visible) {

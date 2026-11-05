@@ -88,6 +88,7 @@ struct FoodDetailView: View {
                 .padding(.bottom, 8)
             }
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla") { dismiss() }

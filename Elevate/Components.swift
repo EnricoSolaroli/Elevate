@@ -1,6 +1,27 @@
 import SwiftUI
 import Charts
 
+// MARK: - Tastiera
+
+/// Chiude la tastiera qualunque campo la tenga aperta, anche uno non legato a un FocusState
+/// o in una riga di List che è uscita dallo schermo.
+@MainActor func dismissKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+}
+
+extension View {
+    /// Tasto "Fine" sopra i tastierini numerici, che non hanno Invio.
+    /// Una sola volta per schermata o foglio, sul contenitore: più barre .keyboard nella stessa gerarchia si disturbano.
+    func keyboardDoneButton() -> some View {
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Fine") { dismissKeyboard() }
+            }
+        }
+    }
+}
+
 /// Periodo da analizzare: ultimi N giorni, tutto lo storico o date scelte da te.
 struct RangeOption: Hashable {
     enum Kind: Hashable { case last(Int), all, custom }

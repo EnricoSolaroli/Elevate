@@ -72,6 +72,7 @@ struct CustomFoodView: View {
             .background(Theme.background)
             .navigationTitle("Crea alimento")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla") { dismiss() }

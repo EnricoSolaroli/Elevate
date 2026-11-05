@@ -92,6 +92,7 @@ struct NutritionGoalsView: View {
         .background(Theme.background)
         .navigationTitle("Obiettivi")
         .navigationBarTitleDisplayMode(.inline)
+        .keyboardDoneButton()
     }
 
     /// Passando da una modalità all'altra si parte dai valori attuali.
