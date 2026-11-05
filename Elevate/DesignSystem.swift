@@ -37,6 +37,65 @@ extension View {
     }
 }
 
+// MARK: - Pannello a più righe di una List
+
+/// Un pannello diviso tra più righe di una `List` (per tenere lo scorrimento per eliminare sulle righe):
+/// ogni riga disegna il suo pezzo come `listRowBackground`, con angoli e bordi solo dove servono.
+struct PanelSegment: View {
+    enum Part { case top, middle, bottom, whole }
+    let part: Part
+    /// Distanza dai bordi della riga (uguale al margine della lista).
+    var inset: CGFloat = 16
+
+    var body: some View {
+        let r: CGFloat = 16
+        let top: CGFloat = part == .top || part == .whole ? r : 0
+        let bottom: CGFloat = part == .bottom || part == .whole ? r : 0
+        let shape = UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
+                                           bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
+        shape.fill(Theme.panel)
+            .overlay(PanelOutline(part: part, radius: r).stroke(Theme.border, lineWidth: 1))
+            .padding(.horizontal, inset)
+            .padding(.top, part == .top || part == .whole ? 6 : 0)
+            .padding(.bottom, part == .bottom || part == .whole ? 6 : 0)
+    }
+}
+
+/// Bordo del pezzo di pannello: i lati, più l'alto o il basso con gli angoli solo alle estremità.
+private struct PanelOutline: Shape {
+    let part: PanelSegment.Part
+    let radius: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let r = radius
+        let rect = rect.insetBy(dx: 0.5, dy: 0.5)
+        var p = Path()
+        let hasTop = part == .top || part == .whole
+        let hasBottom = part == .bottom || part == .whole
+        // lato sinistro (dal basso verso l'alto) e alto
+        p.move(to: CGPoint(x: rect.minX, y: hasBottom ? rect.maxY - r : rect.maxY))
+        if hasTop {
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+            p.addArc(center: CGPoint(x: rect.minX + r, y: rect.minY + r), radius: r, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+            p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
+            p.addArc(center: CGPoint(x: rect.maxX - r, y: rect.minY + r), radius: r, startAngle: .degrees(270), endAngle: .degrees(0), clockwise: false)
+        } else {
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+            p.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        }
+        // lato destro (dall'alto verso il basso) e basso
+        if hasBottom {
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+            p.addArc(center: CGPoint(x: rect.maxX - r, y: rect.maxY - r), radius: r, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+            p.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
+            p.addArc(center: CGPoint(x: rect.minX + r, y: rect.maxY - r), radius: r, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+        } else {
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        }
+        return p
+    }
+}
+
 // MARK: - Etichetta di sezione
 
 /// Maiuscolo, monospaziato, 11–12 pt, lettere spaziate, colore secondario.
@@ -350,6 +409,18 @@ private struct WithMock<Content: View>: View {
             PillButton(title: "Rec 1:30", icon: "timer") {}
             PillButton(title: "Nota") {}
         }
+    }
+}
+
+#Preview("Pannello a più righe") {
+    WithMock { s in
+        List {
+            Text("Panca piana").listRowBackground(PanelSegment(part: .top))
+            Text("Passi oggi \(Int(s.steps ?? 0))").listRowBackground(PanelSegment(part: .middle))
+            Text("+ Aggiungi serie").listRowBackground(PanelSegment(part: .bottom))
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
     }
 }
 

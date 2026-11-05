@@ -98,10 +98,9 @@ struct SetRow: View {
             }
         } label: {
             Text("\(set.index + 1)")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 32)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 6))
+                .font(.numeric(15, weight: .regular))
+                .foregroundStyle(set.done ? Theme.textSecondary : Theme.blueLight)
+                .frame(width: 30, height: 32, alignment: .leading)
                 .overlay(alignment: .topTrailing) {
                     if !set.note.isEmpty {
                         Circle().fill(FitnessColors.accent).frame(width: 6, height: 6).offset(x: 2, y: -2)
@@ -123,7 +122,7 @@ struct SetRow: View {
                     .frame(width: 18)
             }
             Text(previous ?? "-")
-                .font(.caption)
+                .font(.numeric(13, weight: .regular))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -132,14 +131,16 @@ struct SetRow: View {
                 .keyboardType(.decimalPad)
                 .focused(focus, equals: weightField)
                 .multilineTextAlignment(.center)
+                .font(.numeric(15, weight: .regular))
                 .frame(width: 58, height: 34)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 6))
+                .background(fieldBackground(weightField))
             TextField(repsPlaceholder, value: reps, format: .number)
                 .keyboardType(.numberPad)
                 .focused(focus, equals: repsField)
                 .multilineTextAlignment(.center)
+                .font(.numeric(15, weight: .regular))
                 .frame(width: 58, height: 34)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 6))
+                .background(fieldBackground(repsField))
                 .overlay(alignment: .trailing) {
                     if half {
                         Text("½")
@@ -182,19 +183,19 @@ struct SetRow: View {
                         .font(.caption.weight(.heavy))
                         .foregroundStyle(set.technique == .none ? technique.color.opacity(0.5) : technique.color)
                 } else if failure {
-                    Text("F").font(.subheadline.weight(.bold)).foregroundStyle(.red)
+                    Text("F").font(.numeric(15)).foregroundStyle(Theme.coral)
                 } else if let rir = value {
-                    Text("\(rir)").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    Text("\(rir)").font(.numeric(15, weight: .regular)).foregroundStyle(Theme.text)
                 } else if let target = set.targetRIR {
                     Text(target < 0 ? "F" : "\(target)")
-                        .font(.subheadline)
+                        .font(.numeric(15, weight: .regular))
                         .foregroundStyle(Theme.textSecondary.opacity(0.6))
                 } else {
                     Text("–").foregroundStyle(Theme.textSecondary)
                 }
             }
             .frame(width: 40, height: 34)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("RIR serie \(set.index + 1)\(unilateral ? (right ? " destro" : " sinistro") : "")")
@@ -206,11 +207,7 @@ struct SetRow: View {
         return Button {
             toggleSide(right: right)
         } label: {
-            Image(systemName: "checkmark")
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(done ? .white : Theme.textSecondary)
-                .frame(width: 40, height: 34)
-                .background(done ? Theme.good : Theme.card, in: RoundedRectangle(cornerRadius: 6))
+            CheckBox(done: done)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(done ? "Fatto" : "Segna come fatto") lato \(right ? "destro" : "sinistro"), serie \(set.index + 1)")
@@ -247,14 +244,17 @@ struct SetRow: View {
         Button {
             toggle()
         } label: {
-            Image(systemName: "checkmark")
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(set.done ? .white : Theme.textSecondary)
-                .frame(width: 40, height: 34)
-                .background(set.done ? Theme.good : Theme.card, in: RoundedRectangle(cornerRadius: 6))
+            CheckBox(done: set.done)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(set.done ? "Serie \(set.index + 1) fatta" : "Segna serie \(set.index + 1) come fatta")
+    }
+
+    /// Campo scuro con bordo; blu chiaro mentre ci stai scrivendo.
+    private func fieldBackground(_ field: SetField) -> some View {
+        RoundedRectangle(cornerRadius: 6)
+            .fill(Theme.background)
+            .strokeBorder(focus.wrappedValue == field ? Theme.blueLight : Theme.border, lineWidth: 1)
     }
 
     private func kgText(_ kg: Double) -> String {
@@ -340,7 +340,7 @@ struct SetExtrasEditor: View {
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.center)
                                 .frame(width: 58, height: 30)
-                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 6))
+                                .background(Theme.background, in: RoundedRectangle(cornerRadius: 6))
                             Text("kg ×").font(.caption2).foregroundStyle(Theme.textSecondary)
                             repsField(get: { set.extraReps.indices.contains(i) ? set.extraReps[i] : 0 },
                                       set: { v in if set.extraReps.indices.contains(i) { set.extraReps[i] = v } })
@@ -409,7 +409,7 @@ struct SetExtrasEditor: View {
             .keyboardType(.numberPad)
             .multilineTextAlignment(.center)
             .frame(width: 38, height: 30)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 6))
+            .background(Theme.background, in: RoundedRectangle(cornerRadius: 6))
     }
 
     private func smallButton(_ icon: String, action: @escaping () -> Void) -> some View {
@@ -420,5 +420,22 @@ struct SetExtrasEditor: View {
                 .background(Theme.cardRaised, in: Circle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Spunta della serie: brand piena se fatta, bordo grigio se no.
+private struct CheckBox: View {
+    let done: Bool
+
+    var body: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(done ? Color.white : Color.clear)
+            .frame(width: 36, height: 36)
+            .background(done ? Theme.brand : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+            .overlay {
+                if !done { RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.textSecondary, lineWidth: 1) }
+            }
+            .frame(width: 40, height: 36)
     }
 }

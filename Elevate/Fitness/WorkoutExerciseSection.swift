@@ -7,6 +7,9 @@ import SwiftData
 struct WorkoutExerciseSection: View {
     let session: WorkoutSession
     let logged: LoggedExercise
+    /// Posizione nella sessione (da 1) e numero di esercizi, per "04/06".
+    let position: Int
+    let count: Int
     let exercise: Exercise?
     let planned: PlannedExercise?
     /// Serie fatte l'ultima volta nella stessa serie confrontabile.
@@ -31,20 +34,20 @@ struct WorkoutExerciseSection: View {
         let ex = exercise
 
         // intestazione
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Image(systemName: ex.map { iconFor($0.equipment) } ?? "dumbbell")
-                    .font(.subheadline)
-                    .foregroundStyle(.white)
-                    .frame(width: 36, height: 36)
-                    .background(Theme.cardRaised, in: Circle())
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
                 Button {
                     historyTarget = logged
                 } label: {
-                    Text(logged.name)
-                        .font(.headline)
-                        .foregroundStyle(FitnessColors.accent)
-                        .multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(format: "%02d/%02d", position, count))
+                            .font(.numeric(11, weight: .regular))
+                            .foregroundStyle(Theme.textSecondary)
+                        Text(logged.name)
+                            .font(.system(size: 19, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                            .multilineTextAlignment(.leading)
+                    }
                 }
                 .buttonStyle(.plain)
                 Spacer()
@@ -76,7 +79,8 @@ struct WorkoutExerciseSection: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .rotationEffect(.degrees(90))
-                        .frame(width: 40, height: 40)
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Opzioni \(logged.name)")
             }
@@ -93,10 +97,11 @@ struct WorkoutExerciseSection: View {
             }
 
             HStack(spacing: 8) {
-                pill(icon: "timer", text: "Recupero: \(logged.restSeconds > 0 ? restLabel(logged.restSeconds) : "--")") {
+                PillButton(title: "Rec \(logged.restSeconds > 0 ? restLabel(logged.restSeconds) : "--")") {
                     restTarget = logged
                 }
-                pill(icon: "note.text", text: "Nota") { noteTarget = logged }
+                .accessibilityLabel("Recupero: \(logged.restSeconds > 0 ? restLabel(logged.restSeconds) : "nessuno")")
+                PillButton(title: "Nota") { noteTarget = logged }
             }
 
             if let note = ex?.note, !note.isEmpty {
@@ -110,22 +115,22 @@ struct WorkoutExerciseSection: View {
             }
 
             HStack(spacing: 6) {
-                Text("SERIE").frame(width: 38, alignment: .leading)
-                Text("PRECEDENTE").frame(maxWidth: .infinity, alignment: .leading)
+                Text("#").frame(width: 38, alignment: .leading)
+                Text("PREC").frame(maxWidth: .infinity, alignment: .leading)
                 Text(logged.perSideLoad && !logged.unilateral ? "KG/LATO" : "KG").frame(width: 58)
-                Text(logged.unilateral ? "RIP" : "RIPETIZIONI").frame(width: 58)
+                Text("RIP").frame(width: 58)
                 if showRIR { Text("RIR").frame(width: 40) }
-                Image(systemName: "checkmark").frame(width: 40)
+                Text("").frame(width: 40)
             }
-            .font(.system(size: 10, weight: .semibold))
+            .font(.numeric(11, weight: .regular))
             .foregroundStyle(Theme.textSecondary)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         }
-        .padding(.top, 14)
-        .listRowBackground(Theme.background)
+        .padding(.top, 20)
+        .listRowBackground(PanelSegment(part: .top))
         .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
+        .listRowInsets(EdgeInsets(top: 0, leading: 28, bottom: 4, trailing: 28))
 
         // serie (scorri a sinistra per eliminare)
         let prev = previous
@@ -139,9 +144,9 @@ struct WorkoutExerciseSection: View {
                        onRIR: { right in rirTarget = RIRTarget(loggedSet: set, right: right) },
                        onNote: { setNoteTarget = set },
                        onCompleted: { startRest(for: logged) })
-                .listRowBackground(set.done ? Theme.good.opacity(0.12) : Theme.background)
+                .listRowBackground(PanelSegment(part: .middle))
                 .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+                .listRowInsets(EdgeInsets(top: 3, leading: 28, bottom: 3, trailing: 28))
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
                         deleteSet(set, from: logged)
@@ -154,28 +159,17 @@ struct WorkoutExerciseSection: View {
         Button {
             addSet(to: logged)
         } label: {
-            Label("Aggiungi serie", systemImage: "plus")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.white)
+            Text("+ Aggiungi serie")
+                .textCase(.uppercase)
+                .font(.numeric(12, weight: .medium))
+                .foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 38)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .listRowBackground(Theme.background)
+        .listRowBackground(PanelSegment(part: .bottom))
         .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 10, trailing: 16))
-    }
-
-    private func pill(icon: String, text: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(text, systemImage: icon)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 32)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-        }
-        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 6, leading: 28, bottom: 20, trailing: 28))
     }
 
     private func noteLine(icon: String, text: String) -> some View {

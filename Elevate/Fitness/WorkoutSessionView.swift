@@ -122,9 +122,10 @@ struct WorkoutSessionView: View {
                 .listRowSeparator(.hidden)
             }
 
-            ForEach(session.sortedExercises) { logged in
+            let ordered = session.sortedExercises
+            ForEach(Array(ordered.enumerated()), id: \.element.id) { i, logged in
                 WorkoutExerciseSection(
-                    session: session, logged: logged,
+                    session: session, logged: logged, position: i + 1, count: ordered.count,
                     exercise: exercise(logged.exerciseKey), planned: plan(for: logged),
                     previous: previous[logged.series] ?? [], showRIR: showRIR, focus: $focus,
                     historyTarget: $historyTarget, musclesTarget: $musclesTarget, swapTarget: $swapTarget,
@@ -274,29 +275,31 @@ struct WorkoutSessionView: View {
     }
 
     private var statsRow: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Durata").font(.caption).foregroundStyle(Theme.textSecondary)
+        HStack(spacing: 0) {
+            statCell(session.title.isEmpty ? "Durata" : session.title) {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     Text(formatDuration(ctx.date.timeIntervalSince(session.startedAt)))
-                        .font(.headline)
-                        .monospacedDigit()
-                        .foregroundStyle(FitnessColors.accent)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Volume").font(.caption).foregroundStyle(Theme.textSecondary)
-                Text("\(Int(session.volume)) kg").font(.headline).monospacedDigit()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Serie").font(.caption).foregroundStyle(Theme.textSecondary)
-                Text("\(session.doneSets.count)").font(.headline).monospacedDigit()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Rectangle().fill(Theme.border).frame(width: 1)
+            statCell("Volume kg") { Text("\(Int(session.volume))") }
+            Rectangle().fill(Theme.border).frame(width: 1)
+            statCell("Serie") { Text("\(session.doneSets.count)/\(session.exercises.reduce(0) { $0 + $1.sets.count })") }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
         .padding(.vertical, 4)
+    }
+
+    private func statCell<V: View>(_ title: String, @ViewBuilder value: () -> V) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).textCase(.uppercase).font(.system(size: 11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+            value().font(.numeric(20)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .accessibilityElement(children: .combine)
     }
 
     private var bottomButtons: some View {
@@ -304,38 +307,40 @@ struct WorkoutSessionView: View {
             Button {
                 showAddPicker = true
             } label: {
-                Label("Aggiungi esercizio", systemImage: "plus")
-                    .font(.headline)
+                Text("+ Aggiungi esercizio")
+                    .textCase(.uppercase)
+                    .font(.numeric(14, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(FitnessColors.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.brand, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
             HStack(spacing: 10) {
                 Button {
                     showSettings = true
                 } label: {
-                    Text("Impostazioni")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 42)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    secondaryButton("Impostazioni", color: Theme.text)
                 }
                 .buttonStyle(.plain)
                 Button {
                     confirmAbandon = true
                 } label: {
-                    Text("Abbandona l'allenamento")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.red)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 42)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    secondaryButton("Abbandona l'allenamento", color: Theme.coral)
                 }
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    private func secondaryButton(_ title: String, color: Color) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: 42)
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
     }
 
     // MARK: Azioni
@@ -394,28 +399,49 @@ struct RestBar: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let remaining = max(0, end.timeIntervalSince(context.date))
-            VStack(spacing: 10) {
-                HStack {
-                    Text("Recupero").font(.subheadline.weight(.semibold))
-                    Spacer()
+            HStack(spacing: 14) {
+                InstrumentRing(fraction: total > 0 ? remaining / Double(total) : 0, size: 74) { EmptyView() }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("RECUPERO").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
                     Text(formatDuration(remaining.rounded(.up)))
-                        .font(.title2.weight(.bold))
-                        .monospacedDigit()
+                        .font(.numeric(30))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
-                ProgressBar(fraction: total > 0 ? remaining / Double(total) : 0, color: FitnessColors.accent, height: 6)
-                HStack(spacing: 10) {
-                    Button("−15s") { onAdjust(-15) }.buttonStyle(.bordered)
-                    Button("+15s") { onAdjust(15) }.buttonStyle(.bordered)
-                    Spacer()
-                    Button("Salta") { onSkip() }
-                        .buttonStyle(.borderedProminent)
-                        .tint(FitnessColors.accent)
+                Spacer(minLength: 0)
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        restButton("−15s") { onAdjust(-15) }
+                        restButton("+15s") { onAdjust(15) }
+                    }
+                    Button { onSkip() } label: {
+                        Text("SALTA")
+                            .font(.numeric(12, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .background(Theme.brand, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
+                .frame(width: 112)
             }
-            .padding()
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(14)
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.brand, lineWidth: 1))
             .padding(.horizontal)
             .padding(.bottom, 6)
         }
+    }
+
+    private func restButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.numeric(12, weight: .medium))
+                .foregroundStyle(Theme.text)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 }
