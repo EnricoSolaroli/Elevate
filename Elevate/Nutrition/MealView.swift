@@ -1,7 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Un pasto: elenco alimenti, modifica quantità, elimina.
+/// Dettaglio del pasto (design/N-Pasto.html): sintesi sulla quota del pasto, elenco alimenti
+/// (tocca per cambiare la quantità, scorri per togliere), + in alto per aggiungere.
 struct MealView: View {
     let day: Date
     let meal: Meal
@@ -29,49 +30,26 @@ struct MealView: View {
         let resolved = GoalResolver.resolve(date: day, types: dayTypes, logs: dayLogs, programs: programs,
                                             fallback: goalsReader.goals)
         let goals = resolved.goals
-        let target = splitReader.split(for: resolved.type).target(for: meal, of: goals)
+        let split = splitReader.split(for: resolved.type)
+        let target = split.target(for: meal, of: goals)
         let totals = entries.totals
         List {
             Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(kcalText(totals.kcal))
-                            .font(.system(size: 30, weight: .bold, design: .monospaced))
-                            .fontDesign(.monospaced)
-                        Text("/ \(kcalText(target.kcal)) kcal")
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                    HStack(spacing: 14) {
-                        MacroBar(title: "Carboidrati", value: totals.carbs, goal: target.carbsGrams, color: NutritionColors.carbs)
-                        MacroBar(title: "Proteine", value: totals.protein, goal: target.proteinGrams, color: NutritionColors.protein)
-                        MacroBar(title: "Grassi", value: totals.fat, goal: target.fatGrams, color: NutritionColors.fat)
-                    }
-                }
-                .padding(.vertical, 6)
+                summary(totals: totals, target: target, quota: split.kcalPercent(meal, of: goals))
             }
-            .listRowBackground(Theme.card)
+            .listRowBackground(Theme.panel)
 
-            Section("Alimenti") {
+            Section {
                 if entries.isEmpty {
-                    Text("Ancora niente in questo pasto.")
+                    Text("Ancora niente in questo pasto: tocca + in alto per aggiungere.")
+                        .font(.system(size: 14))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 ForEach(entries) { entry in
                     Button {
                         editing = entry
                     } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(entry.name).foregroundStyle(.white)
-                                Text([entry.brand, entry.portion].filter { !$0.isEmpty }.joined(separator: ", "))
-                                    .font(.caption)
-                                    .foregroundStyle(Theme.textSecondary)
-                            }
-                            Spacer()
-                            Text("\(kcalText(entry.nutrients.kcal)) kcal")
-                                .fontDesign(.monospaced)
-                                .foregroundStyle(.white)
-                        }
+                        foodRow(entry)
                     }
                     .swipeActions {
                         Button(role: .destructive) {
@@ -81,23 +59,110 @@ struct MealView: View {
                         }
                     }
                 }
-                Button {
-                    adding = true
+                NavigationLink {
+                    NutrientsView(entries: entries, goals: goals, split: split, title: meal.title, meal: meal)
                 } label: {
-                    Label("Aggiungi alimento", systemImage: "plus")
+                    Text("Tutti i nutrienti del pasto").font(.system(size: 14)).foregroundStyle(Theme.text)
+                }
+            } footer: {
+                if !entries.isEmpty {
+                    Text("Tocca un alimento per cambiare la quantità, scorri a sinistra per toglierlo.")
                 }
             }
-            .listRowBackground(Theme.card)
+            .listRowBackground(Theme.panel)
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
         .navigationTitle(meal.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                VStack(spacing: 1) {
+                    Text(meal.title).font(.headline)
+                    Text(dateText).font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    adding = true
+                } label: {
+                    Image(systemName: "plus").foregroundStyle(.white)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.brand)
+                .accessibilityLabel("Aggiungi a \(meal.title.lowercased())")
+            }
+        }
         .sheet(item: $editing) { entry in
             EntryEditView(entry: entry)
         }
         .fullScreenCover(isPresented: $adding) {
             AddFoodView(day: day, meal: meal)
         }
+    }
+
+    /// "740 / 805 kcal · QUOTA 35%" e C/P/G sulla quota del pasto.
+    private func summary(totals: Nutrients, target: NutritionGoals, quota: Double) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(kcalText(totals.kcal))
+                    .font(.numeric(28))
+                    .foregroundStyle(target.kcal > 0 && totals.kcal > target.kcal * 1.05 ? Theme.coral : Theme.text)
+                Text("/ \(kcalText(target.kcal)) kcal")
+                    .font(.numeric(13, weight: .regular))
+                    .foregroundStyle(Theme.textSecondary)
+                Spacer()
+                Text("QUOTA \(Int(quota.rounded()))%")
+                    .font(.numeric(11, weight: .regular))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            HStack(spacing: 12) {
+                macro("C", totals.carbs, target.carbsGrams)
+                macro("P", totals.protein, target.proteinGrams)
+                macro("G", totals.fat, target.fatGrams)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func macro(_ letter: String, _ value: Double, _ goal: Double) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 3) {
+                Text(letter).foregroundStyle(Theme.textSecondary)
+                Text("\(Int(value.rounded()))").foregroundStyle(Theme.text)
+                Text("/\(Int(goal.rounded()))").foregroundStyle(Theme.textSecondary)
+            }
+            .font(.numeric(12, weight: .regular))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            LinearBar(fraction: goal > 0 ? value / goal : 0, height: 5, warnOver: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Nome; sotto marca, quantità e macro; kcal a destra.
+    private func foodRow(_ entry: FoodEntry) -> some View {
+        let n = entry.nutrients
+        let detail = [entry.brand, entry.portion].filter { !$0.isEmpty }.joined(separator: ", ")
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.name).font(.system(size: 15)).foregroundStyle(Theme.text).lineLimit(2)
+                Text("\(detail) · C \(Int(n.carbs.rounded())) P \(Int(n.protein.rounded())) G \(Int(n.fat.rounded()))")
+                    .font(.numeric(11, weight: .regular))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer()
+            Text(kcalText(n.kcal)).font(.numeric(15, weight: .regular)).foregroundStyle(Theme.text)
+        }
+    }
+
+    /// "GIO 05.11"
+    private var dateText: String {
+        let cal = Calendar.current
+        let weekday = day.formatted(.dateTime.weekday(.abbreviated)).uppercased()
+        return String(format: "%@ %02d.%02d", weekday, cal.component(.day, from: day), cal.component(.month, from: day))
     }
 }
 

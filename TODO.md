@@ -44,6 +44,10 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   battito di oggi, allenamenti e biomarcatori della Home trasformano ancora un errore in `[]` senza registrarlo.
   Lo storico (bug 3) ora registra gli errori e tiene i dati precedenti; la Home no. Trovato correggendo il bug 3,
   non corretto: da decidere se applicare la stessa regola.
+- **Il dettaglio del pasto non mostra gli alimenti di altre app.** Nella schermata principale della Nutrizione
+  la riga del pasto somma anche gli alimenti letti da Salute scritti da altre app (es. Pranzo 620/800), ma il
+  dettaglio del pasto (`MealView`) elenca e somma solo quelli inseriti in Elevate (0/800). Era così anche prima
+  del rifacimento secondo N-Pasto.html; visto provandolo sul simulatore, non cambiato.
 - **Titolo "Fitness" nella scheda "Allenamento".** La barra in basso dice "Allenamento", ma la schermata ha
   ancora il titolo grande "Fitness". Visto sul simulatore rifacendo la barra, non cambiato.
 

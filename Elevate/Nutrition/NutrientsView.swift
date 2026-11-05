@@ -9,6 +9,8 @@ struct NutrientsView: View {
     /// Quote dei pasti valide quel giorno.
     let split: MealSplit
     let title: String
+    /// Solo questo pasto: obiettivi sulla sua quota e niente scelta del pasto.
+    var meal: Meal? = nil
 
     /// Per ogni micronutriente, quanti alimenti del giorno non hanno il dato.
     private var microMissing: [Micro: Int] {
@@ -22,6 +24,7 @@ struct NutrientsView: View {
 
     var body: some View {
         let totals = entries.totals + external.totals
+        let goals = meal.map { split.target(for: $0, of: self.goals) } ?? self.goals
         let mealEntries = selectedMeal.map { m in entries.filter { $0.meal == m } } ?? []
         let mealExternal = selectedMeal.map { m in external.filter { $0.meal == m } } ?? []
         ScrollView {
@@ -35,36 +38,38 @@ struct NutrientsView: View {
                 }
                 .card()
 
-                Text("Pasti").sectionTitle()
-                VStack(alignment: .leading, spacing: 14) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(Meal.allCases) { meal in
-                                Button {
-                                    selectedMeal = meal
-                                } label: {
-                                    Label(meal.title, systemImage: meal.icon)
-                                        .font(.caption.weight(.semibold))
-                                        .padding(.horizontal, 12)
-                                        .frame(minHeight: 36)
-                                        .background(selectedMeal == meal ? Theme.brand : Theme.panel,
-                                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                        .overlay(Capsule().stroke(selectedMeal == meal ? NutritionColors.calories : .clear, lineWidth: 1.5))
+                if meal == nil {
+                    Text("Pasti").sectionTitle()
+                    VStack(alignment: .leading, spacing: 14) {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(Meal.allCases) { meal in
+                                    Button {
+                                        selectedMeal = meal
+                                    } label: {
+                                        Label(meal.title, systemImage: meal.icon)
+                                            .font(.caption.weight(.semibold))
+                                            .padding(.horizontal, 12)
+                                            .frame(minHeight: 36)
+                                            .background(selectedMeal == meal ? Theme.brand : Theme.panel,
+                                                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                            .overlay(Capsule().stroke(selectedMeal == meal ? NutritionColors.calories : .clear, lineWidth: 1.5))
+                                    }
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
+                        if let meal = selectedMeal {
+                            let t = mealEntries.totals + mealExternal.totals
+                            let target = split.target(for: meal, of: goals)
+                            goalLine("Calorie", t.kcal, target.kcal, "kcal", NutritionColors.calories)
+                            goalLine("Carboidrati", t.carbs, target.carbsGrams, "g", NutritionColors.carbs)
+                            goalLine("Proteine", t.protein, target.proteinGrams, "g", NutritionColors.protein)
+                            goalLine("Grassi", t.fat, target.fatGrams, "g", NutritionColors.fat)
+                        }
                     }
-                    if let meal = selectedMeal {
-                        let t = mealEntries.totals + mealExternal.totals
-                        let target = split.target(for: meal, of: goals)
-                        goalLine("Calorie", t.kcal, target.kcal, "kcal", NutritionColors.calories)
-                        goalLine("Carboidrati", t.carbs, target.carbsGrams, "g", NutritionColors.carbs)
-                        goalLine("Proteine", t.protein, target.proteinGrams, "g", NutritionColors.protein)
-                        goalLine("Grassi", t.fat, target.fatGrams, "g", NutritionColors.fat)
-                    }
+                    .card()
                 }
-                .card()
 
                 VStack(alignment: .leading, spacing: 10) {
                     NutrientLine(label: "Calorie", value: "\(kcalText(totals.kcal)) kcal", bold: true)
