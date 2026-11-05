@@ -103,7 +103,7 @@ struct MacroBar: View {
             ProgressBar(fraction: goal > 0 ? value / goal : 0, color: color)
             Text("\(gramsText(value)) / \(Int(goal.rounded())) g")
                 .font(.caption2.weight(.semibold))
-                .monospacedDigit()
+                .fontDesign(.monospaced)
         }
         .frame(maxWidth: .infinity)
     }
@@ -145,7 +145,7 @@ struct FoodRow: View {
                     Spacer(minLength: 8)
                     Text("\(kcalText(kcal)) kcal")
                         .font(.subheadline)
-                        .monospacedDigit()
+                        .fontDesign(.monospaced)
                         .foregroundStyle(.white)
                 }
                 .contentShape(Rectangle())
@@ -181,7 +181,7 @@ struct NutrientLine: View {
             Spacer()
             Text(value)
                 .font(bold ? .subheadline.weight(.semibold) : .subheadline)
-                .monospacedDigit()
+                .fontDesign(.monospaced)
         }
     }
 }

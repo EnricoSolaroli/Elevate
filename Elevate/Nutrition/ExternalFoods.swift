@@ -208,7 +208,7 @@ private struct ImportedFoodRow: View {
                     .keyboardType(.decimalPad)
                     .padding(.horizontal, 10)
                     .frame(height: 36)
-                    .background(Theme.cardRaised, in: RoundedRectangle(cornerRadius: 8))
+                    .panelBackground(radius: 8)
                 Text("g").foregroundStyle(Theme.textSecondary)
                 Button(food.needsGrams ? "Salva" : "Aggiorna") { save() }
                     .buttonStyle(.borderedProminent)

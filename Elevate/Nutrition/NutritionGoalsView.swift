@@ -42,7 +42,7 @@ struct NutritionGoalsView: View {
                     LabeledContent("Calorie totali") {
                         Text("\(Int(goals.kcal.rounded())) kcal")
                             .font(.title3.weight(.bold))
-                            .monospacedDigit()
+                            .fontDesign(.monospaced)
                             .foregroundStyle(.white)
                     }
                     split
@@ -124,7 +124,7 @@ struct NutritionGoalsView: View {
         VStack(spacing: 4) {
             Text("\(Int((fraction * 100).rounded()))%")
                 .font(.headline)
-                .monospacedDigit()
+                .fontDesign(.monospaced)
             ProgressBar(fraction: fraction, color: color)
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
@@ -145,7 +145,7 @@ struct NutritionGoalsView: View {
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 60)
-                .monospacedDigit()
+                .fontDesign(.monospaced)
             Text("g").foregroundStyle(Theme.textSecondary)
             Stepper(label, value: value, in: 0...1000, step: 5)
                 .labelsHidden()
@@ -161,7 +161,7 @@ struct NutritionGoalsView: View {
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
-                .monospacedDigit()
+                .fontDesign(.monospaced)
             Text(unit).foregroundStyle(Theme.textSecondary)
             Stepper(label, value: value, in: range, step: step)
                 .labelsHidden()

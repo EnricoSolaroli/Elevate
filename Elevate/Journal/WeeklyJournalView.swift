@@ -150,10 +150,10 @@ struct WeeklyJournalView: View {
                         if week.isCurrent {
                             Text("IN CORSO")
                                 .font(.caption2.weight(.bold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(Theme.good, in: Capsule())
+                                .background(Theme.brand, in: RoundedRectangle(cornerRadius: 4))
                         }
                     }
                     Text("\(week.start.formatted(.dateTime.day().month())) – \(week.end.formatted(.dateTime.day().month()))")
@@ -233,7 +233,7 @@ struct WeeklyJournalView: View {
                 }
                 if let mean = week.avgWeight {
                     Text("media: (\(week.weights.map { italianNumber($0) }.joined(separator: "+")))/\(week.weights.count) = \(italianNumber(mean, decimals: 3))")
-                        .font(.caption.monospacedDigit())
+                        .font(.caption.monospaced())
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -250,7 +250,7 @@ struct WeeklyJournalView: View {
     private func stat(_ title: String, _ value: String, detail: (String, Color)?, color: Color = .white) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption2).foregroundStyle(Theme.textSecondary)
-            Text(value).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(color)
+            Text(value).font(.subheadline.weight(.bold)).fontDesign(.monospaced).foregroundStyle(color)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if let detail {
                 Text(detail.0).font(.caption2).foregroundStyle(detail.1).lineLimit(1).minimumScaleFactor(0.7)
@@ -266,7 +266,7 @@ struct WeeklyJournalView: View {
                     .foregroundStyle(Calendar.current.isDateInToday(day.date) ? Theme.accent : Theme.textSecondary)
                 Text(day.date.formatted(.dateTime.day().month(.twoDigits)))
                     .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
+                    .fontDesign(.monospaced)
             }
             .frame(width: 48, alignment: .leading)
 
@@ -284,7 +284,7 @@ struct WeeklyJournalView: View {
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
-                .font(.caption.monospacedDigit())
+                .font(.caption.monospaced())
                 let all = day.workouts + day.otherWorkouts
                 if !all.isEmpty {
                     Text(all.joined(separator: " + "))
@@ -442,7 +442,7 @@ struct DayEditSheet: View {
                 Section {
                     LabeledContent("Peso") {
                         Text(currentWeight.map { "\(italianNumber($0)) kg" } ?? "nessuna pesata")
-                            .monospacedDigit()
+                            .fontDesign(.monospaced)
                     }
                 } footer: {
                     Text("Letto da Salute (la tua bilancia).")

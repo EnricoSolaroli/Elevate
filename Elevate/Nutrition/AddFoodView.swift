@@ -63,9 +63,9 @@ struct AddFoodView: View {
                 } label: {
                     Text("Fine")
                         .font(.headline)
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Theme.brand, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 8)
@@ -74,7 +74,7 @@ struct AddFoodView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Text("\(addedCount)")
                         .font(.subheadline.weight(.bold))
-                        .monospacedDigit()
+                        .fontDesign(.monospaced)
                         .foregroundStyle(NutritionColors.calories)
                         .frame(width: 34, height: 34)
                         .overlay(Circle().stroke(NutritionColors.calories, lineWidth: 2))
@@ -156,7 +156,7 @@ struct AddFoodView: View {
                 Image(systemName: icon)
                     .font(.title2)
                     .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .panelBackground(radius: 16)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(selected ? NutritionColors.calories : .clear, lineWidth: 2)
@@ -296,7 +296,7 @@ struct AddFoodView: View {
                 Label("Cerca \"\(trimmedQuery)\" tra i prodotti", systemImage: "magnifyingglass")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .panelBackground(radius: 14)
             }
             .buttonStyle(.plain)
             .foregroundStyle(NutritionColors.calories)
@@ -337,7 +337,7 @@ struct AddFoodView: View {
                 .tint(Theme.textSecondary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .panelBackground(radius: 14)
             }
             Text("Valori nutrizionali: tabella Ciqual 2025 (ANSES).")
                 .font(.caption2)

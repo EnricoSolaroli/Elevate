@@ -45,8 +45,8 @@ struct NutrientsView: View {
                                         .font(.caption.weight(.semibold))
                                         .padding(.horizontal, 12)
                                         .frame(minHeight: 36)
-                                        .background(selectedMeal == meal ? NutritionColors.calories.opacity(0.25) : Theme.cardRaised,
-                                                    in: Capsule())
+                                        .background(selectedMeal == meal ? Theme.brand : Theme.panel,
+                                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                                         .overlay(Capsule().stroke(selectedMeal == meal ? NutritionColors.calories : .clear, lineWidth: 1.5))
                                 }
                                 .buttonStyle(.plain)
@@ -101,7 +101,7 @@ struct NutrientsView: View {
                 Spacer()
                 Text("\(Int(value.rounded())) / \(Int(goal.rounded())) \(unit)")
                     .font(.subheadline)
-                    .monospacedDigit()
+                    .fontDesign(.monospaced)
                     .foregroundStyle(Theme.textSecondary)
             }
             ProgressBar(fraction: goal > 0 ? value / goal : 0, color: color)

@@ -30,9 +30,9 @@ struct DayTypesView: View {
                                     if type.isDefault {
                                         Text("PREDEFINITO")
                                             .font(.caption2.weight(.bold))
-                                            .foregroundStyle(.black)
+                                            .foregroundStyle(.white)
                                             .padding(.horizontal, 5)
-                                            .background(NutritionColors.calories, in: Capsule())
+                                            .background(Theme.brand, in: RoundedRectangle(cornerRadius: 4))
                                     }
                                 }
                                 Text("C \(Int(type.carbsG)) g · P \(Int(type.proteinG)) g · G \(Int(type.fatG)) g")
@@ -40,7 +40,7 @@ struct DayTypesView: View {
                                     .foregroundStyle(Theme.textSecondary)
                             }
                             Spacer()
-                            Text("\(Int(type.kcal)) kcal").font(.headline).monospacedDigit().foregroundStyle(.white)
+                            Text("\(Int(type.kcal)) kcal").font(.headline).fontDesign(.monospaced).foregroundStyle(.white)
                         }
                     }
                 }
@@ -97,7 +97,7 @@ struct DayTypeEditor: View {
                     row("Proteine", value: $type.proteinG, unit: "g", step: 5)
                     row("Grassi", value: $type.fatG, unit: "g", step: 5)
                     LabeledContent("Carboidrati") {
-                        Text("\(Int(type.carbsG.rounded())) g").monospacedDigit()
+                        Text("\(Int(type.carbsG.rounded())) g").fontDesign(.monospaced)
                     }
                 } header: {
                     Text("Obiettivo")
@@ -139,7 +139,7 @@ struct DayTypeEditor: View {
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
-                .monospacedDigit()
+                .fontDesign(.monospaced)
             Text(unit).foregroundStyle(Theme.textSecondary)
             Stepper(label, value: value, in: 0...6000, step: step).labelsHidden()
         }

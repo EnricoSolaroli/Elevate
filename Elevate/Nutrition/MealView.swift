@@ -33,8 +33,8 @@ struct MealView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(kcalText(totals.kcal))
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
-                            .monospacedDigit()
+                            .font(.system(size: 30, weight: .bold, design: .monospaced))
+                            .fontDesign(.monospaced)
                         Text("/ \(kcalText(goals.kcal(for: meal))) kcal")
                             .foregroundStyle(Theme.textSecondary)
                     }
@@ -66,7 +66,7 @@ struct MealView: View {
                             }
                             Spacer()
                             Text("\(kcalText(entry.nutrients.kcal)) kcal")
-                                .monospacedDigit()
+                                .fontDesign(.monospaced)
                                 .foregroundStyle(.white)
                         }
                     }
@@ -156,7 +156,7 @@ struct EntryEditView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
-                    .tint(.red)
+                    .tint(Theme.coral)
                 }
                 .padding()
             }

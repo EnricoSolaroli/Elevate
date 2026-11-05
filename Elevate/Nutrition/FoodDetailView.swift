@@ -79,9 +79,9 @@ struct FoodDetailView: View {
                 } label: {
                     Text("Aggiungi a \(meal.title)")
                         .font(.headline)
-                        .foregroundStyle(.black)
+                        .foregroundStyle(grams > 0 ? Color.white : Theme.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(grams > 0 ? Color.white : Color.gray, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(grams > 0 ? Theme.brand : Theme.border, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .disabled(grams <= 0)
                 .padding(.horizontal)
@@ -98,7 +98,7 @@ struct FoodDetailView: View {
                         try? context.save()
                     } label: {
                         Image(systemName: food.isFavorite ? "star.fill" : "star")
-                            .foregroundStyle(food.isFavorite ? Color.yellow : Color.white)
+                            .foregroundStyle(food.isFavorite ? Theme.blueLight : Theme.text)
                     }
                     .accessibilityLabel(food.isFavorite ? "Togli dai preferiti" : "Aggiungi ai preferiti")
                 }
@@ -124,10 +124,10 @@ extension FoodDetailView {
                         HStack {
                             Text(m.title).font(.subheadline)
                             Spacer()
-                            Text(m.format(v)).font(.subheadline).monospacedDigit()
+                            Text(m.format(v)).font(.subheadline).fontDesign(.monospaced)
                             Text("\(Int((v / m.reference * 100).rounded()))%")
                                 .font(.caption)
-                                .monospacedDigit()
+                                .fontDesign(.monospaced)
                                 .foregroundStyle(Theme.textSecondary)
                                 .frame(width: 44, alignment: .trailing)
                         }
@@ -160,7 +160,7 @@ struct QuantityEditor: View {
                 TextField("Quantità", value: $amount, format: .number.precision(.fractionLength(0...1)))
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.center)
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .font(.system(size: 32, weight: .bold, design: .monospaced))
                     .frame(maxWidth: .infinity)
 
                 Button { change(1) } label: {
@@ -215,8 +215,8 @@ struct NutritionFacts: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(kcalText(nutrients.kcal))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                    .font(.system(size: 34, weight: .bold, design: .monospaced))
+                    .fontDesign(.monospaced)
                 Text("kcal").foregroundStyle(Theme.textSecondary)
                 Spacer()
                 Text("per \(gramsText(grams)) g").font(.caption).foregroundStyle(Theme.textSecondary)
@@ -238,7 +238,7 @@ struct NutritionFacts: View {
     private func macro(_ title: String, _ value: Double, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text("\(gramsText(value)) g").font(.headline).monospacedDigit()
+            Text("\(gramsText(value)) g").font(.headline).fontDesign(.monospaced)
             Text(title).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

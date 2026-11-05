@@ -199,19 +199,19 @@ struct MicronutrientsPanel: View {
         let value = totals.micros[m] ?? 0
         let fraction = value / m.reference
         let miss = missing[m] ?? 0
-        let color: Color = m.isLimit ? (fraction > 1 ? Color(hex: 0xFF6B6B) : Theme.good)
-                                     : (fraction >= 1 ? Theme.good : (fraction >= 0.5 ? Theme.warning : Color(hex: 0x6FA0FF)))
+        let color: Color = m.isLimit ? (fraction > 1 ? Theme.coral : Theme.good)
+                                     : (fraction >= 1 ? Theme.good : (fraction >= 0.5 ? Theme.azure : Theme.textSecondary))
         return VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(m.title).font(.subheadline)
                 Spacer()
                 Text("\(m.format(value)) / \(m.format(m.reference))")
                     .font(.subheadline)
-                    .monospacedDigit()
+                    .fontDesign(.monospaced)
                     .foregroundStyle(Theme.textSecondary)
                 Text("\(Int((fraction * 100).rounded()))%")
                     .font(.caption.weight(.semibold))
-                    .monospacedDigit()
+                    .fontDesign(.monospaced)
                     .frame(width: 44, alignment: .trailing)
             }
             ProgressBar(fraction: min(fraction, 1), color: color)
@@ -233,10 +233,10 @@ struct MicronutrientsPanel: View {
                 Spacer()
                 Text("\(Int(mg.rounded())) mg / 2000 mg (limite)")
                     .font(.subheadline)
-                    .monospacedDigit()
+                    .fontDesign(.monospaced)
                     .foregroundStyle(Theme.textSecondary)
             }
-            ProgressBar(fraction: min(fraction, 1), color: fraction > 1 ? Color(hex: 0xFF6B6B) : Theme.good)
+            ProgressBar(fraction: min(fraction, 1), color: fraction > 1 ? Theme.coral : Theme.good)
         }
     }
 }
