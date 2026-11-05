@@ -47,6 +47,11 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Per la fase UX
 
+- **Righe dei Form e delle List con il grigio di sistema.** Impostazioni, obiettivi, editor e fogli usano
+  `Form`/`List` con lo sfondo delle righe di iOS (grigio #1C1C1E), non il pannello #12151B con bordo: per
+  cambiarlo serve `.listRowBackground` riga per riga (22 Form/List). Trovato nel passo del design, non fatto.
+- **Simulatore: i tocchi arrivano in ritardo o sul bersaglio sbagliato.** Le schermate annidate (allenamento in
+  corso, fogli) non si sono potute controllare a occhio sul simulatore: vanno provate sul telefono.
 - **Testi visibili che citano altre app.** Nomi e commenti sono già senza marchi; restano questi testi:
   - `Nutrition/DiaryView.swift:284` "… cibi importati da Yazio senza grammi"
   - `Nutrition/DiaryView.swift:306` "… Yazio non passa i grammi a Salute: …"

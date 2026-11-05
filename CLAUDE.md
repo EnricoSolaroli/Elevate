@@ -2,13 +2,14 @@
 
 App iOS personale (SwiftUI, HealthKit, SwiftData) che sto rendendo adatta a un pubblico generale.
 Sono uno studente di ingegneria informatica: oltre al codice voglio capire cosa fai e perché.
-Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
+Leggi anche README.md (funzioni e algoritmi) e design/DESIGN.md (stile "Strumento blu", con i mockup in design/).
 
 ## Struttura
 - Target: **Elevate** (app iPhone), **ElevateWidgetsExtension** (widget + Live Activity), **ElevateWatch Watch App**, **ElevateTests** (Swift Testing).
 - `Shared/` è compilata sia nell'app sia nei widget. Contiene `AppSettings.swift`, l'unico punto in cui sono definite chiavi, default e archivio delle impostazioni.
 - `Elevate/Data/`: `HealthDataSource` (protocolli del livello dati), iniettato con `@Environment(\.health)` nelle viste e con parametri o init con default altrove. `MockHealth` (solo DEBUG) serve per le Preview. `HealthService.shared` compare solo nella composition root (`ElevateApp`) e nei default: non aggiungerne altri usi.
-- Logica pura e testabile: `Scores.swift`, `ScoreHistory.swift`, `Fitness/TrainingLoad.swift`.
+- Logica pura e testabile: `Scores.swift`, `ScoreHistory.swift`, `Fitness/TrainingLoad.swift`, `Fitness/Progression.swift` (serie confrontabili, regressione), `Fitness/Stations.swift`.
+- Aspetto: palette in `Theme.swift`, componenti in `DesignSystem.swift` (ognuno con Preview su MockHealth). Le schermate usano quelli, non colori scritti a mano; widget e Watch hanno una copia della palette.
 - `_old/`, `_pending/`, `_frames/` sono archivi esclusi da git: non toccarli.
 - Il database SwiftData sta nel **contenitore App Group** (`Shared/AppGroup/<id>/Library/Application Support/default.store`), non in quello dell'app: sopravvive alla reinstallazione e per ispezionarlo sul simulatore si trova con `find` dentro la cartella del dispositivo.
 
@@ -45,6 +46,8 @@ Leggi anche README.md (funzioni e algoritmi) e DESIGN-NOTES.md (stile).
 - [x] 2 Livello dati (`HealthDataSource`, Environment, MockHealth)
 - [x] 3 Test: target ElevateTests, tempo iniettato in Scores.swift, test di Scores.swift, poi TrainingLoad.swift
 - [x] 4 Dividere i file troppo grandi (WorkoutSessionView ~1.700 righe, ScoreViews ~1.000), comportamento invariato
+- [x] Postazioni (cavi e macchine non confrontabili): modello, confronti per postazione, regressione ripetuta, grafico per postazione, "non confrontare"
+- [x] Design "Strumento blu" in tutte le schermate, widget e Watch; issue #1 (grafici) e #2 (selettore del periodo)
 - [ ] 5 Dati mancanti: cosa succede a ogni punteggio senza wearable, senza Watch di notte, senza VFC o data di nascita; messaggi non legati a Fitbit/Google Health; valori iniziali scritti a mano (es. "Nuovo tipo" in DayTypesView: 2200 kcal / 150 g / 70 g); il recupero si calcola anche con una sola tra VFC e FC a riposo: decidere se mostrarlo, segnalarlo come parziale o nasconderlo
 - [ ] 6 Onboarding per utenti nuovi (saltabile per me); idea: importare lo storico degli allenamenti da Hevy/Strong (CSV), così il carico muscolare di un utente nuovo parte già calibrato
 - [ ] 7 Localizzazione: testi separati dalla logica, String Catalog, inglese
