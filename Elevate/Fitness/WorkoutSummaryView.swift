@@ -92,7 +92,7 @@ struct WorkoutSummaryView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.title2.bold()).monospacedDigit()
+            Text(value).font(.title2.bold()).fontDesign(.monospaced)
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

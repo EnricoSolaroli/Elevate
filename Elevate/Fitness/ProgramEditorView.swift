@@ -5,7 +5,7 @@ let weekdayShort = ["LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM"]
 let weekdayLong = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"]
 
 func dayColor(_ order: Int) -> Color {
-    let palette: [Color] = [Theme.accent, Theme.recovery, Theme.strain, Theme.sleep, Color(hex: 0xFF6B9A), Color(hex: 0x4DD9FF)]
+    let palette: [Color] = [Theme.brand, Theme.blueLight, Theme.azure, Theme.text, Theme.textSecondary, Theme.tick]
     return palette[abs(order) % palette.count]
 }
 
@@ -176,7 +176,7 @@ struct ProgramEditorView: View {
                             Spacer()
                             Text(planned.summary)
                                 .font(.caption)
-                                .monospacedDigit()
+                                .fontDesign(.monospaced)
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         .contentShape(Rectangle())
@@ -202,7 +202,7 @@ struct ProgramEditorView: View {
             Label("Nuovo allenamento", systemImage: "plus.circle.fill")
                 .font(.headline)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .panelBackground(radius: 16)
         }
         .buttonStyle(.plain)
         .foregroundStyle(FitnessColors.accent)
@@ -366,7 +366,7 @@ struct ProgramEditorView: View {
         .padding(.horizontal, 12)
         .frame(minHeight: 50)
         .frame(maxWidth: .infinity)
-        .background(Theme.cardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .panelBackground(radius: 12)
     }
 
     // MARK: Riepilogo
@@ -386,7 +386,7 @@ struct ProgramEditorView: View {
                     HStack {
                         Text(group.rawValue).font(.subheadline)
                         Spacer()
-                        Text("\(sets)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text("\(sets)").font(.subheadline.weight(.semibold)).fontDesign(.monospaced)
                     }
                     ProgressBar(fraction: Double(sets) / Double(maxSets), color: group.color)
                 }
@@ -397,7 +397,7 @@ struct ProgramEditorView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.title.bold()).monospacedDigit()
+            Text(value).font(.title.bold()).fontDesign(.monospaced)
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -440,7 +440,7 @@ struct ProgramEditorView: View {
             } label: {
                 Text(program.isActive ? "Salva" : "Attiva programma")
                     .font(.headline)
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(FitnessColors.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }

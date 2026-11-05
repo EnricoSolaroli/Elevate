@@ -12,6 +12,22 @@ extension Font {
     }
 }
 
+// MARK: - Controlli di sistema
+
+enum DesignAppearance {
+    /// Aspetto dei controlli UIKit che SwiftUI usa sotto (selettori segmentati): segmento attivo brand,
+    /// etichette monospaziate. Si chiama una volta all'avvio.
+    static func apply() {
+        let segmented = UISegmentedControl.appearance()
+        segmented.selectedSegmentTintColor = UIColor(Theme.brand)
+        segmented.backgroundColor = UIColor(Theme.panel)
+        segmented.setTitleTextAttributes([.foregroundColor: UIColor.white,
+                                          .font: UIFont.monospacedSystemFont(ofSize: 12, weight: .semibold)], for: .selected)
+        segmented.setTitleTextAttributes([.foregroundColor: UIColor(Theme.textSecondary),
+                                          .font: UIFont.monospacedSystemFont(ofSize: 12, weight: .medium)], for: .normal)
+    }
+}
+
 // MARK: - Pannello
 
 extension View {

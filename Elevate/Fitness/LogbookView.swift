@@ -31,7 +31,7 @@ struct LogbookView: View {
                             Text(session.title).font(.headline)
                             Text("\(formatDuration(session.duration)) · \(session.doneSets.count) serie · \(Int(session.volume)) kg")
                                 .font(.caption)
-                                .monospacedDigit()
+                                .fontDesign(.monospaced)
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         .padding(.vertical, 4)
@@ -84,7 +84,7 @@ struct SessionDetailView: View {
                             HStack {
                                 Text("Serie \(set.index + 1)").foregroundStyle(Theme.textSecondary)
                                 Spacer()
-                                Text(set.label).monospacedDigit()
+                                Text(set.label).fontDesign(.monospaced)
                                 if let e = set.estimated1RM {
                                     Text("1RM ~\(formatKg(e.rounded()))")
                                         .font(.caption2)
@@ -112,7 +112,7 @@ struct SessionDetailView: View {
 
     private func detailStat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.title2.bold()).monospacedDigit()
+            Text(value).font(.title2.bold()).fontDesign(.monospaced)
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -202,7 +202,7 @@ struct FitnessProgressView: View {
                     HStack {
                         Text(row.group.rawValue).font(.subheadline)
                         Spacer()
-                        Text("\(row.sets) serie").font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text("\(row.sets) serie").font(.subheadline.weight(.semibold)).fontDesign(.monospaced)
                     }
                     ProgressBar(fraction: Double(row.sets) / Double(maxSets), color: row.group.color)
                 }
@@ -413,7 +413,7 @@ struct ExerciseProgressView: View {
                             }
                             if let picked {
                                 RuleMark(x: .value("Data", picked.date))
-                                    .foregroundStyle(.white.opacity(0.4))
+                                    .foregroundStyle(Theme.tick)
                             }
                         }
                         .chartForegroundStyleScale(domain: PointKind.allCases.map(\.rawValue),

@@ -16,6 +16,7 @@ struct ElevateApp: App {
         }
         self.container = container
         WatchSync.shared.activate(container: container)
+        DesignAppearance.apply()
     }
 
     var body: some Scene {
@@ -108,7 +109,7 @@ struct OnboardingView: View {
                 .font(.largeTitle.bold())
             Text("Legge i dati da Salute (Fitbit tramite Google Health e Apple) e te li mostra in un posto solo. Niente server: i dati restano sul telefono.")
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
             if let errorMessage {
                 Text(errorMessage)
                     .font(.footnote)
@@ -163,7 +164,7 @@ struct SyncPill: View {
         .padding(.horizontal, 16)
         .frame(height: 38)
         .background(done ? Theme.good.opacity(0.18) : Theme.cardRaised, in: Capsule())
-        .overlay(Capsule().stroke(Color.white.opacity(0.08)))
+        .overlay(Capsule().stroke(Theme.border))
         .padding(.top, 4)
         .transition(.move(edge: .top).combined(with: .opacity))
         .accessibilityLabel(done ? "Sincronizzazione completata" : "Sincronizzazione con Salute in corso")

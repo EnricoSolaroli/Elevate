@@ -43,13 +43,13 @@ struct FitnessOverviewView: View {
                     NavigationLink { WorkoutsListView() } label: {
                         MiniStatCard(title: "Tutte le attività",
                                      value: periodWorkouts.reduce(0) { $0 + $1.duration }.hoursMinutes,
-                                     subtitle: "Durata dell'attività", color: Color(hex: 0x4DD8FF),
+                                     subtitle: "Durata dell'attività", color: Theme.azure,
                                      series: history.days.filter { range.contains($0.date) }.map { DailyValue(date: $0.date, value: Double($0.exerciseMinutes)) })
                     }
                     NavigationLink { WorkoutsListView() } label: {
                         MiniStatCard(title: "Tutte le attività",
                                      value: "\(Int(periodWorkouts.compactMap(\.activeKcal).reduce(0, +)).formatted()) kcal",
-                                     subtitle: "Energia attiva", color: Color(hex: 0x4DD8FF),
+                                     subtitle: "Energia attiva", color: Theme.azure,
                                      series: history.days.filter { range.contains($0.date) }.map { DailyValue(date: $0.date, value: $0.activeEnergy ?? 0) })
                     }
                 }
@@ -74,12 +74,12 @@ struct FitnessOverviewView: View {
                 HStack(spacing: 12) {
                     NavigationLink { MuscleRecoveryView(mode: .sets, range: range) } label: {
                         MiniStatCard(title: "Tutti i muscoli", value: "\(periodSessions.reduce(0) { $0 + $1.doneSets.count })",
-                                     subtitle: "Set totali", color: Color(hex: 0xFF6B6B),
+                                     subtitle: "Set totali", color: Theme.coral,
                                      series: periodSessions.map { DailyValue(date: $0.startedAt, value: Double($0.doneSets.count)) })
                     }
                     NavigationLink { MuscleRecoveryView(mode: .volume, range: range) } label: {
                         MiniStatCard(title: "Tutti i muscoli", value: "\(Int(periodSessions.reduce(0) { $0 + $1.volume }).formatted()) kg",
-                                     subtitle: "Volume totale", color: Color(hex: 0xFF6B6B),
+                                     subtitle: "Volume totale", color: Theme.coral,
                                      series: periodSessions.map { DailyValue(date: $0.startedAt, value: $0.volume) })
                     }
                 }
@@ -122,11 +122,11 @@ struct FitnessOverviewView: View {
                     Text("\(cal.component(.day, from: d))").font(.subheadline.weight(isToday ? .bold : .regular))
                         .foregroundStyle(isToday ? Theme.accent : .white)
                     ZStack {
-                        Circle().fill(ws.isEmpty && mine.isEmpty ? Color.white.opacity(0.06) : Theme.cardRaised).frame(width: 30, height: 30)
+                        Circle().fill(ws.isEmpty && mine.isEmpty ? Theme.panel : Theme.border).frame(width: 30, height: 30)
                         if let w = ws.first {
-                            Image(systemName: w.activityType.symbol).font(.caption).foregroundStyle(.green)
+                            Image(systemName: w.activityType.symbol).font(.caption).foregroundStyle(Theme.blueLight)
                         } else if !mine.isEmpty {
-                            Image(systemName: "dumbbell.fill").font(.caption).foregroundStyle(.green)
+                            Image(systemName: "dumbbell.fill").font(.caption).foregroundStyle(Theme.blueLight)
                         } else if d > today {
                             Image(systemName: "circle.dashed").font(.caption2).foregroundStyle(Theme.textSecondary)
                         } else {
@@ -181,7 +181,7 @@ struct LoadGauge: View {
 
     var body: some View {
         ZStack {
-            Circle().trim(from: 0, to: 0.75).stroke(Color.white.opacity(0.08), style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(135))
+            Circle().trim(from: 0, to: 0.75).stroke(Theme.border, style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(135))
             Circle().trim(from: frac(optimal.lowerBound), to: frac(optimal.upperBound))
                 .stroke(Theme.good.opacity(0.35), style: StrokeStyle(lineWidth: 10, lineCap: .butt)).rotationEffect(.degrees(135))
             Circle().trim(from: 0, to: frac(value))
@@ -190,7 +190,7 @@ struct LoadGauge: View {
                 .offset(y: -size / 2 + 5)
                 .rotationEffect(.degrees(135 + Double(frac(value)) * 360))
             VStack(spacing: 0) {
-                Text("\(Int(value.rounded()))").font(.system(size: size * 0.26, weight: .bold, design: .rounded)).monospacedDigit()
+                Text("\(Int(value.rounded()))").font(.system(size: size * 0.26, weight: .bold, design: .monospaced))
             }
             HStack {
                 Text("0").font(.caption2)
@@ -219,7 +219,7 @@ struct MiniStatCard: View {
                 Spacer()
                 Image(systemName: "arrow.right").font(.caption2.weight(.semibold)).foregroundStyle(Theme.textSecondary)
             }
-            Text(value).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(.headline).fontDesign(.monospaced).lineLimit(1).minimumScaleFactor(0.7)
             Text(subtitle).font(.caption2).foregroundStyle(color).lineLimit(1)
             if series.count >= 2 {
                 Chart(series) { p in
@@ -246,12 +246,12 @@ struct FocusCard: View {
                 Spacer()
                 Image(systemName: "arrow.right").font(.caption2.weight(.semibold)).foregroundStyle(Theme.textSecondary)
             }
-            Text(focus.trainingMinutes > 0 ? "\(Int((focus.share(focus.reducedAerobic) * 100).rounded()))%" : "—").font(.headline).monospacedDigit()
+            Text(focus.trainingMinutes > 0 ? "\(Int((focus.share(focus.reducedAerobic) * 100).rounded()))%" : "—").font(.headline).fontDesign(.monospaced)
             Text(focus.label).font(.caption2).foregroundStyle(Theme.good)
             VStack(alignment: .leading, spacing: 4) {
                 bar(focus.share(focus.reducedAerobic), Theme.good)
-                bar(focus.share(focus.elevatedAerobic), Color(hex: 0x4DA3FF))
-                bar(focus.share(focus.anaerobic), Color(hex: 0xB07CFF))
+                bar(focus.share(focus.elevatedAerobic), Theme.blueLight)
+                bar(focus.share(focus.anaerobic), Theme.text)
             }
             .frame(height: 36)
         }
@@ -260,7 +260,7 @@ struct FocusCard: View {
     }
     private func bar(_ f: Double, _ c: Color) -> some View {
         GeometryReader { geo in
-            Capsule().fill(c).frame(width: max(4, geo.size.width * f), height: 6)
+            Rectangle().fill(c).frame(width: max(4, geo.size.width * f), height: 6)
         }
         .frame(height: 6)
     }
@@ -333,7 +333,7 @@ struct RecoveryTicks: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(0..<10, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 1).fill(Double(i) / 10 < fraction ? color : Color.white.opacity(0.12)).frame(height: 6)
+                RoundedRectangle(cornerRadius: 1).fill(Double(i) / 10 < fraction ? color : Theme.border).frame(height: 6)
             }
         }
     }
@@ -357,7 +357,7 @@ struct TrainingLoadView: View {
                 let range = load.optimal()
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(Int(load.acute.rounded()))").font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
+                        Text("\(Int(load.acute.rounded()))").font(.system(size: 40, weight: .bold, design: .monospaced))
                         Text(Date.now.formatted(.dateTime.day().month(.wide).year())).font(.caption).foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
@@ -391,11 +391,11 @@ struct TrainingLoadView: View {
                             Text(item.0.rawValue).font(.subheadline).lineLimit(2).minimumScaleFactor(0.8)
                             Spacer()
                             HStack(spacing: 8) {
-                                Text("\(item.1)g").font(.caption).monospacedDigit().frame(width: 28, alignment: .leading)
+                                Text("\(item.1)g").font(.caption).fontDesign(.monospaced).frame(width: 28, alignment: .leading)
                                 ProgressBar(fraction: Double(item.1) / 30, color: item.0.color).frame(width: 84)
                             }
                             .frame(width: 120, alignment: .leading)
-                            Text("\(Int((Double(item.1) / 30 * 100).rounded()))%").font(.caption).monospacedDigit().frame(width: 40, alignment: .trailing)
+                            Text("\(Int((Double(item.1) / 30 * 100).rounded()))%").font(.caption).fontDesign(.monospaced).frame(width: 40, alignment: .trailing)
                         }
                     }
                 }
@@ -442,7 +442,7 @@ struct TrainingLoadView: View {
             }
             ForEach(points.indices, id: \.self) { i in
                 let p = points[i]
-                BarMark(x: .value("g", p.0), y: .value("Carico", p.1)).foregroundStyle(Color.white.opacity(0.18))
+                BarMark(x: .value("g", p.0), y: .value("Carico", p.1)).foregroundStyle(Theme.tick)
             }
             ForEach(points.indices, id: \.self) { i in
                 let p = points[i]
@@ -479,7 +479,7 @@ struct MuscleRecoveryView: View {
             let map = mode == .sets ? sets : volume
             let top = max(map.values.max() ?? 1, 1)
             let f = (map[part] ?? 0) / top
-            return f == 0 ? Color.white.opacity(0.08) : Color(hex: 0xFF6B6B).opacity(0.35 + 0.65 * f)
+            return f == 0 ? Theme.border : Theme.coral.opacity(0.35 + 0.65 * f)
         }
     }
 
@@ -504,7 +504,7 @@ struct MuscleRecoveryView: View {
                         if part != rows.last { Divider().overlay(Theme.separator) }
                     }
                 }
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .panelBackground(radius: 16)
 
                 Text(mode == .recovery
                      ? "Ogni serie completata affatica i muscoli che allena (per intero il muscolo principale, per metà i secondari), di più se vicina al cedimento. La fatica si smaltisce in modo esponenziale: muscoli grandi come gambe, dorsali e petto in circa 2,5 giorni, braccia e spalle in meno di 2, polpacci, avambracci e core in circa 1,5. Il recupero è la fatica residua rispetto a quanto quel muscolo regge di solito in una settimana. Serve almeno 3 allenamenti di quel muscolo nelle ultime 6 settimane per uscire dalla calibrazione."
@@ -554,12 +554,12 @@ struct MuscleRecoveryView: View {
                 RecoveryTicks(fraction: r.state == .calibration ? 0 : r.recovered / 100, color: r.state.color).frame(width: 70)
             } else {
                 let map = mode == .sets ? sets : volume
-                ProgressBar(fraction: (map[part] ?? 0) / max(map.values.max() ?? 1, 1), color: Color(hex: 0xFF6B6B)).frame(width: 70)
+                ProgressBar(fraction: (map[part] ?? 0) / max(map.values.max() ?? 1, 1), color: Theme.coral).frame(width: 70)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(selected == part ? Theme.cardRaised : .clear)
+        .background(selected == part ? Theme.brand : .clear)
         .contentShape(Rectangle())
         .onTapGesture { selected = selected == part ? nil : part }
     }
@@ -571,8 +571,8 @@ struct MuscleRecoveryView: View {
                     HStack(spacing: 5) { Circle().fill(s.color).frame(width: 8, height: 8); Text(s.rawValue).font(.caption).foregroundStyle(Theme.textSecondary) }
                 }
             } else {
-                HStack(spacing: 5) { Circle().fill(Color(hex: 0xFF6B6B).opacity(0.4)).frame(width: 8, height: 8); Text("Meno").font(.caption).foregroundStyle(Theme.textSecondary) }
-                HStack(spacing: 5) { Circle().fill(Color(hex: 0xFF6B6B)).frame(width: 8, height: 8); Text("Più").font(.caption).foregroundStyle(Theme.textSecondary) }
+                HStack(spacing: 5) { Circle().fill(Theme.coral.opacity(0.4)).frame(width: 8, height: 8); Text("Meno").font(.caption).foregroundStyle(Theme.textSecondary) }
+                HStack(spacing: 5) { Circle().fill(Theme.coral).frame(width: 8, height: 8); Text("Più").font(.caption).foregroundStyle(Theme.textSecondary) }
             }
             Spacer()
         }
@@ -595,7 +595,7 @@ struct BodyMapView: View {
     /// Un pezzo della figura, in coordinate relative (0–1).
     private func piece(_ part: BodyPart?, _ x: CGFloat, _ y: CGFloat, _ rw: CGFloat, _ rh: CGFloat, _ r: CGFloat, in size: CGSize) -> some View {
         RoundedRectangle(cornerRadius: r, style: .continuous)
-            .fill(part.flatMap { colors[$0] } ?? Color.white.opacity(0.08))
+            .fill(part.flatMap { colors[$0] } ?? Theme.border)
             .overlay(RoundedRectangle(cornerRadius: r, style: .continuous).stroke(part != nil && selected == part ? Color.white : .clear, lineWidth: 2))
             .frame(width: size.width * rw, height: size.height * rh)
             .position(x: size.width * x, y: size.height * y)
@@ -610,7 +610,7 @@ struct BodyMapView: View {
             }
             ZStack {
                 // sagoma
-                Circle().fill(Color.white.opacity(0.08)).frame(width: w * 0.2, height: w * 0.2).position(x: w * 0.5, y: h * 0.07)
+                Circle().fill(Theme.border).frame(width: w * 0.2, height: w * 0.2).position(x: w * 0.5, y: h * 0.07)
                 rect(nil, 0.5, 0.33, 0.44, 0.36, 18)             // tronco
                 rect(nil, 0.17, 0.33, 0.12, 0.36, 12)            // braccio sx
                 rect(nil, 0.83, 0.33, 0.12, 0.36, 12)            // braccio dx
@@ -659,8 +659,8 @@ struct CardioFocusView: View {
                     Text("Focus cardio").font(.headline)
                     Text(f.label).font(.title2.bold())
                     focusRow("Aerobico ridotto", f.reducedAerobic, f, Theme.good)
-                    focusRow("Aerobico elevato", f.elevatedAerobic, f, Color(hex: 0x4DA3FF))
-                    focusRow("Anaerobico", f.anaerobic, f, Color(hex: 0xB07CFF))
+                    focusRow("Aerobico elevato", f.elevatedAerobic, f, Theme.blueLight)
+                    focusRow("Anaerobico", f.anaerobic, f, Theme.text)
                 }
                 .card()
 
@@ -709,8 +709,8 @@ struct CardioFocusView: View {
             Text(title).font(.subheadline)
             Spacer()
             ProgressBar(fraction: f.share(minutes), color: color).frame(width: 110)
-            Text("\(Int((f.share(minutes) * 100).rounded()))%").font(.subheadline.weight(.semibold)).monospacedDigit().frame(width: 44, alignment: .trailing)
-            Text(TimeInterval(minutes * 60).hoursMinutes).font(.caption).monospacedDigit().foregroundStyle(Theme.textSecondary).frame(width: 60, alignment: .trailing)
+            Text("\(Int((f.share(minutes) * 100).rounded()))%").font(.subheadline.weight(.semibold)).fontDesign(.monospaced).frame(width: 44, alignment: .trailing)
+            Text(TimeInterval(minutes * 60).hoursMinutes).font(.caption).fontDesign(.monospaced).foregroundStyle(Theme.textSecondary).frame(width: 60, alignment: .trailing)
         }
     }
 

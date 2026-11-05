@@ -62,7 +62,7 @@ struct BasketballGameView: View {
                     HStack {
                         Text("Totale calorie attive").fontWeight(.semibold)
                         Spacer()
-                        Text("\(Int(total.rounded())) kcal").fontWeight(.semibold).monospacedDigit()
+                        Text("\(Int(total.rounded())) kcal").fontWeight(.semibold).fontDesign(.monospaced)
                     }
                 } header: {
                     Text("Stima")
@@ -71,7 +71,7 @@ struct BasketballGameView: View {
                 }
 
                 if let error {
-                    Text(error).foregroundStyle(.red).font(.caption)
+                    Text(error).foregroundStyle(Theme.coral).font(.caption)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -98,7 +98,7 @@ struct BasketballGameView: View {
                 Text(detail).font(.caption).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
-            Text("\(Int(value.rounded())) kcal").monospacedDigit().foregroundStyle(Theme.textSecondary)
+            Text("\(Int(value.rounded())) kcal").fontDesign(.monospaced).foregroundStyle(Theme.textSecondary)
         }
     }
 

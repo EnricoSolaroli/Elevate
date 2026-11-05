@@ -74,7 +74,7 @@ struct ExercisePickerView: View {
                     }
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .panelBackground(radius: 12)
 
                     Button {
                         showCreate = true
@@ -83,7 +83,7 @@ struct ExercisePickerView: View {
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
-                            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .panelBackground(radius: 12)
                     }
                     .buttonStyle(.plain)
                 }
@@ -142,7 +142,7 @@ struct ExercisePickerView: View {
                                         Text(exercise.fullName).foregroundStyle(.white)
                                         Text(exercise.subtitle)
                                             .font(.caption)
-                                            .foregroundStyle(exercise.hasUnknownMuscle ? .orange : Theme.textSecondary)
+                                            .foregroundStyle(exercise.hasUnknownMuscle ? Theme.warning : Theme.textSecondary)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .contentShape(Rectangle())
@@ -152,7 +152,7 @@ struct ExercisePickerView: View {
                                     exercise.isFavorite.toggle()
                                 } label: {
                                     Image(systemName: exercise.isFavorite ? "star.fill" : "star")
-                                        .foregroundStyle(exercise.isFavorite ? Color.yellow : Theme.textSecondary)
+                                        .foregroundStyle(exercise.isFavorite ? Theme.blueLight : Theme.textSecondary)
                                         .frame(width: 44, height: 44)
                                 }
                                 .buttonStyle(.plain)
@@ -277,7 +277,7 @@ struct CustomExerciseView: View {
             TextField(prompt, text: text)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 46)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .panelBackground(radius: 12)
         }
     }
 
@@ -325,7 +325,7 @@ struct PlannedExerciseEditor: View {
                             Text(exercise?.fullName ?? "Esercizio").font(.title2.bold())
                             if let exercise {
                                 Text(exercise.subtitle).font(.caption)
-                                    .foregroundStyle(exercise.hasUnknownMuscle ? .orange : Theme.textSecondary)
+                                    .foregroundStyle(exercise.hasUnknownMuscle ? Theme.warning : Theme.textSecondary)
                             }
                         }
                         Spacer()
@@ -422,7 +422,7 @@ struct PlannedExerciseEditor: View {
                         HStack {
                             Text("Recupero tra le serie").font(.headline)
                             Spacer()
-                            Text(restLabel(planned.restSeconds)).font(.headline).monospacedDigit()
+                            Text(restLabel(planned.restSeconds)).font(.headline).fontDesign(.monospaced)
                         }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                             ForEach(restOptions, id: \.self) { s in
@@ -458,7 +458,7 @@ struct PlannedExerciseEditor: View {
                         Text("Rimuovi da \(dayName)").frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
-                    .tint(.red)
+                    .tint(Theme.coral)
                 }
                 .padding()
             }
@@ -510,7 +510,7 @@ struct PlannedExerciseEditor: View {
             HStack {
                 Text(title)
                 Spacer()
-                Text("\(value.wrappedValue)").font(.headline).monospacedDigit()
+                Text("\(value.wrappedValue)").font(.headline).fontDesign(.monospaced)
             }
         }
         .padding(.vertical, 8)
@@ -542,7 +542,7 @@ struct RepRangeRow: View {
             .buttonStyle(.bordered)
             Text("\(value.wrappedValue)")
                 .font(.headline)
-                .monospacedDigit()
+                .fontDesign(.monospaced)
                 .frame(minWidth: 26)
             Button { value.wrappedValue = min(50, value.wrappedValue + 1) } label: {
                 Image(systemName: "plus").frame(width: 28, height: 28)
@@ -570,10 +570,10 @@ struct RIRMenu: View {
                 Image(systemName: "chevron.up.chevron.down").font(.caption2)
             }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(value == -1 ? Color.red : (value == -2 ? Theme.textSecondary : FitnessColors.accent))
+            .foregroundStyle(value == -1 ? Theme.coral : (value == -2 ? Theme.textSecondary : Theme.blueLight))
             .padding(.horizontal, 10)
             .frame(minHeight: 32)
-            .background(Theme.cardRaised, in: Capsule())
+            .panelBackground(radius: 8)
         }
     }
 }

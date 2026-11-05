@@ -208,7 +208,7 @@ struct RIRSheet: View {
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 12)
                                 .frame(minHeight: 32)
-                                .background(technique == t ? (t == .none ? FitnessColors.accent : t.color) : Theme.card, in: Capsule())
+                                .background(technique == t ? (t == .none ? FitnessColors.accent : t.color.opacity(0.35)) : Theme.panel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                         .buttonStyle(.plain)
                     }
@@ -282,8 +282,8 @@ struct RIRSheet: View {
                 }
             }
             Text(value < 0 ? "F" : (value == 5 ? "5+" : "\(value)"))
-                .font(.system(size: 56, weight: .bold, design: .rounded))
-                .foregroundStyle(value < 0 ? Color.red : Color.white)
+                .font(.system(size: 56, weight: .bold, design: .monospaced))
+                .foregroundStyle(value < 0 ? Theme.coral : Theme.text)
             VStack(spacing: 4) {
                 Text(label(value).0).font(.headline)
                 Text(label(value).1)
@@ -301,7 +301,7 @@ struct RIRSheet: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 38)
-                            .background(value == v ? (v < 0 ? Color.red : FitnessColors.accent) : Theme.card, in: Capsule())
+                            .background(value == v ? (v < 0 ? Theme.coral : FitnessColors.accent) : Theme.panel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -313,7 +313,7 @@ struct RIRSheet: View {
                     dismiss()
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .panelBackground(radius: 12)
                 Button {
                     if value < 0 {
                         store(rir: 0, failure: true)

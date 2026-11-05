@@ -82,7 +82,7 @@ struct TrainHomeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 14)
                         .frame(minHeight: 46)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .panelBackground(radius: 10)
                 }
                 .buttonStyle(.plain)
 
@@ -95,7 +95,7 @@ struct TrainHomeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 14)
                         .frame(minHeight: 46)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .panelBackground(radius: 10)
                 }
                 .buttonStyle(.plain)
 
@@ -107,7 +107,7 @@ struct TrainHomeView: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .panelBackground(radius: 10)
                 }
                 .buttonStyle(.plain)
 
@@ -159,7 +159,7 @@ struct TrainHomeView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(FitnessColors.accent, in: Capsule())
+                            .background(FitnessColors.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                 }
                 .foregroundStyle(Theme.textSecondary)
@@ -201,7 +201,7 @@ struct TrainHomeView: View {
                         .font(.subheadline)
                         .foregroundStyle(Theme.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 60)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .panelBackground(radius: 12)
                 }
                 .buttonStyle(.plain)
             }
@@ -222,10 +222,10 @@ struct TrainHomeView: View {
                         if isToday {
                             Text("OGGI")
                                 .font(.caption2.weight(.bold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(Theme.good, in: Capsule())
+                                .background(Theme.brand, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                     }
                     Text(preview.isEmpty ? "Nessun esercizio" : preview.joined(separator: ", "))
@@ -274,7 +274,7 @@ struct TrainHomeView: View {
                     TimelineView(.periodic(from: .now, by: 1)) { ctx in
                         Text("\(session.title) · \(formatDuration(ctx.date.timeIntervalSince(session.startedAt)))")
                             .font(.caption)
-                            .monospacedDigit()
+                            .fontDesign(.monospaced)
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
@@ -300,9 +300,9 @@ struct TrainHomeView: View {
                         .foregroundStyle(calendar.isDateInToday(date) ? FitnessColors.accent : Theme.textSecondary)
                     ZStack {
                         Circle()
-                            .fill(done ? Theme.good : (day == nil ? Color.white.opacity(0.06) : dayColor(day!.order).opacity(0.3)))
+                            .fill(done ? Theme.brand : (day == nil ? Theme.panel : dayColor(day!.order).opacity(0.3)))
                         if done {
-                            Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.black)
+                            Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.white)
                         } else if day == nil {
                             Image(systemName: "moon").font(.caption2).foregroundStyle(Theme.textSecondary)
                         }

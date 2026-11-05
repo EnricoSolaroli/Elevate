@@ -17,12 +17,11 @@ enum LoadState: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .calibration: return Theme.textSecondary
-        case .insufficient: return Color(hex: 0xFFB84D)
-        case .nearPeak: return Color(hex: 0x4DD8FF)
-        case .maintenance: return Color(hex: 0xB07CFF)
-        case .productive: return Theme.good
-        case .fatigued: return Color(hex: 0xFF6B6B)
-        case .excessive: return Color(hex: 0xFF3B8E)
+        case .insufficient: return Theme.azure
+        case .nearPeak: return Theme.text
+        case .maintenance: return Theme.blueLight
+        case .productive: return Theme.brand
+        case .fatigued, .excessive: return Theme.coral
         }
     }
 
@@ -163,8 +162,8 @@ enum MuscleState: String {
     var color: Color {
         switch self {
         case .recovered: return Theme.good
-        case .fatigued: return Color(hex: 0xFFB84D)
-        case .exhausted: return Color(hex: 0xFF6B6B)
+        case .fatigued: return Theme.text
+        case .exhausted: return Theme.coral
         case .calibration: return Theme.textSecondary
         }
     }
@@ -338,7 +337,8 @@ struct CardioFocus {
         return e > r ? "Aerobico elevato" : "Aerobico ridotto"
     }
 
-    static let zoneColors: [Color] = [Color(hex: 0x6F86FF), Color(hex: 0x4DA3FF), Theme.good, Color(hex: 0xFFE14D), Color(hex: 0xFF9F43), Color(hex: 0xFF6B6B)]
+    /// Zone dalla più leggera alla più intensa: luminosità crescente nella famiglia del blu.
+    static let zoneColors: [Color] = [Theme.tick, Theme.textSecondary, Theme.brand, Theme.blueLight, Theme.azure, Theme.text]
 
     /// Minuti per zona durante gli allenamenti del periodo.
     static func compute(days: [DayScores], range: RangeOption, age: Int?) -> CardioFocus {

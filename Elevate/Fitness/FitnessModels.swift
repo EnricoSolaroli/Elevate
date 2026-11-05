@@ -61,21 +61,12 @@ enum MuscleGroup: String, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .chest: return Color(hex: 0xFF6B6B)
-        case .lats: return Color(hex: 0x4DA3FF)
-        case .traps: return Color(hex: 0x4DD8FF)
-        case .lowerBack: return Color(hex: 0x6F86FF)
-        case .shoulders: return Color(hex: 0xFFB84D)
-        case .biceps: return Color(hex: 0xB07CFF)
-        case .triceps: return Color(hex: 0xE07CFF)
-        case .forearms: return Color(hex: 0x8F7CC8)
-        case .quads: return Color(hex: 0x3EE6A8)
-        case .hamstrings: return Color(hex: 0x2BC48A)
-        case .glutes: return Color(hex: 0x7FE6C2)
-        case .adductors: return Color(hex: 0x5BD6C2)
-        case .calves: return Color(hex: 0x9BE08A)
-        case .core: return Color(hex: 0xFFE14D)
-        case .total: return Color(hex: 0xA3A8B1)
+        // famiglia del blu, per gruppo: spinta in blu chiaro, trazione in azzurro, gambe in bianco, core in brand
+        case .chest, .shoulders, .triceps: return Theme.blueLight
+        case .lats, .traps, .lowerBack, .biceps, .forearms: return Theme.azure
+        case .quads, .hamstrings, .glutes, .adductors, .calves: return Theme.text
+        case .core: return Theme.brand
+        case .total: return Theme.textSecondary
         }
     }
 }
@@ -689,10 +680,10 @@ enum IntensityTechnique: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .none: return Theme.textSecondary
-        case .restPause: return Color(hex: 0xFF9F43)
-        case .dropSet: return Color(hex: 0xFF6B6B)
-        case .myoReps: return Color(hex: 0xB07CFF)
-        case .partials: return Color(hex: 0x4DD8FF)
+        case .restPause: return Theme.azure
+        case .dropSet: return Theme.text
+        case .myoReps: return Theme.blueLight
+        case .partials: return Theme.brand
         }
     }
 

@@ -388,7 +388,7 @@ struct SetExtrasEditor: View {
             .foregroundStyle(set.technique.color)
             .padding(.horizontal, 8)
             .frame(height: 22)
-            .background(set.technique.color.opacity(0.15), in: Capsule())
+            .background(set.technique.color.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
     }
 
     private var pauseMenu: some View {

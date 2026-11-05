@@ -53,7 +53,7 @@ struct WorkoutsListView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.title3.bold()).monospacedDigit()
+            Text(value).font(.title3.bold()).fontDesign(.monospaced)
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -119,9 +119,9 @@ struct WorkoutDetailView: View {
         HStack(spacing: 14) {
             Image(systemName: workout.activityType.symbol)
                 .font(.title2)
-                .foregroundStyle(.green)
+                .foregroundStyle(Theme.blueLight)
                 .frame(width: 52, height: 52)
-                .background(Color.green.opacity(0.15), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .panelBackground(radius: 14)
             VStack(alignment: .leading, spacing: 3) {
                 Text(workout.activityType.italianName).font(.title3.bold())
                 Text(workout.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalized)
@@ -154,7 +154,7 @@ struct WorkoutDetailView: View {
                     Label(items[i].0, systemImage: items[i].2)
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
-                    Text(items[i].1).font(.title3.bold()).monospacedDigit()
+                    Text(items[i].1).font(.title3.bold()).fontDesign(.monospaced)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card(padding: 14)
@@ -174,11 +174,11 @@ struct WorkoutDetailView: View {
 
     private var zones: [Zone] {
         let bounds: [(Double, Double, String, Color)] = [
-            (0.0, 0.6, "Zona 1 · Leggera", Color(hex: 0x6FA0FF)),
-            (0.6, 0.7, "Zona 2 · Base", Color(hex: 0x3EE6A8)),
-            (0.7, 0.8, "Zona 3 · Aerobica", Color(hex: 0xFFE14D)),
-            (0.8, 0.9, "Zona 4 · Soglia", Color(hex: 0xFF9F43)),
-            (0.9, 9.0, "Zona 5 · Massimale", Color(hex: 0xFF6B6B)),
+            (0.0, 0.6, "Zona 1 · Leggera", Theme.textSecondary),
+            (0.6, 0.7, "Zona 2 · Base", Theme.brand),
+            (0.7, 0.8, "Zona 3 · Aerobica", Theme.blueLight),
+            (0.8, 0.9, "Zona 4 · Soglia", Theme.azure),
+            (0.9, 9.0, "Zona 5 · Massimale", Theme.text),
         ]
         return bounds.enumerated().map { (i, b) -> Zone in
             let count = heart.filter { $0.avg / maxHR >= b.0 && $0.avg / maxHR < b.1 }.count
@@ -198,12 +198,12 @@ struct WorkoutDetailView: View {
                         Text(z.name).font(.subheadline)
                         Text(z.range).font(.caption).foregroundStyle(Theme.textSecondary)
                         Spacer()
-                        Text("\(z.minutes) min").font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text("\(z.minutes) min").font(.subheadline.weight(.semibold)).fontDesign(.monospaced)
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(z.color.opacity(0.15))
-                            Capsule().fill(z.color).frame(width: geo.size.width * CGFloat(z.minutes) / CGFloat(top))
+                            Rectangle().fill(Theme.border)
+                            Rectangle().fill(z.color).frame(width: geo.size.width * CGFloat(z.minutes) / CGFloat(top))
                         }
                     }
                     .frame(height: 8)
@@ -231,7 +231,7 @@ struct WorkoutDetailView: View {
                         Text(part.rawValue).font(.caption)
                         Spacer()
                         ProgressBar(fraction: (sets[part] ?? 0) / totalSets, color: Theme.good).frame(width: 80)
-                        Text("\(Int(((sets[part] ?? 0) / totalSets * 100).rounded()))%").font(.caption).monospacedDigit().frame(width: 36, alignment: .trailing)
+                        Text("\(Int(((sets[part] ?? 0) / totalSets * 100).rounded()))%").font(.caption).fontDesign(.monospaced).frame(width: 36, alignment: .trailing)
                     }
                 }
             }
@@ -248,7 +248,7 @@ struct WorkoutDetailView: View {
                 Label("Vedi tutte le serie", systemImage: "list.bullet")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 40)
-                    .background(Theme.cardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .panelBackground(radius: 10)
             }
             .buttonStyle(.plain)
         }
