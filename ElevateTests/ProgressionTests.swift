@@ -109,7 +109,7 @@ struct RegressionTests {
 
     @Test func twoConsecutiveWorseSessionsAre() {
         #expect(Progression.isRegressing([100, 90, 90]))
-        #expect(Progression.isRegressing([95, 100, 97, 96]))
+        #expect(Progression.isRegressing([100, 100, 97, 96]))
     }
 
     @Test func goingBackNearTheReferenceResets() {
@@ -128,11 +128,26 @@ struct RegressionTests {
         #expect(!Progression.isRegressing([100, 50]))
     }
 
-    @Test func theReferenceIsTheBestOfTheRecentSessionsBefore() {
-        // un vecchio massimo fuori dalla finestra non conta più
-        let old = [200.0] + Array(repeating: 100, count: Progression.referenceSessions)
-        #expect(!Progression.isRegressing(old + [99, 99]))
-        #expect(Progression.isRegressing([200.0] + Array(repeating: 100, count: Progression.referenceSessions - 1) + [99, 99]))
+    @Test func anIsolatedPeakDoesNotRaiseTheReference() {
+        // con il massimo come riferimento (130) 99 e 99 sarebbero una regressione; con la mediana (100) no
+        let history: [Double] = [100, 100, 130, 100, 100, 99, 99]
+        let reference = history.dropLast(Progression.regressionSessions).suffix(Progression.referenceSessions)
+        #expect(history.suffix(2).allSatisfy { $0 < reference.max()! * (1 - Progression.regressionThreshold) })
+        #expect(!Progression.isRegressing(history))
+        // un calo vero rispetto alla mediana resta una regressione
+        #expect(Progression.isRegressing([100, 100, 130, 100, 100, 95, 95]))
+    }
+
+    @Test func onlyTheLastFiveSessionsBeforeCount() {
+        // un vecchio livello fuori dalla finestra non conta più
+        let window = Array(repeating: 100.0, count: Progression.referenceSessions)
+        #expect(!Progression.isRegressing([200, 200, 200] + window + [99, 99]))
+    }
+
+    @Test func medianOfOddAndEvenCounts() {
+        #expect(Progression.median([Double]()) == nil)
+        #expect(Progression.median([3, 1, 2]) == 2)
+        #expect(Progression.median([4, 1, 3, 2]) == 2.5)
     }
 
     @Test(arguments: [0.0, 0.5, 1, 2, 2.4])

@@ -31,11 +31,18 @@ enum Progression {
 
     // MARK: Regressione ripetuta
 
+    // Le tre regole della regressione, in un posto solo:
+    // - riferimento = MEDIANA delle 5 sessioni precedenti, non il migliore: un picco isolato (una giornata
+    //   eccezionale, un errore di inserimento) non alza l'asticella per le sessioni dopo;
+    // - una sessione è "peggiore" se sta sotto il riferimento di più del 2,5%: piccole oscillazioni del
+    //   1RM stimato (una ripetizione in meno) restano rumore;
+    // - servono 2 sessioni peggiori di fila: una sola può essere una giornata storta.
+
     /// Calo minimo del 1RM stimato rispetto al riferimento perché una sessione conti come peggiore.
     static let regressionThreshold = 0.025
-    /// Sessioni peggiori consecutive perché sia una regressione: una sola può essere una giornata storta.
+    /// Sessioni peggiori consecutive perché sia una regressione.
     static let regressionSessions = 2
-    /// Sessioni prima di quelle peggiori tra cui si prende il migliore come riferimento.
+    /// Sessioni prima di quelle peggiori di cui si prende la mediana come riferimento.
     static let referenceSessions = 5
 
     /// Miglior 1RM stimato di ogni sessione della serie, dalla più vecchia alla più recente. Salta gli
@@ -46,13 +53,21 @@ enum Progression {
         }
     }
 
-    /// true se le ultime `regressionSessions` sessioni sono tutte sotto il riferimento (il migliore delle
+    /// true se le ultime `regressionSessions` sessioni sono tutte sotto il riferimento (la mediana delle
     /// `referenceSessions` precedenti) di più di `regressionThreshold`. Basta una sessione tornata vicina
     /// al riferimento perché non lo sia più. `history` va dalla più vecchia alla più recente.
     static func isRegressing(_ history: [Double]) -> Bool {
         let recent = history.suffix(regressionSessions)
         guard recent.count == regressionSessions,
-              let reference = history.dropLast(regressionSessions).suffix(referenceSessions).max() else { return false }
+              let reference = median(history.dropLast(regressionSessions).suffix(referenceSessions)) else { return false }
         return recent.allSatisfy { $0 < reference * (1 - regressionThreshold) }
+    }
+
+    /// Valore centrale (media dei due centrali se sono pari); nil se non ci sono valori.
+    static func median<C: Collection<Double>>(_ values: C) -> Double? {
+        let sorted = values.sorted()
+        guard !sorted.isEmpty else { return nil }
+        let mid = sorted.count / 2
+        return sorted.count.isMultiple(of: 2) ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
     }
 }
