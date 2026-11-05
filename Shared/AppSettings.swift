@@ -58,6 +58,8 @@ enum AppSettings {
     static let carbsGrams = Setting(key: "carbsGoalG", defaultValue: 250.0)
     static let proteinGrams = Setting(key: "proteinGoalG", defaultValue: 100.0)
     static let fatGrams = Setting(key: "fatGoalG", defaultValue: 67.0)
+    /// Quote dei pasti (JSON di MealSplit). Vuoto = quote standard 30/40/25/5.
+    static let mealSplit = Setting(key: "mealSplit", defaultValue: "")
 
     // MARK: Allenamento
     static let keepAwake = Setting(key: "workoutKeepAwake", defaultValue: true)

@@ -101,6 +101,7 @@ struct DiaryDayView: View {
     @Query private var entries: [FoodEntry]
     @Environment(\.modelContext) private var context
     private var goalsReader = GoalsReader()
+    private var splitReader = MealSplitReader()
     @Query(sort: \CalorieDayType.order) private var dayTypes: [CalorieDayType]
     @Query private var dayLogs: [DayLog]
     @Query private var programs: [Program]
@@ -178,14 +179,14 @@ struct DiaryDayView: View {
                 HStack {
                     Text("Riepilogo").sectionTitle()
                     NavigationLink {
-                        NutrientsView(entries: entries, external: external, goals: goals, title: dayTitle)
+                        NutrientsView(entries: entries, external: external, goals: goals, split: splitReader.split, title: dayTitle)
                     } label: {
                         Text("DETTAGLI →").font(.numeric(12, weight: .medium)).foregroundStyle(Theme.blueLight)
                     }
                     .padding(.top, 8)
                 }
                 NavigationLink {
-                    NutrientsView(entries: entries, external: external, goals: goals, title: dayTitle)
+                    NutrientsView(entries: entries, external: external, goals: goals, split: splitReader.split, title: dayTitle)
                 } label: {
                     CalorieSummary(totals: entries.totals + external.totals, goals: goals)
                 }
@@ -330,7 +331,7 @@ struct DiaryDayView: View {
         let items = entries.filter { $0.meal == meal }
         let others = external.filter { $0.meal == meal }
         let kcal = items.totals.kcal + others.totals.kcal
-        let target = MealSplit.standard.target(for: meal, of: goals).kcal
+        let target = splitReader.split.target(for: meal, of: goals).kcal
         let preview = (items.map(\.name) + others.map(\.name)).joined(separator: ", ")
         let over = kcal - target
         return HStack(spacing: 8) {

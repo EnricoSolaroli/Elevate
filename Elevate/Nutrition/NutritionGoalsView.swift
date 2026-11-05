@@ -10,6 +10,8 @@ struct NutritionGoalsView: View {
     @AppStorage(AppSettings.carbsGrams) private var carbsG: Double
     @AppStorage(AppSettings.proteinGrams) private var proteinG: Double
     @AppStorage(AppSettings.fatGrams) private var fatG: Double
+    private var splitReader = MealSplitReader()
+    @State private var editingSplit = false
 
     private var goals: NutritionGoals {
         mode == "grams"
@@ -81,11 +83,16 @@ struct NutritionGoalsView: View {
             }
 
             Section {
+                let split = splitReader.split
                 ForEach(Meal.allCases) { meal in
-                    LabeledContent(meal.title, value: "\(Int(MealSplit.standard.percent(meal).rounded()))% · \(Int(MealSplit.standard.target(for: meal, of: goals).kcal.rounded())) kcal")
+                    LabeledContent(meal.title, value: "\(Int(split.kcalPercent(meal, of: goals).rounded()))% · \(Int(split.target(for: meal, of: goals).kcal.rounded())) kcal")
                 }
+                Button("Modifica le quote dei pasti") { editingSplit = true }
             } header: {
-                Text("Ripartizione per pasto")
+                Text("Quote dei pasti")
+            } footer: {
+                Text(splitReader.split.proportional ? "Ogni pasto ha la stessa ripartizione dei macro della giornata."
+                                                    : "Carboidrati, proteine e grassi scelti pasto per pasto.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -93,6 +100,11 @@ struct NutritionGoalsView: View {
         .navigationTitle("Obiettivi")
         .navigationBarTitleDisplayMode(.inline)
         .keyboardDoneButton()
+        .sheet(isPresented: $editingSplit) {
+            MealSplitEditor(day: goals, goalName: "Obiettivo fisso · \(Int(goals.kcal.rounded()))", split: splitReader.split) { split in
+                splitReader.json = MealSplitStore.encode(split)
+            }
+        }
     }
 
     /// Passando da una modalità all'altra si parte dai valori attuali.

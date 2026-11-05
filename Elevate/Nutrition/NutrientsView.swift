@@ -6,6 +6,8 @@ struct NutrientsView: View {
     /// Alimenti di altre app dello stesso giorno.
     var external: [ExternalFood] = []
     let goals: NutritionGoals
+    /// Quote dei pasti valide quel giorno.
+    let split: MealSplit
     let title: String
 
     /// Per ogni micronutriente, quanti alimenti del giorno non hanno il dato.
@@ -55,7 +57,7 @@ struct NutrientsView: View {
                     }
                     if let meal = selectedMeal {
                         let t = mealEntries.totals + mealExternal.totals
-                        let target = MealSplit.standard.target(for: meal, of: goals)
+                        let target = split.target(for: meal, of: goals)
                         goalLine("Calorie", t.kcal, target.kcal, "kcal", NutritionColors.calories)
                         goalLine("Carboidrati", t.carbs, target.carbsGrams, "g", NutritionColors.carbs)
                         goalLine("Proteine", t.protein, target.proteinGrams, "g", NutritionColors.protein)

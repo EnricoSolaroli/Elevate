@@ -9,6 +9,7 @@ struct MealView: View {
     @Query private var entries: [FoodEntry]
     @Environment(\.modelContext) private var context
     private var goalsReader = GoalsReader()
+    private var splitReader = MealSplitReader()
     @Query(sort: \CalorieDayType.order) private var dayTypes: [CalorieDayType]
     @Query private var dayLogs: [DayLog]
     @Query private var programs: [Program]
@@ -27,7 +28,7 @@ struct MealView: View {
     var body: some View {
         let goals = GoalResolver.resolve(date: day, types: dayTypes, logs: dayLogs, programs: programs,
                                          fallback: goalsReader.goals).goals
-        let target = MealSplit.standard.target(for: meal, of: goals)
+        let target = splitReader.split.target(for: meal, of: goals)
         let totals = entries.totals
         List {
             Section {

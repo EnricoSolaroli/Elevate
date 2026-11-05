@@ -18,6 +18,13 @@ struct GoalsReader: DynamicProperty {
     }
 }
 
+/// Quote dei pasti salvate. Se mancano o non si leggono valgono quelle standard.
+struct MealSplitReader: DynamicProperty {
+    @AppStorage(AppSettings.mealSplit) var json: String
+
+    var split: MealSplit { MealSplitStore.decode(json) ?? .standard }
+}
+
 enum NutritionColors {
     static let calories = Theme.recovery
     // macro nella famiglia del blu, distinti per luminosità
