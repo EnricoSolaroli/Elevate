@@ -55,10 +55,11 @@ struct NutrientsView: View {
                     }
                     if let meal = selectedMeal {
                         let t = mealEntries.totals + mealExternal.totals
-                        goalLine("Calorie", t.kcal, goals.kcal(for: meal), "kcal", NutritionColors.calories)
-                        goalLine("Carboidrati", t.carbs, goals.carbsGrams * meal.share, "g", NutritionColors.carbs)
-                        goalLine("Proteine", t.protein, goals.proteinGrams * meal.share, "g", NutritionColors.protein)
-                        goalLine("Grassi", t.fat, goals.fatGrams * meal.share, "g", NutritionColors.fat)
+                        let target = MealSplit.standard.target(for: meal, of: goals)
+                        goalLine("Calorie", t.kcal, target.kcal, "kcal", NutritionColors.calories)
+                        goalLine("Carboidrati", t.carbs, target.carbsGrams, "g", NutritionColors.carbs)
+                        goalLine("Proteine", t.protein, target.proteinGrams, "g", NutritionColors.protein)
+                        goalLine("Grassi", t.fat, target.fatGrams, "g", NutritionColors.fat)
                     }
                 }
                 .card()

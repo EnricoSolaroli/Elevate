@@ -82,7 +82,7 @@ struct NutritionGoalsView: View {
 
             Section {
                 ForEach(Meal.allCases) { meal in
-                    LabeledContent(meal.title, value: "\(Int((meal.share * 100).rounded()))% · \(Int(goals.kcal(for: meal).rounded())) kcal")
+                    LabeledContent(meal.title, value: "\(Int(MealSplit.standard.percent(meal).rounded()))% · \(Int(MealSplit.standard.target(for: meal, of: goals).kcal.rounded())) kcal")
                 }
             } header: {
                 Text("Ripartizione per pasto")

@@ -330,7 +330,7 @@ struct DiaryDayView: View {
         let items = entries.filter { $0.meal == meal }
         let others = external.filter { $0.meal == meal }
         let kcal = items.totals.kcal + others.totals.kcal
-        let target = goals.kcal(for: meal)
+        let target = MealSplit.standard.target(for: meal, of: goals).kcal
         let preview = (items.map(\.name) + others.map(\.name)).joined(separator: ", ")
         let over = kcal - target
         return HStack(spacing: 8) {

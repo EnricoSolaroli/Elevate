@@ -35,16 +35,6 @@ enum Meal: Int, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// Quota delle calorie giornaliere per questo pasto.
-    var share: Double {
-        switch self {
-        case .breakfast: return 0.30
-        case .lunch: return 0.40
-        case .dinner: return 0.25
-        case .snacks: return 0.05
-        }
-    }
-
     /// Ora usata per registrare in Salute gli alimenti di giorni passati.
     var typicalHour: Int {
         switch self {
@@ -131,8 +121,6 @@ struct NutritionGoals {
         NutritionGoals(kcal: carbs * 4 + protein * 4 + fat * 9,
                        carbsGrams: carbs, proteinGrams: protein, fatGrams: fat)
     }
-
-    func kcal(for meal: Meal) -> Double { kcal * meal.share }
 }
 
 // MARK: - Alimento (catalogo personale)

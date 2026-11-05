@@ -27,6 +27,7 @@ struct MealView: View {
     var body: some View {
         let goals = GoalResolver.resolve(date: day, types: dayTypes, logs: dayLogs, programs: programs,
                                          fallback: goalsReader.goals).goals
+        let target = MealSplit.standard.target(for: meal, of: goals)
         let totals = entries.totals
         List {
             Section {
@@ -35,13 +36,13 @@ struct MealView: View {
                         Text(kcalText(totals.kcal))
                             .font(.system(size: 30, weight: .bold, design: .monospaced))
                             .fontDesign(.monospaced)
-                        Text("/ \(kcalText(goals.kcal(for: meal))) kcal")
+                        Text("/ \(kcalText(target.kcal)) kcal")
                             .foregroundStyle(Theme.textSecondary)
                     }
                     HStack(spacing: 14) {
-                        MacroBar(title: "Carboidrati", value: totals.carbs, goal: goals.carbsGrams * meal.share, color: NutritionColors.carbs)
-                        MacroBar(title: "Proteine", value: totals.protein, goal: goals.proteinGrams * meal.share, color: NutritionColors.protein)
-                        MacroBar(title: "Grassi", value: totals.fat, goal: goals.fatGrams * meal.share, color: NutritionColors.fat)
+                        MacroBar(title: "Carboidrati", value: totals.carbs, goal: target.carbsGrams, color: NutritionColors.carbs)
+                        MacroBar(title: "Proteine", value: totals.protein, goal: target.proteinGrams, color: NutritionColors.protein)
+                        MacroBar(title: "Grassi", value: totals.fat, goal: target.fatGrams, color: NutritionColors.fat)
                     }
                 }
                 .padding(.vertical, 6)
