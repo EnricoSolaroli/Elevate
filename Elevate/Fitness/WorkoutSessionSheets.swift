@@ -432,11 +432,12 @@ struct WorkoutSettingsSheet: View {
     }
 }
 
-/// A fine allenamento: tenere nella scheda sostituzioni e nuovo ordine?
+/// A fine allenamento: quali modifiche tenere nella routine. Un interruttore per modifica, un solo pulsante per terminare.
 struct RoutineChangesSheet: View {
     let session: WorkoutSession
     let onConfirm: (Set<UUID>, Bool) -> Void
     @Environment(\.dismiss) private var dismiss
+    /// Tutte accese all'inizio: se l'hai cambiata in palestra, di solito la vuoi ritrovare.
     @State private var keepSwaps: Set<UUID> = []
     @State private var keepOrder = true
 
@@ -444,12 +445,7 @@ struct RoutineChangesSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Oggi hai cambiato qualcosa rispetto alla routine \"\(session.title)\". Vuoi che la prossima volta te lo riproponga così?")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.textSecondary)
-                }
-                if !session.swappedExercises.isEmpty {
-                    Section("Esercizi sostituiti") {
+                    if !session.swappedExercises.isEmpty {
                         ForEach(session.swappedExercises) { ex in
                             Toggle(isOn: Binding(
                                 get: { keepSwaps.contains(ex.id) },
@@ -462,42 +458,47 @@ struct RoutineChangesSheet: View {
                             }
                         }
                     }
-                }
-                if session.hasOrderChanges {
-                    Section("Ordine degli esercizi") {
+                    if session.hasOrderChanges {
                         Toggle(isOn: $keepOrder) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Tieni il nuovo ordine")
+                                Text("Nuovo ordine")
                                 Text(session.plannedExercisesAsDone.enumerated().map { "\($0.offset + 1). \($0.element.name)" }.joined(separator: "\n"))
                                     .font(.caption)
                                     .foregroundStyle(Theme.textSecondary)
                             }
                         }
                     }
+                } header: {
+                    Text("Hai cambiato la routine \"\(session.title)\". Accendi quello che vuoi ritrovare la prossima volta.")
+                        .textCase(nil)
+                } footer: {
+                    Text("Acceso: la prossima volta la routine parte così. Spento: vale solo per oggi. In ogni caso, nei Progressi i giorni con esercizi sostituiti o in un ordine diverso restano segnati.")
                 }
                 Section {
-                    Button("Aggiorna la routine e termina") {
+                    Button {
                         onConfirm(keepSwaps, keepOrder && session.hasOrderChanges)
                         dismiss()
+                    } label: {
+                        Text("Termina allenamento")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
                     }
-                    .fontWeight(.semibold)
-                    Button("Mantieni la routine originale e termina") {
-                        onConfirm([], false)
+                    .listRowBackground(Theme.brand)
+                }
+                Section {
+                    Button {
                         dismiss()
+                    } label: {
+                        Text("Torna all'allenamento").frame(maxWidth: .infinity)
                     }
-                } footer: {
-                    Text("In ogni caso, nei Progressi vedrai segnati i giorni con esercizi sostituiti o fatti in un ordine diverso.")
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Aggiornare la routine?")
+            .fittedFormSheet()
+            .navigationTitle("Modifiche alla routine")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Continua l'allenamento") { dismiss() }
-                }
-            }
             .onAppear { keepSwaps = Set(session.swappedExercises.map(\.id)) }
         }
     }
