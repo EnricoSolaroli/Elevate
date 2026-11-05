@@ -340,6 +340,8 @@ struct ExerciseProgressView: View {
     @Query private var library: [Exercise]
     @State private var musclesTarget: Exercise?
     @State private var selected: Date?
+    /// Periodo dei grafici (lo storico sotto resta completo). Parte da tutto, come prima.
+    @State private var range: RangeOption = .all
 
     private var points: [ExercisePoint] {
         sessions.flatMap { s -> [ExercisePoint] in
@@ -381,8 +383,8 @@ struct ExerciseProgressView: View {
     }
 
     var body: some View {
-        let data = points
-        let swaps = swapOuts
+        let data = points.filter { range.contains($0.date) }
+        let swaps = swapOuts.filter { range.contains($0.date) }
         let picked = selected.flatMap { nearest(to: $0, in: data) }
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -390,6 +392,7 @@ struct ExerciseProgressView: View {
                     Text("PROGRESSI").font(.numeric(12, weight: .regular)).foregroundStyle(Theme.textSecondary)
                     Text(name).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
                 }
+                RangePicker(selection: $range)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text("MASSIMALE STIMATO · KG")
@@ -402,7 +405,7 @@ struct ExerciseProgressView: View {
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                     if data.isEmpty {
-                        Text("Ancora nessuna serie registrata per questo esercizio.")
+                        Text(points.isEmpty ? "Ancora nessuna serie registrata per questo esercizio." : "Nessuna sessione in questo periodo.")
                             .font(.subheadline)
                             .foregroundStyle(Theme.textSecondary)
                     } else {
