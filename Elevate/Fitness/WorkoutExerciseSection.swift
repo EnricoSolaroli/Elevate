@@ -70,6 +70,12 @@ struct WorkoutExerciseSection: View {
                             Label("Peso indicato per lato", systemImage: "scalemass")
                         }
                     }
+                    Toggle(isOn: Binding(get: { logged.excludeFromComparison }, set: { value in
+                        logged.excludeFromComparison = value
+                        try? context.save()
+                    })) {
+                        Label("Non confrontare", systemImage: "equal.slash")
+                    }
                     if let ex {
                         Button { musclesTarget = ex } label: {
                             Label("Modifica muscoli", systemImage: "figure.strengthtraining.traditional")
@@ -88,6 +94,11 @@ struct WorkoutExerciseSection: View {
                 .accessibilityLabel("Opzioni \(logged.name)")
             }
 
+            if logged.excludeFromComparison {
+                Label("Non confrontato: fuori da precedente, frecce e grafico", systemImage: "equal.slash")
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+            }
             if logged.isSwapped {
                 Label("Al posto di \(logged.originalName)", systemImage: "arrow.triangle.2.circlepath")
                     .font(.caption)

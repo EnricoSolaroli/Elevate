@@ -50,6 +50,7 @@ struct LogbookView: View {
 
 struct SessionDetailView: View {
     let session: WorkoutSession
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         ScrollView {
@@ -67,7 +68,27 @@ struct SessionDetailView: View {
                 }
                 ForEach(session.sortedExercises) { exercise in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(exercise.name).font(.headline)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(exercise.name).font(.headline)
+                            Spacer()
+                            Menu {
+                                Toggle(isOn: Binding(get: { exercise.excludeFromComparison }, set: { value in
+                                    exercise.excludeFromComparison = value
+                                    try? context.save()
+                                })) {
+                                    Label("Non confrontare", systemImage: "equal.slash")
+                                }
+                            } label: {
+                                Image(systemName: "ellipsis")
+                                    .foregroundStyle(Theme.textSecondary)
+                                    .frame(width: 44, height: 32)
+                            }
+                            .accessibilityLabel("Opzioni \(exercise.name)")
+                        }
+                        if exercise.excludeFromComparison {
+                            Label("Non confrontato: fuori da precedente, frecce e grafico", systemImage: "equal.slash")
+                                .font(.caption).foregroundStyle(Theme.textSecondary)
+                        }
                         if exercise.isSwapped {
                             Label("Al posto di \(exercise.originalName)", systemImage: "arrow.triangle.2.circlepath")
                                 .font(.caption).foregroundStyle(Theme.sleep)
