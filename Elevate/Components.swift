@@ -56,113 +56,116 @@ struct RangeOption: Hashable {
             return "\(a) – \(b)"
         }
     }
+
+    /// Periodi del selettore: 7G, 30G, 90G, 1A, Tutto.
+    static let presets: [(title: String, range: RangeOption)] = [
+        ("7G", .last(7)), ("30G", .last(30)), ("90G", .last(90)), ("1A", .last(365)), ("Tutto", .all)
+    ]
+
+    /// Lo stesso periodo spostato indietro (`steps` < 0) o avanti di tante volte la sua lunghezza. Non va oltre
+    /// oggi: arrivato a oggi torna "ultimi N giorni". "Tutto lo storico" non si sposta.
+    func shifted(by steps: Int) -> RangeOption {
+        guard kind != .all, steps != 0 else { return self }
+        let days = length * steps
+        guard let a = Self.cal.date(byAdding: .day, value: days, to: start),
+              let b = Self.cal.date(byAdding: .day, value: days, to: end) else { return self }
+        if b >= Self.today { return .last(length) }
+        return RangeOption(kind: .custom, start: a, end: b)
+    }
+
+    /// Si può andare avanti solo se il periodo finisce prima di oggi.
+    var canMoveForward: Bool { kind != .all && end < Self.today }
 }
 
-/// Bottone del periodo: apre la scelta (rapida, rotella dei giorni o date personalizzate).
+/// Selettore del periodo (issue #2): 7G / 30G / 90G / 1A / Tutto applicati al tocco, frecce per il periodo
+/// precedente o successivo della stessa lunghezza, "Personalizzato" per scegliere le date.
 struct RangePicker: View {
     @Binding var selection: RangeOption
-    @State private var open = false
+    @State private var customOpen = false
 
     var body: some View {
-        Button {
-            open = true
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "calendar")
-                Text(selection.label).fontWeight(.semibold)
-                Spacer()
-                Text("Cambia").font(.subheadline).foregroundStyle(Theme.textSecondary)
-                Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Theme.textSecondary)
+        VStack(spacing: 8) {
+            HStack(spacing: 0) {
+                ForEach(RangeOption.presets, id: \.title) { preset in
+                    let active = selection.kind == preset.range.kind
+                    Button {
+                        selection = preset.range
+                    } label: {
+                        Text(preset.title.uppercased())
+                            .font(.numeric(12, weight: active ? .semibold : .medium))
+                            .foregroundStyle(active ? Color.white : Theme.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .background(active ? Theme.brand : Color.clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(preset.range.label)
+                    .accessibilityAddTraits(active ? .isSelected : [])
+                }
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 44)
-            .panelBackground(radius: 12)
+            .padding(4)
+            .panelBackground(radius: 10)
+            HStack(spacing: 8) {
+                arrow("chevron.left", "Periodo precedente", enabled: selection.kind != .all) { selection = selection.shifted(by: -1) }
+                Text(selection.label)
+                    .font(.numeric(12, weight: .regular))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity)
+                arrow("chevron.right", "Periodo successivo", enabled: selection.canMoveForward) { selection = selection.shifted(by: 1) }
+                PillButton(title: "Personalizzato", active: selection.kind == .custom) { customOpen = true }
+            }
+        }
+        .sheet(isPresented: $customOpen) {
+            CustomRangeSheet(selection: $selection)
+                .presentationDetents([.medium])
+        }
+    }
+
+    private func arrow(_ icon: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(enabled ? Theme.text : Theme.tick)
+                .frame(width: 34, height: 34)
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Periodo: \(selection.label). Tocca per cambiarlo")
-        .sheet(isPresented: $open) {
-            RangeSheet(selection: $selection)
-                .presentationDetents([.medium, .large])
-        }
+        .disabled(!enabled)
+        .accessibilityLabel(label)
     }
 }
 
-struct RangeSheet: View {
+/// Date scelte a mano: dal … al …
+struct CustomRangeSheet: View {
     @Binding var selection: RangeOption
     @Environment(\.dismiss) private var dismiss
-
-    @State private var days = 30
-    @State private var from = Calendar.current.date(byAdding: .day, value: -29, to: .now)!
+    @State private var from = Date.now
     @State private var to = Date.now
-
-    private let quick: [(String, RangeOption)] = [
-        ("7 giorni", .last(7)), ("30 giorni", .last(30)), ("90 giorni", .last(90)),
-        ("6 mesi", .last(182)), ("1 anno", .last(365)), ("Tutto", .all)
-    ]
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Rapido") {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
-                        ForEach(quick.indices, id: \.self) { i in
-                            let item = quick[i]
-                            Button {
-                                selection = item.1
-                                dismiss()
-                            } label: {
-                                Text(item.0)
-                                    .font(.subheadline.weight(.semibold))
-                                    .frame(maxWidth: .infinity, minHeight: 38)
-                                    .background(selection.kind == item.1.kind ? Theme.accent : Theme.cardRaised,
-                                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                    .foregroundStyle(.white)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-
-                Section {
-                    Picker("Giorni", selection: $days) {
-                        ForEach(1...730, id: \.self) { n in
-                            Text(n == 1 ? "1 giorno" : "\(n) giorni").tag(n)
-                        }
-                    }
-                    .pickerStyle(.wheel)
-                    .frame(height: 120)
-                    Button("Usa gli ultimi \(days) giorni") {
-                        selection = .last(days)
-                        dismiss()
-                    }
-                } header: {
-                    Text("Ultimi giorni")
-                }
-
-                Section {
-                    DatePicker("Dal", selection: $from, in: RangeOption.historyStart...Date.now, displayedComponents: .date)
-                    DatePicker("Al", selection: $to, in: from...Date.now, displayedComponents: .date)
-                    Button("Applica questo periodo") {
-                        selection = .custom(from: from, to: to)
-                        dismiss()
-                    }
-                } header: {
-                    Text("Periodo personalizzato")
-                }
+                DatePicker("Dal", selection: $from, in: RangeOption.historyStart...Date.now, displayedComponents: .date)
+                DatePicker("Al", selection: $to, in: from...Date.now, displayedComponents: .date)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Periodo")
+            .navigationTitle("Periodo personalizzato")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Chiudi") { dismiss() }
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Applica") {
+                        selection = .custom(from: from, to: to)
+                        dismiss()
+                    }
                 }
             }
             .onAppear {
-                if case .last(let n) = selection.kind { days = min(n, 730) }
                 from = selection.start
                 to = selection.end
             }
