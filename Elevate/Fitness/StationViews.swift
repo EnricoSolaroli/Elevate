@@ -42,8 +42,9 @@ struct NewStationSheet: View {
                         station.brand = brand.trimmingCharacters(in: .whitespaces)
                         station.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
                         context.insert(station)
-                        dismiss()
+                        // prima onSave, poi dismiss: chi apre il foglio prepara la domanda prima di onDismiss
                         onSave(station)
+                        dismiss()
                     }
                     .disabled(trimmed.isEmpty)
                 }

@@ -30,6 +30,8 @@ struct WorkoutExerciseSection: View {
     @Query private var stations: [Station]
     @State private var showNewStation = false
     @State private var assignOffer: StationAssignOffer?
+    /// Domanda preparata mentre il foglio della nuova postazione è aperto: si mostra in onDismiss.
+    @State private var pendingOffer: StationAssignOffer?
     /// Recupero condiviso con Watch e Live Activity.
     private var runtime: WorkoutRuntime { WorkoutRuntime.shared }
 
@@ -149,7 +151,11 @@ struct WorkoutExerciseSection: View {
             }
         }
         .padding(.top, 20)
-        .sheet(isPresented: $showNewStation) {
+        .sheet(isPresented: $showNewStation, onDismiss: {
+            // un solo foglio/dialogo alla volta: la domanda parte quando il foglio è chiuso del tutto
+            assignOffer = pendingOffer
+            pendingOffer = nil
+        }) {
             NewStationSheet { choose($0, afterSheet: true) }
         }
         .confirmationDialog(assignOffer.map { "Assegnare \($0.station.name) alle sessioni passate?" } ?? "",
@@ -261,8 +267,7 @@ struct WorkoutExerciseSection: View {
         guard !past.isEmpty else { return }
         let offer = StationAssignOffer(station: s, past: past)
         if afterSheet {
-            // la domanda si apre dopo che il foglio della nuova postazione si è chiuso
-            Task { try? await Task.sleep(for: .milliseconds(500)); assignOffer = offer }
+            pendingOffer = offer
         } else {
             assignOffer = offer
         }
