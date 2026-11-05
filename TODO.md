@@ -44,6 +44,10 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   battito di oggi, allenamenti e biomarcatori della Home trasformano ancora un errore in `[]` senza registrarlo.
   Lo storico (bug 3) ora registra gli errori e tiene i dati precedenti; la Home no. Trovato correggendo il bug 3,
   non corretto: da decidere se applicare la stessa regola.
+- **Titolo "Fitness" nella scheda "Allenamento".** La barra in basso dice "Allenamento", ma la schermata ha
+  ancora il titolo grande "Fitness". Visto sul simulatore rifacendo la barra, non cambiato.
+- **`design/DESIGN.md` descrive ancora la barra personalizzata** (pannello con angoli 14, scheda attiva su fondo
+  brand). L'app ora usa la TabView di sistema: aggiornare la specifica se la scelta resta.
 
 ## Per la fase UX
 
