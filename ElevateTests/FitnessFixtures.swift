@@ -10,7 +10,7 @@ final class FitnessStore {
     var context: ModelContext { container.mainContext }
 
     init() throws {
-        container = try ModelContainer(for: Exercise.self, WorkoutSession.self, LoggedExercise.self, LoggedSet.self,
+        container = try ModelContainer(for: Exercise.self, WorkoutSession.self, LoggedExercise.self, LoggedSet.self, Station.self,
                                        configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 

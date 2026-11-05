@@ -10,7 +10,7 @@ struct ElevateApp: App {
         do {
             container = try ModelContainer(for: Food.self, FoodEntry.self, Exercise.self, Program.self, ProgramDay.self,
                                            PlannedExercise.self, WorkoutSession.self, LoggedExercise.self, LoggedSet.self,
-                                           CalorieDayType.self, DayLog.self)
+                                           CalorieDayType.self, DayLog.self, Station.self)
         } catch {
             fatalError("Impossibile aprire il database: \(error)")
         }

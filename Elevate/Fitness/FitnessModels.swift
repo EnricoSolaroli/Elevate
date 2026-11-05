@@ -120,6 +120,8 @@ final class Exercise {
     var perSideLoad: Bool = false
     /// Muscoli modificati da te: la libreria non li sovrascrive più.
     var musclesEditedByUser: Bool = false
+    /// Ultima postazione usata (`Station.id`), proposta alla volta successiva ("" = nessuna).
+    var lastStationID: String = ""
 
     init(key: String, name: String, variant: String, muscle: Muscle, secondary: [Muscle],
          equipment: Equipment, unilateral: Bool, isCustom: Bool) {
@@ -144,6 +146,28 @@ final class Exercise {
     }
     var subtitle: String {
         "\(hasUnknownMuscle ? "Muscolo non riconosciuto" : muscle.rawValue) · \(equipment.rawValue.lowercased())"
+    }
+}
+
+// MARK: - Postazione
+
+/// Postazione o attrezzo preciso su cui fai un esercizio (es. "Cavi doppi, sala pesi"): a parità di esercizio,
+/// cavi e macchine diverse danno carichi non confrontabili. Le sessioni la ricordano con `LoggedExercise.stationID`.
+@Model
+final class Station {
+    @Attribute(.unique) var id: UUID
+    var name: String
+    /// Palestra ("" = non indicata).
+    var gym: String = ""
+    /// Marca, se è un macchinario ("" = generica).
+    var brand: String = ""
+    var note: String = ""
+    /// Esercizi per cui proporla.
+    var exerciseKeys: [String] = []
+
+    init(name: String) {
+        self.id = UUID()
+        self.name = name
     }
 }
 
@@ -409,6 +433,11 @@ final class LoggedExercise {
     var sessionNote: String = ""
     /// Il peso è per lato (vale per esercizi a due braccia/gambe con due attrezzi, es. manubri).
     var perSideLoad: Bool = false
+    /// Postazione usata (`Station.id`; "" = non indicata, come tutte le sessioni registrate prima).
+    /// Una stringa e non una relazione: eliminare una postazione non tocca lo storico.
+    var stationID: String = ""
+    /// "Non confrontare": esclusa da serie precedenti, frecce, regressione e grafico.
+    var excludeFromComparison: Bool = false
 
     init(exercise: Exercise, order: Int, plan: PlannedExercise?) {
         self.id = UUID()
