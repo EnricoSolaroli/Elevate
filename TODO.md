@@ -47,12 +47,6 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Per la fase UX
 
-- **Dividere il corpo di `WorkoutSessionView`** (circa 560 righe: `logging` ed `exerciseSection`). Non fatto
-  nella fase 4 perché non è uno spostamento puro: con le estensioni in altri file bisognerebbe allargare
-  l'accesso a `@State` e funzioni oggi `private` (in Swift `private` vale solo nel file); estraendo
-  `exerciseSection` come sotto-vista con binding cambia l'identità delle viste in SwiftUI, e con lei
-  potenzialmente stato, focus dei campi e animazioni. Da fare all'inizio della fase UX, in un passo suo,
-  provandolo sul telefono (inserimento serie, focus tra i campi, recupero, scorrimento per eliminare).
 - **Testi visibili che citano altre app.** Nomi e commenti sono già senza marchi; restano questi testi:
   - `Nutrition/DiaryView.swift:284` "… cibi importati da Yazio senza grammi"
   - `Nutrition/DiaryView.swift:306` "… Yazio non passa i grammi a Salute: …"
@@ -67,6 +61,9 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Risolti
 
+- ~~**Dividere il corpo di `WorkoutSessionView`.**~~ `exerciseSection` è ora la sotto-vista
+  `WorkoutExerciseSection` (file suo): stesse righe della `List`, fogli ancora nella vista madre (la
+  sotto-vista ne imposta i bersagli con binding), azioni sulle serie spostate con lei. Da provare sul telefono.
 - ~~**Gli allenamenti non erano coperti dai test di sforzo e stress.**~~ Il protocollo dati usa ora
   `HealthWorkout` al posto di `HKWorkout` (che nei test non si poteva creare): `WorkoutEffectTests` copre la
   stima dello sforzo dalla durata (partite inserite a mano, allenamenti senza battito), l'esclusione degli
