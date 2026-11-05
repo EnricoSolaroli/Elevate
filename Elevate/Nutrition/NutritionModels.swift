@@ -194,6 +194,9 @@ func portionLabel(grams: Double, servingGrams: Double?, servingName: String?) ->
         if abs(count - count.rounded()) < 0.01, count >= 1 {
             let n = Int(count.rounded())
             let name = servingName ?? "porzione"
+            // "1 mela media", "30 g": il nome ha già il suo numero, non si ripete "1"
+            let counted = name.first?.isNumber == true
+            if n == 1 && counted { return name == g ? g : "\(name) (\(g))" }
             return n == 1 ? "1 \(name) (\(g))" : "\(n) × \(name) (\(g))"
         }
     }

@@ -48,9 +48,6 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   la riga del pasto somma anche gli alimenti letti da Salute scritti da altre app (es. Pranzo 620/800), ma il
   dettaglio del pasto (`MealView`) elenca e somma solo quelli inseriti in Elevate (0/800). Era così anche prima
   del rifacimento secondo N-Pasto.html; visto provandolo sul simulatore, non cambiato.
-- **"1 1 mela media" negli alimenti base.** Il nome della porzione degli alimenti base comincia già con "1"
-  (es. "1 mela media"), e `portionLabel` aggiunge davanti il numero di porzioni: la riga mostra "1 1 mela media
-  (180 g)". Si vedeva già prima nel sottotitolo; notato rifacendo "Aggiungi alimento", non cambiato.
 
 ## Per la fase UX
 
