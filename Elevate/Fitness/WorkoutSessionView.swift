@@ -169,7 +169,7 @@ struct WorkoutSessionView: View {
                 .accessibilityLabel("Riduci")
             }
             ToolbarItem(placement: .principal) {
-                Text("Registra allenamento").font(.headline)
+                Text("Allenamento").font(.headline).lineLimit(1)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
