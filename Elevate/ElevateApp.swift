@@ -40,25 +40,19 @@ struct RootView: View {
     var body: some View {
         Group {
             if authorized {
-                // la barra di sistema è nascosta: al suo posto la barra "Strumento blu" (ElevateTabBar)
                 TabView(selection: $tab) {
                     HomeView()
-                        .toolbar(.hidden, for: .tabBar)
+                        .tabItem { Label("Home", systemImage: "house.fill") }
                         .tag(AppTab.home)
                     DiaryView()
-                        .toolbar(.hidden, for: .tabBar)
+                        .tabItem { Label("Nutrizione", systemImage: "fork.knife") }
                         .tag(AppTab.nutrition)
                     FitnessView()
-                        .toolbar(.hidden, for: .tabBar)
+                        .tabItem { Label("Allenamento", systemImage: "dumbbell.fill") }
                         .tag(AppTab.fitness)
                     BiologyView()
-                        .toolbar(.hidden, for: .tabBar)
+                        .tabItem { Label("Biologia", systemImage: "heart.text.square") }
                         .tag(AppTab.biology)
-                }
-                // spazio per la barra in fondo a ogni schermata; la barra resta ferma anche con la tastiera aperta
-                .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: ElevateTabBar.height) }
-                .overlay(alignment: .bottom) {
-                    ElevateTabBar(selection: $tab).ignoresSafeArea(.keyboard)
                 }
                 .environment(\.selectTab, { tab = $0 })
                 .onOpenURL { url in
@@ -171,46 +165,3 @@ struct SyncPill: View {
     }
 }
 
-
-/// Barra in basso: pannello con angoli 14, 4 schede con le icone di sempre, scheda attiva su fondo brand.
-struct ElevateTabBar: View {
-    @Binding var selection: AppTab
-    /// Spazio che la barra occupa in fondo alle schermate.
-    static let height: CGFloat = 64
-
-    private let tabs: [(AppTab, String, String)] = [
-        (.home, "Home", "house.fill"),
-        (.nutrition, "Nutrizione", "fork.knife"),
-        (.fitness, "Allenamento", "dumbbell.fill"),
-        (.biology, "Biologia", "heart.text.square"),
-    ]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(tabs, id: \.0) { tab, title, icon in
-                let active = selection == tab
-                Button {
-                    selection = tab
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: icon).font(.system(size: 16, weight: .semibold)).frame(height: 20)
-                        Text(title).textCase(.uppercase).font(.numeric(9, weight: active ? .semibold : .medium))
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .foregroundStyle(active ? Color.white : Theme.textSecondary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(active ? Theme.brand : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(title)
-                .accessibilityAddTraits(active ? .isSelected : [])
-            }
-        }
-        .padding(6)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
-        .padding(.horizontal, 16)
-        .padding(.bottom, 4)
-    }
-}
