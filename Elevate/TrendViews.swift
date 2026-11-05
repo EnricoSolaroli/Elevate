@@ -14,12 +14,40 @@ struct TrendCard: View {
     var color: Color = Theme.accent
     /// Colore del punto in base al valore (es. semaforo).
     var pointColor: ((Double) -> Color)? = nil
+    /// Giorno a cui si riferisce la schermata (il giorno del cerchio): se l'ultimo valore è di un altro
+    /// giorno, accanto al valore si vede la sua data.
+    var referenceDay: Date = Calendar.current.startOfDay(for: .now)
 
     var latest: DailyValue? { values.last }
     var band: NormBand? { NormBand(values.dropLast().suffix(30).map(\.value)) }
+    /// "ieri" o la data dell'ultimo valore; nil se è del giorno di riferimento.
+    var latestDayLabel: String? { latest.flatMap { Self.dayLabel(of: $0.date, reference: referenceDay) } }
+
+    /// Giorni oltre i quali un valore non dice più niente sullo stato del giorno di riferimento.
+    static let recentDays = 7
+
+    /// Giorno di un valore rispetto al giorno di riferimento: nil se è lo stesso giorno (o dopo), "ieri", o la data.
+    static func dayLabel(of date: Date, reference: Date, calendar: Calendar = .current) -> String? {
+        switch daysBefore(date, reference: reference, calendar: calendar) {
+        case ...0: return nil
+        case 1: return "ieri"
+        default: return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        }
+    }
+
+    /// Il valore è più vecchio di `recentDays` giorni rispetto al giorno di riferimento.
+    static func isStale(_ date: Date, reference: Date, calendar: Calendar = .current) -> Bool {
+        daysBefore(date, reference: reference, calendar: calendar) > recentDays
+    }
+
+    private static func daysBefore(_ date: Date, reference: Date, calendar: Calendar) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: reference)).day ?? 0
+    }
 
     var status: (String, Color) {
         guard let latest else { return ("Nessun dato", Theme.textSecondary) }
+        // niente giudizio sullo stato di oggi basato su un dato vecchio
+        if Self.isStale(latest.date, reference: referenceDay) { return ("Nessun dato recente", Theme.textSecondary) }
         guard let band else { return ("Serve più storico", Theme.textSecondary) }
         switch band.position(of: latest.value) {
         case .inside: return ("Intervallo normale", Theme.good)
@@ -48,11 +76,16 @@ struct TrendCard: View {
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
-                Text(latest.map { format($0.value) } ?? "Nessun dato")
-                    .font(.title2.bold())
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(latest.map { format($0.value) } ?? "Nessun dato")
+                        .font(.title2.bold())
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if let day = latestDayLabel {
+                        Text(day).font(.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                    }
+                }
                 HStack(spacing: 4) {
                     Image(systemName: statusIcon).font(.caption2)
                     Text(status.0).font(.caption)
@@ -70,7 +103,9 @@ struct TrendCard: View {
     }
 
     private var statusIcon: String {
-        guard let latest, let band else { return "xmark.circle" }
+        guard let latest else { return "xmark.circle" }
+        if Self.isStale(latest.date, reference: referenceDay) { return "clock" }
+        guard let band else { return "xmark.circle" }
         switch band.position(of: latest.value) {
         case .inside: return "checkmark.circle.fill"
         case .above: return "arrow.up.circle.fill"
@@ -131,8 +166,13 @@ struct TrendDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(card.latest.map { card.format($0.value) } ?? "Nessun dato")
-                        .font(.system(size: 36, weight: .bold, design: .rounded)).monospacedDigit()
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(card.latest.map { card.format($0.value) } ?? "Nessun dato")
+                            .font(.system(size: 36, weight: .bold, design: .rounded)).monospacedDigit()
+                        if let day = card.latestDayLabel {
+                            Text(day).font(.subheadline).foregroundStyle(Theme.textSecondary)
+                        }
+                    }
                     Text(card.status.0).font(.subheadline).foregroundStyle(card.status.1)
                     if let b = card.band {
                         Text("Il tuo intervallo normale (ultimi 30 giorni): \(card.format(max(b.low, 0))) – \(card.format(b.high))")

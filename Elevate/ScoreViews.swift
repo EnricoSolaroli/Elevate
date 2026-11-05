@@ -244,29 +244,29 @@ struct ScoreDetailView: View {
     @ViewBuilder private var trends: some View {
         switch kind {
         case .recovery:
-            TrendCard(title: "Punteggio di recupero", icon: "leaf", values: series { $0.recovery?.value }, format: pct, higherIsBetter: true, color: color, pointColor: kind.levelColor)
-            TrendCard(title: "VFC a riposo", icon: "waveform.path.ecg", values: series(\.hrv), format: Metric.hrv.format, higherIsBetter: true, color: Theme.good)
-            TrendCard(title: "FC a riposo", icon: "heart", values: series(\.restingHR), format: Metric.restingHR.format, higherIsBetter: false, color: Theme.good)
-            TrendCard(title: "Frequenza respiratoria", icon: "lungs", values: series(\.respiratory), format: Metric.respiratoryRate.format, higherIsBetter: false, color: Theme.good)
-            TrendCard(title: "Temperatura del polso", icon: "thermometer.medium", values: series(\.temperature), format: Metric.wristTemp.format, color: Theme.good)
+            TrendCard(title: "Punteggio di recupero", icon: "leaf", values: series { $0.recovery?.value }, format: pct, higherIsBetter: true, color: color, pointColor: kind.levelColor, referenceDay: selected)
+            TrendCard(title: "VFC a riposo", icon: "waveform.path.ecg", values: series(\.hrv), format: Metric.hrv.format, higherIsBetter: true, color: Theme.good, referenceDay: selected)
+            TrendCard(title: "FC a riposo", icon: "heart", values: series(\.restingHR), format: Metric.restingHR.format, higherIsBetter: false, color: Theme.good, referenceDay: selected)
+            TrendCard(title: "Frequenza respiratoria", icon: "lungs", values: series(\.respiratory), format: Metric.respiratoryRate.format, higherIsBetter: false, color: Theme.good, referenceDay: selected)
+            TrendCard(title: "Temperatura del polso", icon: "thermometer.medium", values: series(\.temperature), format: Metric.wristTemp.format, color: Theme.good, referenceDay: selected)
         case .sleep:
-            TrendCard(title: "Punteggio di sonno", icon: "zzz", values: series { $0.sleep?.value }, format: pct, higherIsBetter: true, color: color, pointColor: kind.levelColor)
-            TrendCard(title: "Durata del sonno", icon: "clock", values: series { $0.night?.asleep }, format: { $0.hoursMinutes }, higherIsBetter: true, color: color)
-            TrendCard(title: "Sonno REM", icon: "moon", values: series { $0.night.flatMap { $0.hasStages ? $0.total(.rem) : nil } }, format: { $0.hoursMinutes }, higherIsBetter: true, color: color)
-            TrendCard(title: "Sonno profondo", icon: "moon.fill", values: series { $0.night.flatMap { $0.hasStages ? $0.total(.deep) : nil } }, format: { $0.hoursMinutes }, higherIsBetter: true, color: color)
-            TrendCard(title: "Banca del sonno", icon: "building.columns", values: series { -$0.sleepDebt }, format: { ($0 < 0 ? "−" : "+") + abs($0).hoursMinutes }, higherIsBetter: true, color: Theme.warning)
-            TrendCard(title: "Orario del sonno", icon: "clock", values: series { $0.night.map { $0.minutesFromEvening($0.start) } }, format: clockLabel(fromEveningMinutes:), color: color)
-            TrendCard(title: "Orario di risveglio", icon: "sunrise", values: series { $0.night.map { $0.minutesFromEvening($0.end) } }, format: clockLabel(fromEveningMinutes:), color: color)
+            TrendCard(title: "Punteggio di sonno", icon: "zzz", values: series { $0.sleep?.value }, format: pct, higherIsBetter: true, color: color, pointColor: kind.levelColor, referenceDay: selected)
+            TrendCard(title: "Durata del sonno", icon: "clock", values: series { $0.night?.asleep }, format: { $0.hoursMinutes }, higherIsBetter: true, color: color, referenceDay: selected)
+            TrendCard(title: "Sonno REM", icon: "moon", values: series { $0.night.flatMap { $0.hasStages ? $0.total(.rem) : nil } }, format: { $0.hoursMinutes }, higherIsBetter: true, color: color, referenceDay: selected)
+            TrendCard(title: "Sonno profondo", icon: "moon.fill", values: series { $0.night.flatMap { $0.hasStages ? $0.total(.deep) : nil } }, format: { $0.hoursMinutes }, higherIsBetter: true, color: color, referenceDay: selected)
+            TrendCard(title: "Banca del sonno", icon: "building.columns", values: series { -$0.sleepDebt }, format: { ($0 < 0 ? "−" : "+") + abs($0).hoursMinutes }, higherIsBetter: true, color: Theme.warning, referenceDay: selected)
+            TrendCard(title: "Orario del sonno", icon: "clock", values: series { $0.night.map { $0.minutesFromEvening($0.start) } }, format: clockLabel(fromEveningMinutes:), color: color, referenceDay: selected)
+            TrendCard(title: "Orario di risveglio", icon: "sunrise", values: series { $0.night.map { $0.minutesFromEvening($0.end) } }, format: clockLabel(fromEveningMinutes:), color: color, referenceDay: selected)
         case .strain:
-            TrendCard(title: "Punteggio di sforzo", icon: "flame", values: series { $0.strain?.value }, format: pct, color: color, pointColor: kind.levelColor)
-            TrendCard(title: "Durata dell'esercizio", icon: "timer", values: series { Double($0.exerciseMinutes) }, format: { "\(Int($0)) min" }, higherIsBetter: true, color: color)
-            TrendCard(title: "FC diurna", icon: "heart", values: series(\.daytimeHR), format: Metric.heartRate.format, higherIsBetter: false, color: color)
-            TrendCard(title: "Energia attiva", icon: "flame.fill", values: series(\.activeEnergy), format: Metric.activeEnergy.format, higherIsBetter: true, color: color)
-            TrendCard(title: "Passi", icon: "figure.walk", values: series(\.steps), format: Metric.steps.format, higherIsBetter: true, color: color)
+            TrendCard(title: "Punteggio di sforzo", icon: "flame", values: series { $0.strain?.value }, format: pct, color: color, pointColor: kind.levelColor, referenceDay: selected)
+            TrendCard(title: "Durata dell'esercizio", icon: "timer", values: series { Double($0.exerciseMinutes) }, format: { "\(Int($0)) min" }, higherIsBetter: true, color: color, referenceDay: selected)
+            TrendCard(title: "FC diurna", icon: "heart", values: series(\.daytimeHR), format: Metric.heartRate.format, higherIsBetter: false, color: color, referenceDay: selected)
+            TrendCard(title: "Energia attiva", icon: "flame.fill", values: series(\.activeEnergy), format: Metric.activeEnergy.format, higherIsBetter: true, color: color, referenceDay: selected)
+            TrendCard(title: "Passi", icon: "figure.walk", values: series(\.steps), format: Metric.steps.format, higherIsBetter: true, color: color, referenceDay: selected)
         case .stress:
-            TrendCard(title: "Punteggio di stress", icon: "gauge.with.needle", values: series { $0.stress?.mean }, format: { "\(Int($0.rounded()))" }, higherIsBetter: false, color: color, pointColor: kind.levelColor)
-            TrendCard(title: "Stress a riposo (da sveglio)", icon: "figure.stand", values: series { $0.stress?.awake }, format: { "\(Int($0.rounded()))" }, higherIsBetter: false, color: color)
-            TrendCard(title: "Stress durante il sonno", icon: "moon.zzz", values: series { $0.stress?.sleeping }, format: { "\(Int($0.rounded()))" }, higherIsBetter: false, color: color)
+            TrendCard(title: "Punteggio di stress", icon: "gauge.with.needle", values: series { $0.stress?.mean }, format: { "\(Int($0.rounded()))" }, higherIsBetter: false, color: color, pointColor: kind.levelColor, referenceDay: selected)
+            TrendCard(title: "Stress a riposo (da sveglio)", icon: "figure.stand", values: series { $0.stress?.awake }, format: { "\(Int($0.rounded()))" }, higherIsBetter: false, color: color, referenceDay: selected)
+            TrendCard(title: "Stress durante il sonno", icon: "moon.zzz", values: series { $0.stress?.sleeping }, format: { "\(Int($0.rounded()))" }, higherIsBetter: false, color: color, referenceDay: selected)
         }
     }
 

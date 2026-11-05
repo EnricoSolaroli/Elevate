@@ -275,9 +275,9 @@ struct HomeView: View {
     private func nightlyCard(_ metric: Metric) -> TrendCard {
         metric == .hrv
             ? TrendCard(title: "VFC a riposo", icon: "waveform.path.ecg", values: nightly(\.hrv),
-                        format: Metric.hrv.format, higherIsBetter: true, color: Theme.good)
+                        format: Metric.hrv.format, higherIsBetter: true, color: Theme.good, referenceDay: selectedDay)
             : TrendCard(title: "FC a riposo", icon: "heart", values: nightly(\.restingHR),
-                        format: Metric.restingHR.format, higherIsBetter: false, color: Theme.good)
+                        format: Metric.restingHR.format, higherIsBetter: false, color: Theme.good, referenceDay: selectedDay)
     }
 
     private func vitalTile(_ metric: Metric, title: String, unit: String, values all: [DailyValue],

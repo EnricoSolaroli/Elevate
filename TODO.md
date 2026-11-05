@@ -31,6 +31,11 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   `removeDuplicateWorkouts` e `saveStrengthWorkout`), testate in `HealthWorkoutTests/sourceRules`.
   Comportamento invariato; il prefisso `"it.solaroli.elevate"` resta scritto a mano in `isFromElevate`.
 
+- **Home: dettaglio di VFC e FC a riposo non filtrato sul giorno scelto.** `HomeView.nightly` usa tutti i
+  giorni dello storico, mentre le altre schede della Home usano `upTo(selectedDay)`: scegliendo un giorno
+  passato, il dettaglio mostra comunque l'ultimo valore disponibile (con la data accanto, dal bug 2).
+  Trovato correggendo il bug 2, non corretto.
+
 ## Per la fase UX
 
 - **Dividere il corpo di `WorkoutSessionView`** (circa 560 righe: `logging` ed `exerciseSection`). Non fatto
