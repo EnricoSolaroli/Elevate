@@ -338,7 +338,7 @@ struct DiaryDayView: View {
         let over = kcal - target
         return HStack(spacing: 8) {
             NavigationLink {
-                MealView(day: day, meal: meal)
+                MealView(day: day, meal: meal, external: others)
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {

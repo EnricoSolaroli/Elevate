@@ -3,9 +3,12 @@ import SwiftData
 
 /// Dettaglio del pasto (design/N-Pasto.html): sintesi sulla quota del pasto, elenco alimenti
 /// (tocca per cambiare la quantità, scorri per togliere), + in alto per aggiungere.
+/// I cibi di altre app si vedono e contano nel totale, ma si modificano solo nell'app da cui arrivano.
 struct MealView: View {
     let day: Date
     let meal: Meal
+    /// Cibi di altre app di questo pasto, gli stessi che conta la riga della schermata principale.
+    let external: [ExternalFood]
 
     @Query private var entries: [FoodEntry]
     @Environment(\.modelContext) private var context
@@ -18,9 +21,10 @@ struct MealView: View {
     @State private var editing: FoodEntry?
     @State private var adding = false
 
-    init(day: Date, meal: Meal) {
+    init(day: Date, meal: Meal, external: [ExternalFood]) {
         self.day = day
         self.meal = meal
+        self.external = external
         let d = Calendar.current.startOfDay(for: day)
         let m = meal.rawValue
         _entries = Query(filter: #Predicate<FoodEntry> { $0.day == d && $0.mealRaw == m }, sort: \FoodEntry.time)
@@ -32,7 +36,7 @@ struct MealView: View {
         let goals = resolved.goals
         let split = splitReader.split(for: resolved.type)
         let target = split.target(for: meal, of: goals)
-        let totals = entries.totals
+        let totals = entries.totals + external.totals
         List {
             Section {
                 summary(totals: totals, target: target, quota: split.kcalPercent(meal, of: goals))
@@ -40,7 +44,7 @@ struct MealView: View {
             .listRowBackground(Theme.panel)
 
             Section {
-                if entries.isEmpty {
+                if entries.isEmpty && external.isEmpty {
                     Text("Ancora niente in questo pasto: tocca + in alto per aggiungere.")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.textSecondary)
@@ -60,7 +64,8 @@ struct MealView: View {
                     }
                 }
                 NavigationLink {
-                    NutrientsView(entries: entries, goals: goals, split: split, title: meal.title, meal: meal)
+                    NutrientsView(entries: entries, external: external, goals: goals, split: split,
+                                  title: meal.title, meal: meal)
                 } label: {
                     Text("Tutti i nutrienti del pasto").font(.system(size: 14)).foregroundStyle(Theme.text)
                 }
@@ -70,6 +75,19 @@ struct MealView: View {
                 }
             }
             .listRowBackground(Theme.panel)
+
+            if !external.isEmpty {
+                Section {
+                    ForEach(external) { food in
+                        externalRow(food)
+                    }
+                } header: {
+                    Text("Da altre app · \(Set(external.map(\.source)).sorted().joined(separator: ", "))")
+                } footer: {
+                    Text("Contano nel totale del pasto. Il pasto è dedotto dall'orario. Per modificarli usa l'app da cui arrivano.")
+                }
+                .listRowBackground(Theme.panel)
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
@@ -156,6 +174,25 @@ struct MealView: View {
             Spacer()
             Text(kcalText(n.kcal)).font(.numeric(15, weight: .regular)).foregroundStyle(Theme.text)
         }
+    }
+
+    /// Come `foodRow`, con fonte e orario al posto della quantità; non si tocca né si scorre.
+    private func externalRow(_ food: ExternalFood) -> some View {
+        let n = food.nutrients
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(food.name).font(.system(size: 15)).foregroundStyle(Theme.text).lineLimit(2)
+                Text("\(food.source), \(food.time.formatted(date: .omitted, time: .shortened)) · C \(Int(n.carbs.rounded())) P \(Int(n.protein.rounded())) G \(Int(n.fat.rounded()))")
+                    .font(.numeric(11, weight: .regular))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer()
+            Text(kcalText(n.kcal)).font(.numeric(15, weight: .regular)).foregroundStyle(Theme.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Da \(food.source): si modifica in quell'app")
     }
 
     /// "GIO 05.11"
