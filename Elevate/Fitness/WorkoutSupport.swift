@@ -25,6 +25,7 @@ enum Workouts {
 
     static func add(_ exercise: Exercise, plan: PlannedExercise?, order: Int, sets: Int, to session: WorkoutSession) {
         let logged = LoggedExercise(exercise: exercise, order: order, plan: plan)
+        logged.stationID = exercise.lastStationID       // proposta: l'ultima postazione usata
         session.exercises.append(logged)
         for i in 0..<max(sets, 1) {
             let set = LoggedSet(index: i)
@@ -48,6 +49,7 @@ enum Workouts {
         logged.name = exercise.fullName
         logged.unilateral = exercise.unilateral
         logged.perSideLoad = exercise.perSideLoad
+        logged.stationID = exercise.lastStationID       // la postazione segue l'esercizio nuovo
         exercise.lastUsed = .now
         try? context.save()
     }

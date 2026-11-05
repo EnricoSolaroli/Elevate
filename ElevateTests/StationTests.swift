@@ -28,3 +28,69 @@ struct StationModelTests {
         #expect(saved.gym == "" && saved.brand == "" && saved.note == "" && saved.exerciseKeys.isEmpty)
     }
 }
+
+@MainActor
+@Suite("Postazioni: proposta, scelta, sessioni passate")
+struct StationRulesTests {
+    private let store: FitnessStore
+    private let fly: Exercise
+
+    init() throws {
+        store = try FitnessStore()
+        fly = store.exercise("croci-cavi", .chest)
+    }
+
+    private func station(_ name: String, keys: [String] = []) -> Station {
+        let s = Station(name: name)
+        s.exerciseKeys = keys
+        store.context.insert(s)
+        return s
+    }
+
+    @Test func suggestionsPutTheExerciseStationsFirst() {
+        let all = [station("Cavo 2", keys: ["croci-cavi"]), station("Altro"), station("Cavo 1", keys: ["croci-cavi"])]
+        let s = Stations.suggested(for: "croci-cavi", in: all)
+        #expect(s.forExercise.map(\.name) == ["Cavo 1", "Cavo 2"])
+        #expect(s.others.map(\.name) == ["Altro"])
+    }
+
+    @Test func choosingRemembersTheStationOnce() {
+        let cable = station("Cavo 2")
+        let s = store.session(at: Fixtures.date(2026, 3, 10, 18), [(fly, [FitnessStore.SetSpec()])])
+        let logged = s.exercises[0]
+        Stations.choose(cable, for: logged, exercise: fly)
+        Stations.choose(cable, for: logged, exercise: fly)
+        #expect(logged.stationID == cable.id.uuidString)
+        #expect(fly.lastStationID == cable.id.uuidString)
+        #expect(cable.exerciseKeys == ["croci-cavi"])
+        Stations.choose(nil, for: logged, exercise: fly)
+        #expect(logged.stationID.isEmpty && fly.lastStationID.isEmpty)
+    }
+
+    @Test func pastWithoutStationSkipsCurrentOpenOtherAndAssigned() {
+        let bench = store.exercise("panca", .chest)
+        let old1 = store.session(at: Fixtures.date(2026, 3, 1, 18), [(fly, [FitnessStore.SetSpec()]), (bench, [FitnessStore.SetSpec()])])
+        let old2 = store.session(at: Fixtures.date(2026, 3, 3, 18), [(fly, [FitnessStore.SetSpec()])])
+        let assigned = store.session(at: Fixtures.date(2026, 3, 5, 18), [(fly, [FitnessStore.SetSpec()])])
+        assigned.exercises[0].stationID = "B"
+        let open = store.session(at: Fixtures.date(2026, 3, 7, 18), [(fly, [FitnessStore.SetSpec()])])
+        open.endedAt = nil
+        let current = store.session(at: Fixtures.date(2026, 3, 9, 18), [(fly, [FitnessStore.SetSpec()])])
+        let all = [old1, old2, assigned, open, current]
+        let past = Stations.pastWithoutStation(key: "croci-cavi", excluding: current.id, in: all)
+        #expect(Set(past.map(\.id)) == Set([old1.exercises.first { $0.exerciseKey == "croci-cavi" }!.id, old2.exercises[0].id]))
+
+        let cable = station("Cavo 2")
+        Stations.assign(cable, to: past)
+        #expect(Stations.pastWithoutStation(key: "croci-cavi", excluding: current.id, in: all).isEmpty)
+        #expect(assigned.exercises[0].stationID == "B")
+        #expect(old1.exercises.first { $0.exerciseKey == "panca" }!.stationID.isEmpty)
+    }
+
+    @Test func shortNames() {
+        #expect(Stations.shortName("Cavo 2") == "C2")
+        #expect(Stations.shortName("Cavo alto 3") == "CA3")
+        #expect(Stations.shortName("Smith") == "SMI")
+        #expect(Stations.shortName("lat machine") == "LM")
+    }
+}

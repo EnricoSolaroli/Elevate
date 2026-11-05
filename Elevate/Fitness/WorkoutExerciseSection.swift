@@ -27,6 +27,9 @@ struct WorkoutExerciseSection: View {
     @Binding var showReorder: Bool
 
     @Environment(\.modelContext) private var context
+    @Query private var stations: [Station]
+    @State private var showNewStation = false
+    @State private var assignOffer: StationAssignOffer?
     /// Recupero condiviso con Watch e Live Activity.
     private var runtime: WorkoutRuntime { WorkoutRuntime.shared }
 
@@ -97,6 +100,7 @@ struct WorkoutExerciseSection: View {
             }
 
             HStack(spacing: 8) {
+                stationMenu
                 PillButton(title: "Rec \(logged.restSeconds > 0 ? restLabel(logged.restSeconds) : "--")") {
                     restTarget = logged
                 }
@@ -116,7 +120,7 @@ struct WorkoutExerciseSection: View {
 
             HStack(spacing: 6) {
                 Text("#").frame(width: 38, alignment: .leading)
-                Text("PREC").frame(maxWidth: .infinity, alignment: .leading)
+                Text(station.map { "PREC·\(Stations.shortName($0.name))" } ?? "PREC").frame(maxWidth: .infinity, alignment: .leading)
                 Text(logged.perSideLoad && !logged.unilateral ? "KG/LATO" : "KG").frame(width: 58)
                 Text("RIP").frame(width: 58)
                 if showRIR { Text("RIR").frame(width: 40) }
@@ -126,8 +130,28 @@ struct WorkoutExerciseSection: View {
             .foregroundStyle(Theme.textSecondary)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+
+            if station != nil && previous.isEmpty {
+                Text("Prima volta su questa postazione")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textSecondary)
+            }
         }
         .padding(.top, 20)
+        .sheet(isPresented: $showNewStation) {
+            NewStationSheet { choose($0, afterSheet: true) }
+        }
+        .confirmationDialog(assignOffer.map { "Assegnare \($0.station.name) alle sessioni passate?" } ?? "",
+                            isPresented: Binding(get: { assignOffer != nil }, set: { if !$0 { assignOffer = nil } }),
+                            titleVisibility: .visible, presenting: assignOffer) { offer in
+            Button("Assegna a \(offer.past.count) \(offer.past.count == 1 ? "sessione" : "sessioni")") {
+                Stations.assign(offer.station, to: offer.past)
+                try? context.save()
+            }
+            Button("No, solo da oggi", role: .cancel) {}
+        } message: { offer in
+            Text("\(offer.past.count) \(offer.past.count == 1 ? "sessione" : "sessioni") di \(logged.name) senza postazione passeranno a \(offer.station.name), così il confronto resta continuo. Se no, la storia senza postazione resta a parte.")
+        }
         .listRowBackground(PanelSegment(part: .top))
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets(top: 0, leading: 28, bottom: 4, trailing: 28))
@@ -176,6 +200,60 @@ struct WorkoutExerciseSection: View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: icon).font(.caption).foregroundStyle(Theme.textSecondary)
             Text(text).font(.caption).foregroundStyle(Theme.textSecondary)
+        }
+    }
+
+    // MARK: Postazione
+
+    private var station: Station? {
+        logged.stationID.isEmpty ? nil : stations.first { $0.id.uuidString == logged.stationID }
+    }
+
+    private var stationMenu: some View {
+        let suggested = Stations.suggested(for: logged.exerciseKey, in: stations)
+        return Menu {
+            ForEach(suggested.forExercise) { s in stationButton(s) }
+            if !suggested.others.isEmpty {
+                Section("Altre postazioni") {
+                    ForEach(suggested.others) { s in stationButton(s) }
+                }
+            }
+            Button {
+                choose(nil)
+            } label: {
+                Label("Nessuna postazione", systemImage: station == nil ? "checkmark" : "minus")
+            }
+            Divider()
+            Button { showNewStation = true } label: { Label("Nuova postazione…", systemImage: "plus") }
+        } label: {
+            PillLabel(title: "\(station?.name ?? "Postazione") ▾", active: station != nil)
+        }
+        .accessibilityLabel("Postazione: \(station?.name ?? "nessuna")")
+    }
+
+    private func stationButton(_ s: Station) -> some View {
+        Button {
+            choose(s)
+        } label: {
+            if s.id.uuidString == logged.stationID { Label(s.name, systemImage: "checkmark") } else { Text(s.name) }
+        }
+    }
+
+    /// Sceglie la postazione; la prima volta per questo esercizio propone di assegnarla alle sessioni passate.
+    private func choose(_ s: Station?, afterSheet: Bool = false) {
+        let firstTime = exercise?.lastStationID.isEmpty ?? true
+        Stations.choose(s, for: logged, exercise: exercise)
+        try? context.save()
+        guard let s, firstTime else { return }
+        let ended = (try? context.fetch(FetchDescriptor<WorkoutSession>(predicate: #Predicate { $0.endedAt != nil }))) ?? []
+        let past = Stations.pastWithoutStation(key: logged.exerciseKey, excluding: session.id, in: ended)
+        guard !past.isEmpty else { return }
+        let offer = StationAssignOffer(station: s, past: past)
+        if afterSheet {
+            // la domanda si apre dopo che il foglio della nuova postazione si è chiuso
+            Task { try? await Task.sleep(for: .milliseconds(500)); assignOffer = offer }
+        } else {
+            assignOffer = offer
         }
     }
 
