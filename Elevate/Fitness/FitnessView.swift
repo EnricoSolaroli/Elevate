@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Tab "Fitness": allenamento, logbook, progressi.
+/// Tab "Allenamento": allenamento, panoramica, logbook, progressi.
 struct FitnessView: View {
     enum FitnessSection: String, CaseIterable {
         case train = "Allenamento", overview = "Panoramica", logbook = "Logbook", progress = "Progressi"
@@ -28,7 +28,7 @@ struct FitnessView: View {
                 }
             }
             .background(Theme.background)
-            .navigationTitle("Fitness")
+            .navigationTitle("Allenamento")
         }
         .task { ExerciseLibrary.seedIfNeeded(context: context) }
     }
