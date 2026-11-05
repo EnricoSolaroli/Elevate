@@ -49,35 +49,36 @@ struct NutritionDateBar: View {
     var body: some View {
         HStack(spacing: 10) {
             Button { move(-1) } label: {
-                Image(systemName: "chevron.left").frame(width: 30, height: 30)
+                Image(systemName: "chevron.left").frame(width: 34, height: 34)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.textSecondary)
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
             .accessibilityLabel("Giorno precedente")
 
             Spacer(minLength: 0)
-            VStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    Text(label)
-                        .font(.subheadline.weight(.semibold))
-                    if !calendar.isDateInToday(day) {
-                        Button("Oggi") { day = calendar.startOfDay(for: .now) }
-                            .font(.caption.weight(.semibold))
-                            .buttonStyle(.borderless)
-                    }
-                }
+            HStack(spacing: 8) {
+                Text(label)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Theme.text)
                 DatePicker("Giorno", selection: Binding(
                     get: { day },
                     set: { day = calendar.startOfDay(for: $0) }
                 ), displayedComponents: .date)
                 .labelsHidden()
                 .datePickerStyle(.compact)
+                if !calendar.isDateInToday(day) {
+                    PillButton(title: "Oggi", active: true) { day = calendar.startOfDay(for: .now) }
+                }
             }
             Spacer(minLength: 0)
 
             Button { move(1) } label: {
-                Image(systemName: "chevron.right").frame(width: 30, height: 30)
+                Image(systemName: "chevron.right").frame(width: 34, height: 34)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.textSecondary)
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
             .accessibilityLabel("Giorno successivo")
         }
     }
@@ -104,7 +105,6 @@ struct DiaryDayView: View {
     @Query private var dayLogs: [DayLog]
     @Query private var programs: [Program]
 
-    @State private var burned: Double?
     @State private var addingMeal: Meal?
     /// Alimenti registrati in Salute da altre app in questo giorno.
     @State private var external: [ExternalFood] = []
@@ -147,17 +147,17 @@ struct DiaryDayView: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "flame.fill").foregroundStyle(NutritionColors.calories)
-                    Text(resolved.type?.name ?? "Obiettivo fisso").fontWeight(.semibold)
-                    Text("\(Int(goals.kcal)) kcal · \(resolved.source)")
+                    Text("TIPO: \(resolved.type?.name ?? "Obiettivo fisso")")
+                        .foregroundStyle(Theme.text)
+                    Text("· \(Int(goals.kcal)) kcal · \(resolved.source)")
                         .foregroundStyle(Theme.textSecondary)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(Theme.textSecondary)
+                    Text("▾").foregroundStyle(Theme.textSecondary)
                 }
-                .font(.caption)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 34)
-                .background(Theme.card, in: Capsule())
+                .textCase(.uppercase)
+                .font(.numeric(12, weight: .regular))
+                .tracking(0.6)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -177,29 +177,33 @@ struct DiaryDayView: View {
 
                 HStack {
                     Text("Riepilogo").sectionTitle()
-                    NavigationLink("Dettagli") {
+                    NavigationLink {
                         NutrientsView(entries: entries, external: external, goals: goals, title: dayTitle)
+                    } label: {
+                        Text("DETTAGLI →").font(.numeric(12, weight: .medium)).foregroundStyle(Theme.blueLight)
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(NutritionColors.calories)
+                    .padding(.top, 8)
                 }
                 NavigationLink {
                     NutrientsView(entries: entries, external: external, goals: goals, title: dayTitle)
                 } label: {
-                    CalorieSummary(totals: entries.totals + external.totals, goals: goals, burned: burned)
+                    CalorieSummary(totals: entries.totals + external.totals, goals: goals)
                 }
                 .buttonStyle(.plain)
+                MacroPanel(totals: entries.totals + external.totals, goals: goals)
 
                 Text("Alimentazione").sectionTitle()
                 VStack(spacing: 0) {
                     ForEach(Meal.allCases) { meal in
                         mealRow(meal)
                         if meal != Meal.allCases.last {
-                            Divider().overlay(Theme.separator).padding(.leading, 76)
+                            Rectangle().fill(Theme.border).frame(height: 1)
                         }
                     }
                 }
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(Theme.panel)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
 
                 externalSection
             }
@@ -208,9 +212,9 @@ struct DiaryDayView: View {
         }
         .background(Theme.background)
         .navigationTitle("Nutrizione")
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: day) {
             Diary.syncPending(context: context, health: health)
-            burned = day > .now ? nil : await health.total(.activeEnergy, on: day)
             external = day > .now ? [] : await health.externalFoods(on: day)
         }
         .refreshable {
@@ -256,17 +260,16 @@ struct DiaryDayView: View {
                         }
                         Spacer()
                         Text("\(kcalText(food.nutrients.kcal)) kcal")
-                            .font(.subheadline.weight(.semibold))
-                            .monospacedDigit()
+                            .font(.numeric(13, weight: .regular))
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     if food.id != external.last?.id {
-                        Divider().overlay(Theme.separator).padding(.leading, 54)
+                        Rectangle().fill(Theme.border).frame(height: 1)
                     }
                 }
             }
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .panel(padding: 0)
             Text("Contano nei totali del giorno. Il pasto è dedotto dall'orario. Per modificarli usa l'app da cui arrivano.")
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
@@ -287,9 +290,8 @@ struct DiaryDayView: View {
                     Spacer()
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
                 }
-                .foregroundStyle(.white)
-                .padding(14)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .foregroundStyle(Theme.text)
+                .panel(padding: 14, radius: 12)
             }
             .buttonStyle(.plain)
         }
@@ -311,9 +313,10 @@ struct DiaryDayView: View {
                 Text(importing ? "Importazione…" : "Importa i miei cibi da Yazio")
                     .font(.subheadline.weight(.semibold))
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.text)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(importing)
@@ -329,47 +332,46 @@ struct DiaryDayView: View {
         let kcal = items.totals.kcal + others.totals.kcal
         let target = goals.kcal(for: meal)
         let preview = (items.map(\.name) + others.map(\.name)).joined(separator: ", ")
-        return HStack(spacing: 12) {
+        let over = kcal - target
+        return HStack(spacing: 8) {
             NavigationLink {
                 MealView(day: day, meal: meal)
             } label: {
-                HStack(spacing: 14) {
-                    MiniRing(fraction: target > 0 ? kcal / target : 0, icon: meal.icon)
+                HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 4) {
-                            Text(meal.title).font(.headline)
-                            Image(systemName: "arrow.right").font(.caption.weight(.bold))
+                        Text(meal.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
+                        if target > 0, over > target * 0.05 {
+                            Text("+\(kcalText(over)) sopra il previsto").font(.system(size: 12)).foregroundStyle(Theme.coral)
                         }
-                        .foregroundStyle(.white)
-                        Text("\(kcalText(kcal)) / \(kcalText(target)) kcal")
-                            .font(.caption)
-                            .monospacedDigit()
+                        Text(preview.isEmpty ? "vuota" : preview)
+                            .font(.system(size: 12))
                             .foregroundStyle(Theme.textSecondary)
-                        if !preview.isEmpty {
-                            Text(preview)
-                                .font(.caption)
-                                .foregroundStyle(Theme.textSecondary)
-                                .lineLimit(1)
-                        }
+                            .lineLimit(1)
                     }
                     Spacer(minLength: 0)
+                    Text("\(kcalText(kcal))\(Text("/\(kcalText(target))").foregroundStyle(Theme.textSecondary))")
+                        .font(.numeric(13, weight: .regular))
+                        .foregroundStyle(Theme.text)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityValue("\(kcalText(kcal)) su \(kcalText(target)) kcal")
 
             Button {
                 addingMeal = meal
             } label: {
-                Image(systemName: "plus")
-                    .font(.headline)
-                    .foregroundStyle(.black)
-                    .frame(width: 40, height: 40)
-                    .background(.white, in: Circle())
+                Text("+")
+                    .font(.numeric(20, weight: .semibold))
+                    .foregroundStyle(Theme.blueLight)
+                    .frame(width: 44, height: 44)
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("Aggiungi a \(meal.title)")
         }
-        .padding(14)
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
     }
 }
 

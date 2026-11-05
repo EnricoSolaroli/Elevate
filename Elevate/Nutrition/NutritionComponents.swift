@@ -20,70 +20,72 @@ struct GoalsReader: DynamicProperty {
 
 enum NutritionColors {
     static let calories = Theme.recovery
-    static let carbs = Color(hex: 0x4DA3FF)
-    static let protein = Color(hex: 0xFF8A65)
-    static let fat = Color(hex: 0xFFC94D)
+    // macro nella famiglia del blu, distinti per luminosità
+    static let carbs = Theme.blueLight
+    static let protein = Theme.azure
+    static let fat = Theme.text
 }
 
 func kcalText(_ v: Double) -> String { "\(Int(v.rounded()))" }
 func gramsText(_ v: Double) -> String { v < 10 ? String(format: "%.1f", v) : "\(Int(v.rounded()))" }
 
-// MARK: - Anello calorie (Mangiate · Rimanenti · Bruciate)
+// MARK: - Riepilogo calorie (Disponibili · Obiettivo · Mangiate)
 
 struct CalorieSummary: View {
     let totals: Nutrients
     let goals: NutritionGoals
-    let burned: Double?
 
     var body: some View {
         let remaining = goals.kcal - totals.kcal
-        let progress = goals.kcal > 0 ? min(totals.kcal / goals.kcal, 1) : 0
-        VStack(spacing: 18) {
-            HStack {
-                side(kcalText(totals.kcal), "Mangiate")
-                Spacer()
-                ZStack {
-                    Circle()
-                        .trim(from: 0.1, to: 0.9)
-                        .stroke(Color.white.opacity(0.08), style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                        .rotationEffect(.degrees(90))
-                    Circle()
-                        .trim(from: 0.1, to: 0.1 + 0.8 * progress)
-                        .stroke(remaining >= 0 ? NutritionColors.calories : Theme.warning,
-                                style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                        .rotationEffect(.degrees(90))
-                    VStack(spacing: 0) {
-                        Text(kcalText(abs(remaining)))
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                        Text(remaining >= 0 ? "Rimanenti" : "In eccesso")
-                            .font(.caption)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(remaining >= 0 ? "DISPONIBILI" : "IN ECCESSO").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                    Text(kcalText(abs(remaining)))
+                        .font(.numeric(46))
+                        .foregroundStyle(remaining >= 0 ? Theme.blueLight : Theme.coral)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
-                .frame(width: 130, height: 130)
                 Spacer()
-                side(burned.map { kcalText($0) } ?? "—", "Bruciate")
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("OBIETTIVO \(kcalText(goals.kcal))")
+                    Text("MANGIATE  \(kcalText(totals.kcal))")
+                }
+                .font(.numeric(12, weight: .regular))
+                .foregroundStyle(Theme.textSecondary)
             }
-            HStack(spacing: 14) {
-                MacroBar(title: "Carboidrati", value: totals.carbs, goal: goals.carbsGrams, color: NutritionColors.carbs)
-                MacroBar(title: "Proteine", value: totals.protein, goal: goals.proteinGrams, color: NutritionColors.protein)
-                MacroBar(title: "Grassi", value: totals.fat, goal: goals.fatGrams, color: NutritionColors.fat)
-            }
+            LinearBar(fraction: goals.kcal > 0 ? totals.kcal / goals.kcal : 0, color: Theme.brand, height: 8, warnOver: true)
         }
-        .card(padding: 18)
+        .panel()
+    }
+}
+
+/// Barre dei macro: "CARB ▬▬▬ 182/260g".
+struct MacroPanel: View {
+    let totals: Nutrients
+    let goals: NutritionGoals
+
+    var body: some View {
+        VStack(spacing: 10) {
+            row("CARB", totals.carbs, goals.carbsGrams)
+            row("PROT", totals.protein, goals.proteinGrams)
+            row("GRAS", totals.fat, goals.fatGrams)
+        }
+        .panel()
     }
 
-    private func side(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(Theme.textSecondary)
+    private func row(_ label: String, _ value: Double, _ goal: Double) -> some View {
+        HStack(spacing: 10) {
+            Text(label).font(.numeric(12, weight: .regular)).foregroundStyle(Theme.textSecondary).frame(width: 40, alignment: .leading)
+            LinearBar(fraction: goal > 0 ? value / goal : 0, warnOver: true)
+            Text("\(gramsText(value))/\(Int(goal.rounded()))g")
+                .font(.numeric(13, weight: .regular))
+                .foregroundStyle(Theme.text)
+                .frame(width: 92, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        .frame(width: 80)
     }
 }
 
@@ -114,27 +116,6 @@ struct ProgressBar: View {
 
     var body: some View {
         LinearBar(fraction: fraction, color: color, height: height, warnOver: true)
-    }
-}
-
-/// Piccolo anello di avanzamento per la riga del pasto.
-struct MiniRing: View {
-    let fraction: Double
-    let icon: String
-    var color: Color = NutritionColors.calories
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(Color.white.opacity(0.08), lineWidth: 4)
-            Circle()
-                .trim(from: 0, to: CGFloat(min(max(fraction, 0), 1)))
-                .stroke(fraction > 1.05 ? Theme.warning : color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Image(systemName: icon)
-                .font(.system(size: 16))
-                .foregroundStyle(.white)
-        }
-        .frame(width: 48, height: 48)
     }
 }
 
