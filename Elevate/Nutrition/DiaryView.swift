@@ -401,15 +401,22 @@ struct NutritionHomeCard: View {
         let remaining = goals.kcal - totals.kcal
         VStack(alignment: .leading, spacing: 6) {
             Text("NUTRIZIONE →").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
-            Text(kcalText(abs(remaining)))
-                .font(.numeric(20))
-                .foregroundStyle(remaining >= 0 ? Theme.blueLight : Theme.coral)
-            Text(remaining >= 0 ? "kcal disponibili" : "kcal oltre l'obiettivo")
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(kcalText(totals.kcal))
+                    .font(.numeric(20))
+                    .foregroundStyle(remaining >= 0 ? Theme.text : Theme.coral)
+                Text("/ \(kcalText(goals.kcal))")
+                    .font(.numeric(11, weight: .regular))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            Text("kcal mangiate")
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.textSecondary)
-            Text("\(kcalText(totals.kcal)) / \(kcalText(goals.kcal)) kcal")
+            Text("\(kcalText(abs(remaining))) \(remaining >= 0 ? "disponibili" : "in eccesso")")
                 .font(.numeric(11, weight: .regular))
-                .foregroundStyle(Theme.text)
+                .foregroundStyle(remaining >= 0 ? Theme.blueLight : Theme.coral)
             Text(resolved.type.map { "\($0.name) · \(count) alimenti" } ?? "\(count) alimenti")
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.textSecondary)

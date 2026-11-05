@@ -40,20 +40,21 @@ struct CalorieSummary: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(remaining >= 0 ? "DISPONIBILI" : "IN ECCESSO").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
-                    Text(kcalText(abs(remaining)))
+                    Text("MANGIATE").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                    Text(kcalText(totals.kcal))
                         .font(.numeric(46))
-                        .foregroundStyle(remaining >= 0 ? Theme.blueLight : Theme.coral)
+                        .foregroundStyle(remaining >= 0 ? Theme.text : Theme.coral)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("OBIETTIVO \(kcalText(goals.kcal))")
-                    Text("MANGIATE  \(kcalText(totals.kcal))")
+                        .foregroundStyle(Theme.textSecondary)
+                    Text("\(remaining >= 0 ? "DISPONIBILI" : "IN ECCESSO") \(kcalText(abs(remaining)))")
+                        .foregroundStyle(remaining >= 0 ? Theme.blueLight : Theme.coral)
                 }
                 .font(.numeric(12, weight: .regular))
-                .foregroundStyle(Theme.textSecondary)
             }
             LinearBar(fraction: goals.kcal > 0 ? totals.kcal / goals.kcal : 0, color: Theme.brand, height: 8, warnOver: true)
         }
