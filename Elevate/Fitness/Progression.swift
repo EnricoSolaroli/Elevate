@@ -28,4 +28,31 @@ enum Progression {
         }
         return result
     }
+
+    // MARK: Regressione ripetuta
+
+    /// Calo minimo del 1RM stimato rispetto al riferimento perché una sessione conti come peggiore.
+    static let regressionThreshold = 0.025
+    /// Sessioni peggiori consecutive perché sia una regressione: una sola può essere una giornata storta.
+    static let regressionSessions = 2
+    /// Sessioni prima di quelle peggiori tra cui si prende il migliore come riferimento.
+    static let referenceSessions = 5
+
+    /// Miglior 1RM stimato di ogni sessione della serie, dalla più vecchia alla più recente. Salta gli
+    /// esercizi "non confrontare" e quelli senza 1RM (nessuna serie fatta con peso e ripetizioni).
+    static func estimated1RMHistory(of series: ComparisonSeries, in sessions: [WorkoutSession]) -> [Double] {
+        sessions.sorted { $0.startedAt < $1.startedAt }.flatMap { s in
+            s.exercises.filter { $0.series == series && !$0.excludeFromComparison }.compactMap(\.bestEstimated1RM)
+        }
+    }
+
+    /// true se le ultime `regressionSessions` sessioni sono tutte sotto il riferimento (il migliore delle
+    /// `referenceSessions` precedenti) di più di `regressionThreshold`. Basta una sessione tornata vicina
+    /// al riferimento perché non lo sia più. `history` va dalla più vecchia alla più recente.
+    static func isRegressing(_ history: [Double]) -> Bool {
+        let recent = history.suffix(regressionSessions)
+        guard recent.count == regressionSessions,
+              let reference = history.dropLast(regressionSessions).suffix(referenceSessions).max() else { return false }
+        return recent.allSatisfy { $0 < reference * (1 - regressionThreshold) }
+    }
 }

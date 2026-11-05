@@ -97,3 +97,80 @@ struct PreviousSetsTests {
         #expect(p.count == 6)
     }
 }
+
+/// Regressione solo se ripetuta: una sessione peggiore non basta.
+@Suite("Regressione ripetuta")
+struct RegressionTests {
+    private let below = 100 * (1 - Progression.regressionThreshold)
+
+    @Test func oneWorseSessionIsNotARegression() {
+        #expect(!Progression.isRegressing([100, 100, 90]))
+    }
+
+    @Test func twoConsecutiveWorseSessionsAre() {
+        #expect(Progression.isRegressing([100, 90, 90]))
+        #expect(Progression.isRegressing([95, 100, 97, 96]))
+    }
+
+    @Test func goingBackNearTheReferenceResets() {
+        #expect(!Progression.isRegressing([100, 90, 90, 99]))
+        #expect(!Progression.isRegressing([100, 90, below]))
+    }
+
+    @Test func theThresholdIsStrict() {
+        #expect(!Progression.isRegressing([100, below, below]))
+        #expect(Progression.isRegressing([100, below - 0.01, below - 0.01]))
+    }
+
+    @Test func withoutAReferenceThereIsNoRegression() {
+        #expect(!Progression.isRegressing([]))
+        #expect(!Progression.isRegressing([100]))
+        #expect(!Progression.isRegressing([100, 50]))
+    }
+
+    @Test func theReferenceIsTheBestOfTheRecentSessionsBefore() {
+        // un vecchio massimo fuori dalla finestra non conta più
+        let old = [200.0] + Array(repeating: 100, count: Progression.referenceSessions)
+        #expect(!Progression.isRegressing(old + [99, 99]))
+        #expect(Progression.isRegressing([200.0] + Array(repeating: 100, count: Progression.referenceSessions - 1) + [99, 99]))
+    }
+
+    @Test(arguments: [0.0, 0.5, 1, 2, 2.4])
+    func smallDipsNeverRegress(dropPercent: Double) {
+        // proprietà: con cali sotto la soglia, nessuna lunghezza di storico dà regressione
+        for n in 0...10 {
+            #expect(!Progression.isRegressing([100] + Array(repeating: 100 - dropPercent, count: n)))
+        }
+    }
+
+    @Test func raisingTheLatestNeverCreatesARegression() {
+        // proprietà (monotonia): alzare l'ultima sessione non può far comparire una regressione
+        let base: [Double] = [100, 102, 90]
+        for latest in stride(from: 50.0, through: 150, by: 1) where Progression.isRegressing(base + [latest + 1]) {
+            #expect(Progression.isRegressing(base + [latest]))
+        }
+    }
+}
+
+/// Storico del 1RM per serie: altre postazioni ed esclusioni non entrano.
+@MainActor
+@Suite("Storico del 1RM per serie")
+struct EstimatedHistoryTests {
+    @Test func otherStationsAndExcludedSessionsAreIgnored() throws {
+        let store = try FitnessStore()
+        let fly = store.exercise("croci-cavi", .chest)
+        func session(_ d: Int, _ weight: Double, station: String = "A", excluded: Bool = false) -> WorkoutSession {
+            let s = store.session(at: Fixtures.date(2026, 3, d, 18), [(fly, [FitnessStore.SetSpec(weight: weight, reps: 1)])])
+            s.exercises[0].stationID = station
+            s.exercises[0].excludeFromComparison = excluded
+            return s
+        }
+        // ordine di arrivo mescolato: lo storico va comunque dal più vecchio al più recente
+        let sessions = [session(5, 40), session(1, 50), session(3, 20, station: "B"), session(4, 10, excluded: true), session(2, 48)]
+        let a = ComparisonSeries(exerciseKey: "croci-cavi", stationID: "A")
+        let history = Progression.estimated1RMHistory(of: a, in: sessions)
+        #expect(history == [50, 48, 40])
+        // 48 e 40 sono sotto 50 di più del 2,5%: due sessioni peggiori di fila sulla stessa postazione
+        #expect(Progression.isRegressing(history))
+    }
+}
