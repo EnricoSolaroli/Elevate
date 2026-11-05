@@ -189,3 +189,18 @@ struct EstimatedHistoryTests {
         #expect(Progression.isRegressing(history))
     }
 }
+
+/// Freccia del confronto: un calo isolato è grigio, solo la regressione ripetuta è un avviso.
+@Suite("Freccia del confronto")
+struct TrendTests {
+    @Test func cases() {
+        #expect(Progression.trend(now: nil, before: 50, history: []) == nil)
+        #expect(Progression.trend(now: 50, before: nil, history: [50]) == .first)
+        #expect(Progression.trend(now: 50.3, before: 50, history: [50, 50.3]) == .same)
+        #expect(Progression.trend(now: 55, before: 50, history: [50, 55]) == .up(5))
+        // un solo calo: grigio
+        #expect(Progression.trend(now: 45, before: 50, history: [50, 50, 45]) == .dip(5))
+        // due cali di fila sotto la mediana: regressione
+        #expect(Progression.trend(now: 45, before: 46, history: [50, 50, 46, 45]) == .regression(1))
+    }
+}

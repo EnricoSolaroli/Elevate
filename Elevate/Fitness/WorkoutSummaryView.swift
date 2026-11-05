@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 // MARK: - Riepilogo
 
@@ -7,6 +8,8 @@ struct WorkoutSummaryView: View {
     let session: WorkoutSession
     let previous: [ComparisonSeries: [LoggedSet]]
     let onClose: () -> Void
+    @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }) private var ended: [WorkoutSession]
+    @Query private var stations: [Station]
 
     var body: some View {
         ScrollView {
@@ -33,6 +36,9 @@ struct WorkoutSummaryView: View {
                                 Spacer()
                                 comparison(for: exercise)
                                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
+                            }
+                            if let station = stationName(exercise) {
+                                Text(station).textCase(.uppercase).font(.numeric(11, weight: .regular)).foregroundStyle(Theme.blueLight)
                             }
                             if exercise.isSwapped {
                                 Text("Al posto di \(exercise.originalName)").font(.caption).foregroundStyle(Theme.warning)
@@ -74,20 +80,18 @@ struct WorkoutSummaryView: View {
     }
 
     @ViewBuilder private func comparison(for exercise: LoggedExercise) -> some View {
-        let now = exercise.bestEstimated1RM
-        let before = previous[exercise.series]?.compactMap(\.estimated1RM).max()
-        if let now, let before {
-            let diff = now - before
-            if abs(diff) < 0.5 {
-                Label("uguale", systemImage: "equal").font(.caption.weight(.semibold)).foregroundStyle(Theme.textSecondary)
-            } else {
-                Label("\(diff > 0 ? "+" : "−")\(formatKg(abs(diff)))", systemImage: diff > 0 ? "arrow.up.right" : "arrow.down.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(diff > 0 ? Theme.good : Theme.warning)
-            }
-        } else if now != nil {
-            Text("prima volta").font(.caption.weight(.semibold)).foregroundStyle(Theme.neutral)
+        if exercise.excludeFromComparison {
+            Text("non confrontato").font(.caption.weight(.semibold)).foregroundStyle(Theme.textSecondary)
+        } else {
+            let trend = Progression.trend(now: exercise.bestEstimated1RM,
+                                          before: previous[exercise.series]?.compactMap(\.estimated1RM).max(),
+                                          history: Progression.estimated1RMHistory(of: exercise.series, in: ended))
+            TrendLabel(trend: trend, onStation: !exercise.stationID.isEmpty)
         }
+    }
+
+    private func stationName(_ exercise: LoggedExercise) -> String? {
+        stations.first { $0.id.uuidString == exercise.stationID }?.name
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
@@ -96,5 +100,34 @@ struct WorkoutSummaryView: View {
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Freccia del confronto con la volta prima (Progression.trend): su in blu chiaro, un calo isolato in grigio,
+/// la regressione ripetuta in corallo.
+struct TrendLabel: View {
+    let trend: Progression.Trend?
+    var onStation = false
+
+    var body: some View {
+        switch trend {
+        case nil:
+            EmptyView()
+        case .first?:
+            Text(onStation ? "prima volta qui" : "prima volta").font(.caption.weight(.semibold)).foregroundStyle(Theme.neutral)
+        case .same?:
+            Label("uguale", systemImage: "equal").font(.caption.weight(.semibold)).foregroundStyle(Theme.textSecondary)
+        case .up(let d)?:
+            arrow("+\(formatKg(d))", "arrow.up.right", Theme.good)
+        case .dip(let d)?:
+            arrow("−\(formatKg(d))", "arrow.down.right", Theme.textSecondary)
+        case .regression(let d)?:
+            arrow("−\(formatKg(d))", "arrow.down.right", Theme.coral)
+                .accessibilityHint("Regressione: seconda sessione di fila sotto il tuo livello")
+        }
+    }
+
+    private func arrow(_ text: String, _ icon: String, _ color: Color) -> some View {
+        Label(text, systemImage: icon).font(.numeric(12, weight: .semibold)).foregroundStyle(color)
     }
 }

@@ -138,6 +138,7 @@ struct FitnessProgressView: View {
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt)
     private var sessions: [WorkoutSession]
     @Query private var library: [Exercise]
+    @Query private var stations: [Station]
 
     var body: some View {
         if sessions.isEmpty {
@@ -268,12 +269,17 @@ struct FitnessProgressView: View {
             s.exercises.filter { $0.exerciseKey == key }.compactMap(\.bestEstimated1RM).max()
         }
         let last = history.last
-        let first = history.first
+        // il confronto resta nella serie dell'ultima volta (stessa postazione, sessioni confrontabili)
+        let lastEntry = sessions.reversed().lazy.flatMap(\.exercises)
+            .first { $0.exerciseKey == key && !$0.excludeFromComparison && $0.bestEstimated1RM != nil }
+        let series = lastEntry.map { Progression.estimated1RMHistory(of: $0.series, in: sessions) } ?? []
+        let station = lastEntry.flatMap { e in stations.first { $0.id.uuidString == e.stationID } }
         let swaps = sessions.reduce(0) { n, s in n + s.exercises.filter { $0.originalExerciseKey == key && $0.exerciseKey != key }.count }
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name(for: key)).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                Text("\(history.count) sessioni" + (last.map { " · 1RM stimato \(formatKg($0.rounded()))" } ?? ""))
+                Text("\(history.count) sessioni" + (last.map { " · 1RM stimato \(formatKg($0.rounded()))" } ?? "")
+                     + (station.map { " · \(Stations.shortName($0.name))" } ?? ""))
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                 if swaps > 0 {
@@ -283,11 +289,12 @@ struct FitnessProgressView: View {
                 }
             }
             Spacer()
-            if let last, let first, history.count > 1 {
-                let diff = last - first
+            if let latest = series.last, let first = series.first, series.count > 1 {
+                // dal primo all'ultimo della serie; il calo è corallo solo se è una regressione ripetuta
+                let diff = latest - first
                 Text("\(diff >= 0 ? "+" : "−")\(formatKg(abs(diff).rounded()))")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(diff >= 0 ? Theme.good : Theme.warning)
+                    .font(.numeric(12, weight: .semibold))
+                    .foregroundStyle(diff >= 0 ? Theme.good : (Progression.isRegressing(series) ? Theme.coral : Theme.textSecondary))
             }
             Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
         }

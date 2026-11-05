@@ -63,6 +63,30 @@ enum Progression {
         return recent.allSatisfy { $0 < reference * (1 - regressionThreshold) }
     }
 
+    /// Esito del confronto di una sessione con la volta prima, per le frecce di riepilogo e Logbook.
+    enum Trend: Equatable {
+        /// Nessuna volta prima in questa serie.
+        case first
+        /// Differenza sotto mezzo chilo.
+        case same
+        case up(Double)
+        /// Più basso, ma non (ancora) una regressione: una giornata storta, in grigio.
+        case dip(Double)
+        /// Più basso e `isRegressing`: in corallo.
+        case regression(Double)
+    }
+
+    /// `now` e `before`: 1RM stimato di oggi e della volta prima nella stessa serie; `history` lo storico della
+    /// serie (oggi compreso) per decidere se un calo è una regressione. nil se oggi non c'è un 1RM.
+    static func trend(now: Double?, before: Double?, history: [Double]) -> Trend? {
+        guard let now else { return nil }
+        guard let before else { return .first }
+        let diff = now - before
+        if abs(diff) < 0.5 { return .same }
+        if diff > 0 { return .up(diff) }
+        return isRegressing(history) ? .regression(-diff) : .dip(-diff)
+    }
+
     /// Valore centrale (media dei due centrali se sono pari); nil se non ci sono valori.
     static func median<C: Collection<Double>>(_ values: C) -> Double? {
         let sorted = values.sorted()
