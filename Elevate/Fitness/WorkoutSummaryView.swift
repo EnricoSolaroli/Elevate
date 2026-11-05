@@ -5,7 +5,7 @@ import SwiftUI
 /// Riepilogo a fine allenamento: confronto con la volta precedente.
 struct WorkoutSummaryView: View {
     let session: WorkoutSession
-    let previous: [String: [LoggedSet]]
+    let previous: [ComparisonSeries: [LoggedSet]]
     let onClose: () -> Void
 
     var body: some View {
@@ -43,7 +43,7 @@ struct WorkoutSummaryView: View {
                             Text(exercise.sortedSets.map(\.label).joined(separator: "  ·  "))
                                 .font(.caption)
                                 .foregroundStyle(Theme.textSecondary)
-                            if let prev = previous[exercise.exerciseKey] {
+                            if let prev = previous[exercise.series] {
                                 Text("Volta scorsa: " + prev.map(\.label).joined(separator: "  ·  "))
                                     .font(.caption2)
                                     .foregroundStyle(Theme.textSecondary.opacity(0.8))
@@ -75,7 +75,7 @@ struct WorkoutSummaryView: View {
 
     @ViewBuilder private func comparison(for exercise: LoggedExercise) -> some View {
         let now = exercise.bestEstimated1RM
-        let before = previous[exercise.exerciseKey]?.compactMap(\.estimated1RM).max()
+        let before = previous[exercise.series]?.compactMap(\.estimated1RM).max()
         if let now, let before {
             let diff = now - before
             if abs(diff) < 0.5 {

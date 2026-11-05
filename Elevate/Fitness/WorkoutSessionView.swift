@@ -21,7 +21,7 @@ struct WorkoutSessionView: View {
     @AppStorage(AppSettings.showRIR) private var showRIR: Bool
     @AppStorage(AppSettings.defaultRest) private var defaultRest: Int
 
-    @State private var previous: [String: [LoggedSet]] = [:]
+    @State private var previous: [ComparisonSeries: [LoggedSet]] = [:]
     /// Recupero condiviso con Watch e Live Activity.
     private var runtime: WorkoutRuntime { WorkoutRuntime.shared }
     private var restEnd: Date? {
@@ -397,7 +397,7 @@ struct WorkoutSessionView: View {
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
 
         // serie (scorri a sinistra per eliminare)
-        let prev = previous[logged.exerciseKey] ?? []
+        let prev = previous[logged.series] ?? []
         ForEach(logged.sortedSets) { set in
             SetRow(set: set,
                        previous: prev.first { $0.index == set.index },

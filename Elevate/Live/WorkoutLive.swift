@@ -211,7 +211,7 @@ final class WatchSync: NSObject, WCSessionDelegate {
             restEnd: WorkoutRuntime.shared.activeRestEnd,
             restTotal: WorkoutRuntime.shared.restTotal,
             exercises: session.sortedExercises.map { ex in
-                let prev = previous[ex.exerciseKey] ?? []
+                let prev = previous[ex.series] ?? []
                 return WatchExerciseDTO(
                     id: ex.id, name: ex.name, restSeconds: ex.restSeconds, unilateral: ex.unilateral,
                     sets: ex.sortedSets.map { set in
