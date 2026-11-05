@@ -566,32 +566,34 @@ struct WeekSummaryCard: View {
         let kcal = kcalByDay.filter { !cheatDays.contains($0.key) }.map(\.value).mean
         let trained = sessions.filter { $0.startedAt >= monday }.count
 
-        return HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Peso medio").font(.caption2).foregroundStyle(Theme.textSecondary)
-                Text(weekWeights.mean.map { "\(italianNumber($0, decimals: 1)) kg" } ?? "—").font(.headline).monospacedDigit()
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("SETTIMANA →").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+            row("PESO", weekWeights.mean.map { italianNumber($0, decimals: 1) } ?? "—") {
                 if let now = weekWeights.mean, let before = lastWeekWeights.mean {
                     let d = now - before
-                    Text("\(d >= 0 ? "+" : "−")\(italianNumber(abs(d), decimals: 1))").font(.caption2)
+                    Text("\(d >= 0 ? "▲" : "▼")\(italianNumber(abs(d), decimals: 1))")
                         .foregroundStyle(d <= 0 ? Theme.good : Theme.warning)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Calorie medie").font(.caption2).foregroundStyle(Theme.textSecondary)
-                Text(kcal.map { "\(Int($0))" } ?? "—").font(.headline).monospacedDigit()
-                Text("\(cheatDays.count) sgarri").font(.caption2).foregroundStyle(cheatDays.isEmpty ? Theme.textSecondary : Theme.warning)
+            row("KCAL", kcal.map { "\(Int($0))/g" } ?? "—") {
+                Text("\(cheatDays.count) sgarri").foregroundStyle(cheatDays.isEmpty ? Theme.textSecondary : Theme.warning)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Allenamenti").font(.caption2).foregroundStyle(Theme.textSecondary)
-                Text("\(trained)").font(.headline).monospacedDigit()
-                Text(weekSteps.mean.map { "\(Int($0).formatted()) passi" } ?? "— passi").font(.caption2).foregroundStyle(Theme.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
+            row("PASSI", weekSteps.mean.map { "\(Int($0))/g" } ?? "—") { EmptyView() }
+            row("ALLEN.", "\(trained)") { EmptyView() }
         }
-        .card()
+        .panel(padding: 12)
         .task { externalKcal = await health.externalFoods(from: mondayOf(.now), to: .now).kcalByDay }
+    }
+
+    /// "PESO 78.4 ▼0.3": etichetta grigia, valore e un dettaglio facoltativo.
+    private func row<Extra: View>(_ label: String, _ value: String, @ViewBuilder extra: () -> Extra) -> some View {
+        HStack(spacing: 5) {
+            Text(label).foregroundStyle(Theme.textSecondary)
+            Text(value).foregroundStyle(Theme.text)
+            extra().font(.numeric(11, weight: .regular))
+        }
+        .font(.numeric(13, weight: .regular))
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
     }
 }

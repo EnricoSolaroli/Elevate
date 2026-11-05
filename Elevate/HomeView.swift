@@ -1,5 +1,6 @@
 import SwiftUI
 import HealthKit
+import Charts
 
 struct HomeView: View {
     @Environment(\.health) private var health
@@ -37,7 +38,6 @@ struct HomeView: View {
     private var history: ScoreHistory { ScoreHistory.shared }
 
     private let biomarkerMetrics: [Metric] = [.bodyMass, .hrv, .restingHR, .bodyFat, .leanMass, .vo2Max]
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     // MARK: Punteggi (calcolati da ScoreHistory, gli stessi dei calendari)
 
@@ -56,8 +56,6 @@ struct HomeView: View {
         return ScoreEngine.energy(recovery: recoveryScore?.value, sleep: sleepScore?.value, strain: strainScore?.value,
                            wakeTime: todayScores?.night?.end)
     }
-
-    private func color(for kind: ScoreKind) -> Color { kind.color }
 
     private var coachingText: String {
         if history.loading && todayScores == nil { return "Sto calcolando i punteggi…" }
@@ -100,63 +98,39 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 14) {
+                VStack(spacing: 10) {
                     header
-                    scoresCard
-                    Text("Stress ed energia").sectionTitle()
-                    Button { openScore = .stress } label: {
-                        StressHomeCard(stress: stressToday, updated: todayScores?.heartRate.last?.date)
-                    }
-                    .buttonStyle(.plain)
-                    if let energy = energyToday { EnergyBar(energy: energy) }
-                    Text("Monitor della salute").sectionTitle()
+                    ringsGrid
+                    Text(coachingText)
+                        .font(.system(size: 14))
+                        .lineSpacing(2)
+                        .foregroundStyle(Theme.text)
+                        .accentPanel()
+                    stressAndEnergy
+                        .padding(.top, 4)
+                    SectionLabel(text: "Monitor della salute")
                     vitalsGrid
-                    Text("Questa settimana").sectionTitle()
-                    NavigationLink {
-                        WeeklyJournalView()
-                    } label: {
-                        WeekSummaryCard(weights: biomarkers[.bodyMass] ?? [], steps: recentSteps)
-                    }
-                    .buttonStyle(.plain)
-                    Text("Nutrizione").sectionTitle()
-                    Button {
-                        selectTab(.nutrition)
-                    } label: {
-                        NutritionHomeCard(day: selectedDay)
-                            .overlay(alignment: .topTrailing) {
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Theme.textSecondary)
-                                    .padding(14)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    Text("Sequenza temporale").sectionTitle()
+                    weekAndNutrition
+                        .padding(.top, 4)
+                    SectionLabel(text: "Sequenza temporale")
                     timeline
-                    Text("Biomarcatori").sectionTitle()
-                    ForEach(biomarkerMetrics) { metric in
-                        NavigationLink {
-                            MetricDetailView(metric: metric, initialRange: .quarter)
-                        } label: {
-                            BiomarkerRow(metric: metric, values: biomarkers[metric] ?? [])
+                    SectionLabel(text: "Biomarcatori · 90 giorni")
+                    LazyVGrid(columns: tileColumns, spacing: 8) {
+                        ForEach(biomarkerMetrics) { metric in
+                            NavigationLink {
+                                MetricDetailView(metric: metric, initialRange: .quarter)
+                            } label: {
+                                BiomarkerTile(metric: metric, values: biomarkers[metric] ?? [])
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 24)
             }
             .background(Theme.background)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                    .accessibilityLabel("Impostazioni")
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .refreshable {
                 await history.load()
                 await load()
@@ -176,83 +150,237 @@ struct HomeView: View {
         }
     }
 
+    private let tileColumns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
+
     private var header: some View {
-        HStack(alignment: .bottom) {
+        HStack(alignment: .center, spacing: 10) {
             Button {
                 showCalendar = true
             } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(selectedDay.formatted(.dateTime.weekday(.wide)).capitalized)
-                        .font(.subheadline)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(titleText)
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                    Text(dateText + " ▾")
+                        .font(.numeric(13, weight: .regular))
                         .foregroundStyle(Theme.textSecondary)
-                    HStack(spacing: 6) {
-                        Text(titleText)
-                            .font(.largeTitle.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Image(systemName: "chevron.down")
-                            .font(.headline)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
                 }
             }
             .buttonStyle(.plain)
             .accessibilityHint("Apre il calendario per vedere un altro giorno")
             Spacer()
             if !isToday {
-                Button("Oggi") { selectedDay = Calendar.current.startOfDay(for: .now) }
-                    .buttonStyle(.bordered)
+                PillButton(title: "Oggi", active: true) { selectedDay = Calendar.current.startOfDay(for: .now) }
             }
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Impostazioni")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+        .padding(.top, 8)
     }
 
+    /// "Oggi", "Ieri" o il giorno della settimana.
     private var titleText: String {
         let cal = Calendar.current
-        let date = selectedDay.formatted(.dateTime.day().month(.wide))
-        if cal.isDateInToday(selectedDay) { return "Oggi, \(date)" }
-        if cal.isDateInYesterday(selectedDay) { return "Ieri, \(date)" }
-        return date
+        if cal.isDateInToday(selectedDay) { return "Oggi" }
+        if cal.isDateInYesterday(selectedDay) { return "Ieri" }
+        return selectedDay.formatted(.dateTime.weekday(.wide)).capitalized
     }
 
-    private var scoresCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 4) {
-                ForEach([ScoreKind.strain, .recovery, .sleep]) { kind in
-                    Button {
-                        openScore = kind
-                    } label: {
-                        ScoreRing(kind: kind, score: score(for: kind),
-                                  color: score(for: kind).map { kind.levelColor($0.value) } ?? color(for: kind),
-                                  size: 74, lineWidth: 8)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.plain)
-                }
-                NavigationLink {
-                    MetricDetailView(metric: .steps)
-                } label: {
-                    StepsRing(steps: stepsToday, goal: stepGoal, size: 74, lineWidth: 8)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.plain)
+    /// "GIO 05.11"
+    private var dateText: String {
+        let cal = Calendar.current
+        let weekday = selectedDay.formatted(.dateTime.weekday(.abbreviated)).uppercased()
+        return String(format: "%@ %02d.%02d", weekday, cal.component(.day, from: selectedDay), cal.component(.month, from: selectedDay))
+    }
+
+    // MARK: Anelli
+
+    private var ringsGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            scoreButton(.recovery) {
+                ringLine("VFC", todayScores?.hrv, trend: nightlyTrend(\.hrv, metric: .hrv))
+                ringLine("FC", todayScores?.restingHR, trend: nightlyTrend(\.restingHR, metric: .restingHR))
             }
-            Divider().overlay(Theme.separator)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("COACHING")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                Text(coachingText)
-                    .font(.subheadline)
+            scoreButton(.sleep) {
+                Text(sleepLine).font(.numeric(11, weight: .regular)).foregroundStyle(Theme.text)
+                if let debt = todayScores?.sleepDebt, todayScores?.night != nil {
+                    Text("debito \(debt.hoursMinutes)").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+            scoreButton(.strain) {
+                if let range = optimalStrain {
+                    Text("ottimale \(Int(range.lowerBound))–\(Int(range.upperBound))").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.text)
+                    if let strain = score(for: .strain)?.value, strain < range.lowerBound {
+                        Text("mancano \(Int((range.lowerBound - strain).rounded()))").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                    }
+                } else {
+                    Text("ottimale —").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+            NavigationLink {
+                MetricDetailView(metric: .steps)
+            } label: {
+                ringCard(fraction: stepsToday.map { $0 / max(stepGoal, 1) },
+                         text: stepsToday.map { "\(Int(($0 / max(stepGoal, 1) * 100).rounded()))%" },
+                         color: Theme.brand, title: "Passi") {
+                    Text(stepsToday.map { "\(Int($0))" } ?? "—").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.text)
+                    Text("di \(Int(stepGoal))").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Passi \(stepsToday.map { Int($0).formatted() } ?? "nessun dato") su \(Int(stepGoal).formatted())")
+        }
+    }
+
+    private var optimalStrain: ClosedRange<Double>? { ScoreEngine.optimalStrain(recovery: recoveryScore?.value) }
+
+    private var sleepLine: String {
+        guard let night = todayScores?.night else { return "—" }
+        return "\(night.asleep.hoursMinutes) / \((todayScores?.sleepNeed ?? 0).hoursMinutes)"
+    }
+
+    private func scoreButton<Lines: View>(_ kind: ScoreKind, @ViewBuilder lines: () -> Lines) -> some View {
+        let s = score(for: kind)
+        return Button {
+            openScore = kind
+        } label: {
+            ringCard(fraction: s.map { $0.value / 100 }, text: s.map { "\($0.percent)" }, color: kind.color,
+                     optimal: kind == .strain ? optimalStrain : nil, title: kind.title, lines: lines)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(kind.title) \(s.map { "\($0.percent) per cento" } ?? "nessun dato")")
+    }
+
+    private func ringCard<Lines: View>(fraction: Double?, text: String?, color: Color, optimal: ClosedRange<Double>? = nil,
+                                       title: String, @ViewBuilder lines: () -> Lines) -> some View {
+        HStack(spacing: 10) {
+            ValueRing(fraction: fraction, text: text, color: color, size: optimal == nil ? 58 : 51, optimal: optimal)
+                .frame(width: 58, height: 58)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).textCase(.uppercase).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                lines()
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+        }
+        .panel(padding: 12)
+    }
+
+    /// "VFC 58 ▲": la freccia c'è solo se il valore esce dalla tua norma (una deviazione standard).
+    private func ringLine(_ label: String, _ value: Double?, trend: (String, Color)?) -> some View {
+        let number = value.map { "\(Int($0.rounded()))" } ?? "—"
+        return Text("\(label) \(number) \(Text(trend?.0 ?? "").foregroundStyle(trend?.1 ?? Theme.textSecondary))")
+            .font(.numeric(11, weight: .regular))
+            .foregroundStyle(Theme.text)
+    }
+
+    private func nightlyTrend(_ keyPath: KeyPath<DayScores, Double?>, metric: Metric) -> (String, Color)? {
+        guard let status = VitalStatus.from(metric: metric, baseline: Baseline(upTo(nightly(keyPath)))),
+              status.mark != .normal else { return nil }
+        return (status.mark == .up ? "▲" : "▼", status.color)
+    }
+
+    // MARK: Stress ed energia
+
+    private var stressAndEnergy: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Button { openScore = .stress } label: { stressPanel }
+                .buttonStyle(.plain)
+                .layoutPriority(1)
+            if let energy = energyToday {
+                VStack(alignment: .leading) {
+                    Text("ENERGIA").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                    Spacer(minLength: 6)
+                    Text("\(Int(energy.rounded()))%").font(.numeric(24)).foregroundStyle(Theme.text)
+                    Spacer(minLength: 6)
+                    LinearBar(fraction: energy / 100, color: Theme.blueLight)
+                }
+                .frame(maxHeight: .infinity, alignment: .leading)
+                .panel(padding: 12)
+                .frame(width: 112)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Energia stimata \(Int(energy.rounded())) per cento")
             }
         }
-        .card(padding: 18)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var stressPanel: some View {
+        let stress = stressToday
+        let points = stress?.points.filter { !$0.isWorkout } ?? []
+        func n(_ v: Double?) -> String { v.map { "\(Int($0.rounded()))" } ?? "—" }
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("STRESS").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                Spacer()
+                if let level = stress?.level, stress?.latest != nil {
+                    Text(level).font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                }
+                Text(n(stress?.latest)).font(.numeric(18)).foregroundStyle(Theme.text)
+            }
+            if points.count > 1 {
+                Chart(points) { p in
+                    LineMark(x: .value("Ora", p.date), y: .value("Stress", p.value))
+                        .foregroundStyle(Theme.stress)
+                        .lineStyle(StrokeStyle(lineWidth: 1.8))
+                        .interpolationMethod(.monotone)
+                }
+                .chartYScale(domain: 0...100)
+                .chartXAxis(.hidden)
+                .chartYAxis(.hidden)
+                .frame(height: 40)
+            } else {
+                Color.clear.frame(height: 40)
+            }
+            Text("MED \(n(stress?.mean)) · MAX \(n(stress?.max)) · MIN \(n(stress?.min))")
+                .font(.numeric(10, weight: .regular))
+                .foregroundStyle(Theme.textSecondary)
+            Text(todayScores?.heartRate.last.map { "agg. \($0.date.formatted(date: .omitted, time: .shortened))" } ?? "Nessun battito oggi")
+                .font(.numeric(10, weight: .regular))
+                .foregroundStyle(Theme.textSecondary)
+        }
+        .panel(padding: 12)
+    }
+
+    // MARK: Settimana e nutrizione
+
+    private var weekAndNutrition: some View {
+        HStack(alignment: .top, spacing: 10) {
+            NavigationLink {
+                WeeklyJournalView()
+            } label: {
+                WeekSummaryCard(weights: biomarkers[.bodyMass] ?? [], steps: recentSteps)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .buttonStyle(.plain)
+            Button {
+                selectTab(.nutrition)
+            } label: {
+                NutritionHomeCard(day: selectedDay)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .buttonStyle(.plain)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Monitor della salute
 
     private var vitalsGrid: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
+        LazyVGrid(columns: tileColumns, spacing: 8) {
             link(MetricDetailView(metric: .respiratoryRate)) {
                 vitalTile(.respiratoryRate, title: "FR", unit: "giri/min", values: respiration) { String(format: "%.1f", $0) }
             }
@@ -289,7 +417,6 @@ struct HomeView: View {
         let recent = values.last.flatMap { isRecent($0.date) ? $0 : nil }
         return VitalTile(
             title: title,
-            icon: metric.icon,
             value: recent.map { format($0.value) },
             unit: unit,
             status: recent == nil ? nil : VitalStatus.from(metric: metric, baseline: Baseline(values)),
@@ -304,7 +431,6 @@ struct HomeView: View {
         let recent = baseline.flatMap { isRecent($0.latest.date) ? $0 : nil }
         return VitalTile(
             title: "Temp",
-            icon: metric.icon,
             value: recent.map { String(format: "%+.1f", $0.delta) },
             unit: "°C",
             status: VitalStatus.from(metric: metric, baseline: recent),
@@ -320,12 +446,12 @@ struct HomeView: View {
         if let baseline, night != nil {
             let z = baseline.zScore ?? 0
             status = abs(z) < 1
-                ? VitalStatus(text: "Normale", color: Theme.good)
-                : VitalStatus(text: z > 0 ? "Più elevato" : "Più ridotto", color: z > 0 ? Theme.neutral : Theme.warning)
+                ? VitalStatus(text: "Normale", color: Theme.textSecondary)
+                : VitalStatus(text: z > 0 ? "Più elevato" : "Più ridotto", color: z > 0 ? Theme.neutral : Theme.warning,
+                              mark: z > 0 ? .up : .down)
         }
         return VitalTile(
             title: "Sonno",
-            icon: "bed.double",
             value: night.map { $0.asleep.hoursMinutes },
             unit: "",
             status: status,
@@ -354,43 +480,44 @@ struct HomeView: View {
     private var events: [TimelineEvent] {
         var list: [TimelineEvent] = []
         if let night = todayScores?.night ?? lastNight.flatMap({ $0.date == selectedDay ? $0 : nil }) {
-            let detail = [night.asleep.hoursMinutes, sleepScore.map { "\($0.percent)%" }]
+            let detail = [sleepScore.map { "\($0.percent)%" }, night.asleep.hoursMinutes]
                 .compactMap { $0 }.joined(separator: " · ")
-            list.append(TimelineEvent(time: night.end, icon: "moon.fill", color: Theme.sleep,
+            list.append(TimelineEvent(time: night.start, end: night.end, icon: "moon.fill", color: Theme.sleep,
                                       title: "Sonno principale", detail: detail))
         }
         for w in (isToday ? workoutsToday : (todayScores?.workouts ?? [])) {
             let kcal = w.activeKcal
             let detail = [w.duration.hoursMinutes, kcal.map { "\(Int($0)) kcal" }].compactMap { $0 }.joined(separator: " · ")
-            list.append(TimelineEvent(time: w.startDate, icon: w.activityType.symbol, color: Theme.strain,
+            list.append(TimelineEvent(time: w.startDate, end: w.startDate.addingTimeInterval(w.duration),
+                                      icon: w.activityType.symbol, color: Theme.strain,
                                       title: w.activityType.italianName, detail: detail))
         }
-        return list.sorted { $0.time < $1.time }
+        // in ordine di fine, come prima (il sonno conta al risveglio)
+        return list.sorted { ($0.end ?? $0.time) < ($1.end ?? $1.time) }
     }
 
     @ViewBuilder private var timeline: some View {
         let items = events
-        if items.isEmpty {
-            Text(isToday ? "Nessun evento registrato oggi." : "Nessun evento registrato in questo giorno.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.textSecondary)
-                .card()
-        } else {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(items) { event in
-                    NavigationLink {
-                        if event.icon == "moon.fill" { SleepView() } else { ActivityView() }
-                    } label: {
-                        HStack {
-                            TimelineRow(event: event)
-                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
+        VStack(alignment: .leading, spacing: 8) {
+            DayTimelineBar(day: selectedDay, events: items)
+            if items.isEmpty {
+                Text(isToday ? "Nessun evento registrato oggi." : "Nessun evento registrato in questo giorno.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.textSecondary)
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(items) { event in
+                        NavigationLink {
+                            if event.icon == "moon.fill" { SleepView() } else { ActivityView() }
+                        } label: {
+                            TimelineRow(event: event).contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
-            .card()
         }
+        .panel(padding: 12)
     }
 
     // MARK: Caricamento

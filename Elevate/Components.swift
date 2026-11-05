@@ -237,11 +237,12 @@ struct Sparkline: View {
             LineMark(x: .value("Giorno", v.date), y: .value("Valore", v.value))
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(color)
+                .lineStyle(StrokeStyle(lineWidth: 1.5))
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .chartYScale(domain: .automatic(includesZero: false))
-        .frame(height: 34)
+        .frame(minHeight: 16, idealHeight: 34, maxHeight: 34)
     }
 }
 

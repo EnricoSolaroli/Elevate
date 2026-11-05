@@ -396,31 +396,46 @@ struct NutritionHomeCard: View {
         let goals = resolved.goals
         let totals = entries.totals + external.totals
         let count = entries.count + external.count
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(kcalText(totals.kcal))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                Text("/ \(kcalText(goals.kcal)) kcal")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.textSecondary)
-                Spacer()
-                Text(resolved.type.map { "\($0.name) · \(count) alimenti" } ?? "\(count) alimenti")
-                    .font(.caption)
-                    .foregroundStyle(Theme.textSecondary)
-            }
-            ProgressBar(fraction: goals.kcal > 0 ? totals.kcal / goals.kcal : 0, color: NutritionColors.calories, height: 8)
-            HStack(spacing: 14) {
-                MacroBar(title: "Carboidrati", value: totals.carbs, goal: goals.carbsGrams, color: NutritionColors.carbs)
-                MacroBar(title: "Proteine", value: totals.protein, goal: goals.proteinGrams, color: NutritionColors.protein)
-                MacroBar(title: "Grassi", value: totals.fat, goal: goals.fatGrams, color: NutritionColors.fat)
+        let remaining = goals.kcal - totals.kcal
+        VStack(alignment: .leading, spacing: 6) {
+            Text("NUTRIZIONE →").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+            Text(kcalText(abs(remaining)))
+                .font(.numeric(20))
+                .foregroundStyle(remaining >= 0 ? Theme.blueLight : Theme.coral)
+            Text(remaining >= 0 ? "kcal disponibili" : "kcal oltre l'obiettivo")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.textSecondary)
+            Text("\(kcalText(totals.kcal)) / \(kcalText(goals.kcal)) kcal")
+                .font(.numeric(11, weight: .regular))
+                .foregroundStyle(Theme.text)
+            Text(resolved.type.map { "\($0.name) · \(count) alimenti" } ?? "\(count) alimenti")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+            HStack(spacing: 4) {
+                macro("C", totals.carbs, goals.carbsGrams)
+                macro("P", totals.protein, goals.proteinGrams)
+                macro("G", totals.fat, goals.fatGrams)
             }
         }
-        .card()
+        .panel(padding: 12)
         .task(id: "\(day.timeIntervalSince1970)-\(entries.count)-\(Int(entries.totals.kcal))") {
             external = await health.externalFoods(on: day)
             if Calendar.current.isDateInToday(day) { pushWidget() }
         }
+    }
+
+    /// Macro compatto: barra e grammi / obiettivo.
+    private func macro(_ letter: String, _ value: Double, _ goal: Double) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            LinearBar(fraction: goal > 0 ? value / goal : 0, height: 5, warnOver: true)
+            Text("\(letter) \(gramsText(value))/\(Int(goal.rounded()))")
+                .font(.numeric(9, weight: .regular))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     /// Calorie e macro di oggi per i widget.

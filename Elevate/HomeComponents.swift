@@ -107,12 +107,13 @@ struct FactorRow: View {
 struct VitalStatus {
     let text: String
     let color: Color
+    var mark: Judgement.Mark = .normal
 
     /// Giudizio rispetto alla tua media: entro una deviazione standard = normale.
     static func from(metric: Metric, baseline: Baseline?) -> VitalStatus? {
         guard let baseline else { return nil }
         let z = baseline.zScore ?? 0
-        if abs(z) < 1 { return VitalStatus(text: "Normale", color: Theme.good) }
+        if abs(z) < 1 { return VitalStatus(text: "Normale", color: Theme.textSecondary) }
         let higher = z > 0
         let color: Color
         if let better = metric.higherIsBetter {
@@ -120,13 +121,15 @@ struct VitalStatus {
         } else {
             color = Theme.neutral
         }
-        return VitalStatus(text: higher ? "Più elevato" : "Più ridotto", color: color)
+        return VitalStatus(text: higher ? "Più elevato" : "Più ridotto", color: color, mark: higher ? .up : .down)
     }
+
+    var judgement: Judgement { Judgement(mark: mark, text: text, color: color) }
 }
 
+/// Tessera del monitor della salute: valore, giudizio e posizione del valore nel tuo range del periodo.
 struct VitalTile: View {
     let title: String
-    let icon: String
     let value: String?
     let unit: String
     let status: VitalStatus?
@@ -134,67 +137,32 @@ struct VitalTile: View {
     let position: Double?
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                Label(title, systemImage: icon)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                if let value {
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(value)
-                            .font(.system(size: 26, weight: .semibold, design: .rounded))
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        Text(unit)
-                            .font(.caption)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                    if let status {
-                        HStack(spacing: 4) {
-                            Circle().fill(status.color).frame(width: 7, height: 7)
-                            Text(status.text)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(status.color)
-                        }
-                    } else {
-                        Text("pochi dati")
-                            .font(.caption)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                } else {
-                    Text("Nessun dato")
-                        .font(.system(size: 20, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Theme.textSecondary.opacity(0.6))
-                }
-            }
-            Spacer(minLength: 0)
-            RangeBar(position: position, color: status?.color ?? Theme.textSecondary)
+        ValueTile(label: title, value: value, unit: unit.isEmpty ? nil : unit,
+                  judgement: value == nil ? nil : (status?.judgement ?? Judgement(mark: .normal, text: "pochi dati"))) {
+            RangeBar(position: value == nil ? nil : position, color: status?.color ?? Theme.textSecondary)
         }
-        .card(padding: 14)
-        .accessibilityElement(children: .combine)
     }
 }
 
-/// Barretta verticale con il pallino del valore di oggi.
+/// Barretta orizzontale del range del periodo, con il segno del valore di oggi.
 struct RangeBar: View {
     let position: Double?
     let color: Color
 
     var body: some View {
         GeometryReader { geo in
-            ZStack(alignment: .bottom) {
-                Capsule().fill(Color.white.opacity(0.08))
+            ZStack(alignment: .leading) {
+                Rectangle().fill(Theme.border).frame(height: 2)
                 if let position {
-                    Circle()
-                        .fill(color)
-                        .frame(width: 8, height: 8)
-                        .offset(y: -CGFloat(position) * (geo.size.height - 8))
+                    Rectangle()
+                        .fill(color == Theme.textSecondary ? Theme.text : color)
+                        .frame(width: 2, height: 8)
+                        .offset(x: CGFloat(min(max(position, 0), 1)) * (geo.size.width - 2))
                 }
             }
-            .frame(width: 8)
+            .frame(maxHeight: .infinity)
         }
-        .frame(width: 8, height: 64)
+        .frame(height: 8)
         .accessibilityHidden(true)
     }
 }
@@ -204,78 +172,117 @@ struct RangeBar: View {
 struct TimelineEvent: Identifiable {
     let id = UUID()
     let time: Date
+    /// Fine dell'evento (sonno, allenamento) per la barra delle 24 ore.
+    var end: Date? = nil
     let icon: String
     let color: Color
     let title: String
     let detail: String
 }
 
+/// Barra delle 24 ore del giorno con gli eventi (il sonno iniziato la sera prima parte da mezzanotte).
+struct DayTimelineBar: View {
+    let day: Date
+    let events: [TimelineEvent]
+
+    var body: some View {
+        let start = Calendar.current.startOfDay(for: day)
+        let length: TimeInterval = 86_400
+        VStack(spacing: 4) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Theme.border).frame(height: 4)
+                    ForEach(events) { e in
+                        let a = min(max(e.time.timeIntervalSince(start) / length, 0), 1)
+                        let b = min(max((e.end ?? e.time.addingTimeInterval(600)).timeIntervalSince(start) / length, 0), 1)
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(e.color)
+                            .frame(width: max(4, CGFloat(b - a) * geo.size.width), height: 12)
+                            .offset(x: CGFloat(a) * geo.size.width)
+                    }
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 22)
+            HStack {
+                ForEach(["00", "06", "12", "18", "24"], id: \.self) { h in
+                    Text(h)
+                    if h != "24" { Spacer() }
+                }
+            }
+            .font(.numeric(10, weight: .regular))
+            .foregroundStyle(Theme.textSecondary)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 struct TimelineRow: View {
     let event: TimelineEvent
 
+    private var timeText: String {
+        let a = event.time.formatted(date: .omitted, time: .shortened)
+        guard let end = event.end, end.timeIntervalSince(event.time) > 3600 else { return a }
+        return "\(a)–\(end.formatted(date: .omitted, time: .shortened))"
+    }
+
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: event.icon)
-                .font(.title3)
-                .foregroundStyle(event.color)
-                .frame(width: 40, height: 40)
-                .background(event.color.opacity(0.15), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
-                Text(event.time.formatted(date: .omitted, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(Theme.textSecondary)
-                Text(event.title).font(.subheadline.weight(.semibold))
-                Text(event.detail)
-                    .font(.caption)
-                    .foregroundStyle(Theme.textSecondary)
-            }
-            Spacer()
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("■").foregroundStyle(event.color)
+            Text("\(event.title) \(timeText)").foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 6)
+            Text(event.detail).foregroundStyle(Theme.text).lineLimit(1)
         }
+        .font(.numeric(12, weight: .regular))
+        .accessibilityElement(children: .combine)
     }
 }
 
 // MARK: - Biomarcatori
 
-struct BiomarkerRow: View {
+/// Tessera di un biomarcatore: valore, tendenza delle ultime settimane e mini-grafico del periodo.
+struct BiomarkerTile: View {
     let metric: Metric
     let values: [DailyValue]
 
-    private var trend: (text: String, color: Color)? {
+    private var trend: (text: String, symbol: String, color: Color)? {
         guard values.count >= 4 else { return nil }
         let recent = values.suffix(7).map(\.value)
         let before = values.dropLast(7).map(\.value)
         guard let r = recent.mean, let b = before.mean ?? values.first.map(\.value) else { return nil }
         let diff = r - b
-        if abs(diff) < metric.negligible { return ("Stabile", Theme.textSecondary) }
+        if abs(diff) < metric.negligible { return ("Stabile", "●", Theme.textSecondary) }
         let up = diff > 0
         let color: Color = metric.higherIsBetter.map { $0 == up ? Theme.good : Theme.warning } ?? Theme.neutral
-        return (up ? "In aumento" : "In calo", color)
+        return (up ? "In aumento" : "In calo", up ? "▲" : "▼", color)
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(metric.title).font(.subheadline.weight(.semibold))
-                if let last = values.last {
-                    HStack(spacing: 4) {
-                        if let trend {
-                            Text(trend.text).foregroundStyle(trend.color)
-                            Text("·").foregroundStyle(Theme.textSecondary)
-                        }
-                        Text(metric.format(last.value)).foregroundStyle(Theme.textSecondary)
-                    }
-                    .font(.caption.weight(.medium))
-                } else {
-                    Text("Nessun dato").font(.caption).foregroundStyle(Theme.textSecondary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(metric.title)
+                .textCase(.uppercase)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if let last = values.last {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(metric.format(last.value)).font(.numeric(15)).foregroundStyle(Theme.text)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if let trend { Text(trend.symbol).font(.system(size: 10)).foregroundStyle(trend.color) }
                 }
+            } else {
+                Text("Nessun dato").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             }
-            Spacer()
             if values.count > 1 {
-                Sparkline(values: values.map { DailyValue(date: $0.date, value: metric.plotted($0.value)) },
-                          color: trend?.color == Theme.textSecondary ? Theme.neutral : (trend?.color ?? Theme.neutral))
-                    .frame(width: 90)
+                Sparkline(values: values.map { DailyValue(date: $0.date, value: metric.plotted($0.value)) }, color: Theme.blueLight)
+                    .frame(height: 16)
+            } else {
+                Color.clear.frame(height: 16)
             }
         }
-        .card(padding: 14)
+        .panel(padding: 10, radius: 12)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(trend?.text ?? "")
     }
 }
