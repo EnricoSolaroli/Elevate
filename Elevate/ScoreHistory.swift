@@ -250,6 +250,17 @@ extension ScoreKind {
         }
     }
 
+    /// Testo sotto il valore nel cerchio del dettaglio. Senza punteggio niente fascia: un dato mancante non è 0.
+    func ringSubtitle(value: Double?, stressLevel: String?) -> String {
+        guard let value else { return "In attesa dei dati" }
+        switch self {
+        case .strain: return "Sforzo"
+        case .recovery: return value >= 67 ? "Recuperato" : (value >= 34 ? "Nella norma" : "Affaticato")
+        case .sleep: return "Qualità"
+        case .stress: return stressLevel ?? "Stress"
+        }
+    }
+
     func value(in day: DayScores) -> Double? {
         switch self {
         case .strain: return day.strain?.value

@@ -95,14 +95,7 @@ struct ScoreDetailView: View {
         .padding(.vertical, 6)
     }
 
-    private var subtitle: String {
-        switch kind {
-        case .strain: return "Sforzo"
-        case .recovery: return (score?.value ?? 0) >= 67 ? "Recuperato" : ((score?.value ?? 0) >= 34 ? "Nella norma" : "Affaticato")
-        case .sleep: return "Qualità"
-        case .stress: return day?.stress?.level ?? "Stress"
-        }
-    }
+    private var subtitle: String { kind.ringSubtitle(value: score?.value, stressLevel: day?.stress?.level) }
 
     @ViewBuilder private var keyStats: some View {
         switch kind {
