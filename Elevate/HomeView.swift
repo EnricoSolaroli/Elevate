@@ -477,6 +477,12 @@ struct SettingsView: View {
                         NutritionGoalsView()
                     }
                 }
+                // DIAGNOSI TEMPORANEA (bug 3): esito delle query dell'ultimo caricamento dello storico.
+                Section("Diagnosi dello storico (temporanea)") {
+                    let lines = ScoreHistory.shared.diagnostics
+                    if lines.isEmpty { Text("Nessun caricamento ancora").foregroundStyle(Theme.textSecondary) }
+                    ForEach(lines, id: \.self) { Text($0).font(.caption.monospaced()).textSelection(.enabled) }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)

@@ -1,6 +1,7 @@
 import Foundation
 import HealthKit
 import SwiftUI
+import os
 
 /// Punteggi di un giorno, con i dati da cui derivano.
 struct DayScores: Identifiable {
@@ -61,6 +62,11 @@ final class ScoreHistory {
     private(set) var lastLoad: Date?
     var age: Int?
 
+    // DIAGNOSI TEMPORANEA (bug 3, stress dei giorni passati): esito di ogni query dell'ultimo caricamento.
+    // Si legge in Impostazioni → "Diagnosi dello storico" o in Console.app (sottosistema it.solaroli.elevate).
+    private(set) var diagnostics: [String] = []
+    private static let log = Logger(subsystem: "it.solaroli.elevate", category: "ScoreHistory")
+
     var today: DayScores? { days.last.flatMap { Calendar.current.isDateInToday($0.date) ? $0 : nil } }
 
     func day(_ date: Date) -> DayScores? {
@@ -110,15 +116,52 @@ final class ScoreHistory {
         async let hrTodayQ = s.intradayHeartRate(on: .now, minutes: 1)
         async let hrvRawQ = s.hrvSamples(from: cal.date(byAdding: .day, value: -extra, to: today) ?? today, to: .now)
 
+        // DIAGNOSI TEMPORANEA: come prima (un errore diventa []), ma ogni esito viene annotato.
+        var notes: [String] = []
+        let started = Date.now
+        func note<T>(_ name: String, _ value: T?, count: (T) -> Int, error: Error?) -> T? {
+            let seconds = String(format: "%.1f s", Date.now.timeIntervalSince(started))
+            let line: String
+            if let error {
+                let code = (error as? HKError).map { " (HKError \($0.code.rawValue))" } ?? ""
+                line = "\(name): ERRORE\(code) \(error.localizedDescription) · \(seconds)"
+                Self.log.error("\(line, privacy: .public)")
+            } else {
+                line = "\(name): \(value.map(count) ?? 0) · \(seconds)"
+                Self.log.info("\(line, privacy: .public)")
+            }
+            notes.append(line)
+            return value
+        }
+        var nights: [SleepNight]?, hrv: [DailyValue]?, rhr: [DailyValue]?, resp: [DailyValue]?
+        var temp: (Metric, [DailyValue])?, energy: [DailyValue]?, steps: [DailyValue]?, workouts: [HealthWorkout]?
+        var hr: [IntradayPoint]?, hrToday: [IntradayPoint]?
+        do { nights = note("notti", try await nightsQ, count: \.count, error: nil) } catch { _ = note("notti", nights, count: \.count, error: error) }
+        do { hrv = note("VFC", try await hrvQ, count: \.count, error: nil) } catch { _ = note("VFC", hrv, count: \.count, error: error) }
+        do { rhr = note("FC a riposo", try await rhrQ, count: \.count, error: nil) } catch { _ = note("FC a riposo", rhr, count: \.count, error: error) }
+        do { resp = note("respiro", try await respQ, count: \.count, error: nil) } catch { _ = note("respiro", resp, count: \.count, error: error) }
+        do { temp = note("temperatura", try await tempQ, count: \.1.count, error: nil) } catch { _ = note("temperatura", temp, count: \.1.count, error: error) }
+        do { energy = note("energia", try await energyQ, count: \.count, error: nil) } catch { _ = note("energia", energy, count: \.count, error: error) }
+        do { steps = note("passi", try await stepsQ, count: \.count, error: nil) } catch { _ = note("passi", steps, count: \.count, error: error) }
+        do { workouts = note("allenamenti", try await workoutsQ, count: \.count, error: nil) } catch { _ = note("allenamenti", workouts, count: \.count, error: error) }
+        do { hr = note("battito \(n) giorni a 10 min", try await hrQ, count: \.count, error: nil) } catch { _ = note("battito \(n) giorni a 10 min", hr, count: \.count, error: error) }
+        do { hrToday = note("battito di oggi", try await hrTodayQ, count: \.count, error: nil) } catch { _ = note("battito di oggi", hrToday, count: \.count, error: error) }
+        let hrvRaw = await hrvRawQ
+        notes.append("VFC grezza: \(hrvRaw.count)")
+        if let first = hr?.first?.date, let last = hr?.last?.date {
+            notes.append("battito dal \(first.formatted(date: .abbreviated, time: .shortened)) al \(last.formatted(date: .abbreviated, time: .shortened))")
+        }
+        diagnostics = ["Caricamento del \(started.formatted(date: .abbreviated, time: .standard))"] + notes
+
         let input = ScoreInput(
             n: n, today: today, base: base, age: age,
-            nights: (try? await nightsQ) ?? [],
-            hrv: (try? await hrvQ) ?? [], rhr: (try? await rhrQ) ?? [],
-            resp: (try? await respQ) ?? [], temp: ((try? await tempQ) ?? (.wristTemp, [])).1,
-            energy: (try? await energyQ) ?? [], steps: (try? await stepsQ) ?? [],
-            workouts: (try? await workoutsQ) ?? [],
-            hr: (try? await hrQ) ?? [], hrToday: (try? await hrTodayQ) ?? [],
-            hrvRaw: await hrvRawQ)
+            nights: nights ?? [],
+            hrv: hrv ?? [], rhr: rhr ?? [],
+            resp: resp ?? [], temp: (temp ?? (.wristTemp, [])).1,
+            energy: energy ?? [], steps: steps ?? [],
+            workouts: workouts ?? [],
+            hr: hr ?? [], hrToday: hrToday ?? [],
+            hrvRaw: hrvRaw)
 
         // il calcolo vero e proprio fuori dal thread dell'interfaccia
         let result = await Task.detached(priority: .userInitiated) { ScoreHistory.compute(input) }.value
