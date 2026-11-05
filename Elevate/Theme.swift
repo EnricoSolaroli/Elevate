@@ -1,23 +1,50 @@
 import SwiftUI
 
-/// Colori di Elevate: fondo scuro, schede antracite, blu del logo come accento.
+/// Colori di Elevate, design "Strumento blu" (design/DESIGN.md): fondo quasi nero, pannelli con bordo
+/// sottile, una sola famiglia di blu. I punteggi si distinguono per luminosità, non per tinta; il corallo
+/// è riservato agli avvisi.
 enum Theme {
-    static let background = Color(hex: 0x0B0C0E)
-    static let card = Color(hex: 0x16181C)
-    static let cardRaised = Color(hex: 0x1F2228)
-    static let separator = Color.white.opacity(0.08)
-    static let textSecondary = Color(hex: 0xA3A8B1)
+    // MARK: Palette (i valori di DESIGN.md)
 
+    /// Fondo di tutte le schermate.
+    static let background = Color(hex: 0x0A0C10)
+    /// Schede, righe, barra in basso.
+    static let panel = Color(hex: 0x12151B)
+    /// Bordi da 1 pt, tracce di anelli e barre.
+    static let border = Color(hex: 0x232833)
+    /// Tacche degli anelli, fascia "normale" dei grafici.
+    static let tick = Color(hex: 0x3A4150)
+    /// Testo principale.
+    static let text = Color(hex: 0xEEF1F6)
+    /// Etichette, unità, dati di contorno.
+    static let textSecondary = Color(hex: 0x8D95A3)
+    /// Azioni: pulsanti, scheda attiva, serie fatte, postazione, intervallo ottimale.
     static let brand = Color(hex: 0x2B59FF)
-    static let accent = Color(hex: 0x4D7BFF)
+    /// Recupero, valori "meglio del solito", accenti di testo.
+    static let blueLight = Color(hex: 0x6E8FFF)
+    /// Sonno.
+    static let azure = Color(hex: 0xA9BCFF)
+    /// Solo avvisi: oltre l'obiettivo, regressioni.
+    static let coral = Color(hex: 0xFF7A59)
 
-    static let strain = Color(hex: 0xFF9F43)
-    static let recovery = Color(hex: 0x3EE6A8)
-    static let sleep = Color(hex: 0x9A8CFF)
+    // MARK: Ruoli (nomi usati nelle schermate)
 
-    static let good = Color(hex: 0x3EE6A8)
-    static let warning = Color(hex: 0xFF9F43)
-    static let neutral = Color(hex: 0x6FA0FF)
+    static let card = panel
+    static let cardRaised = border
+    static let separator = border
+    /// Accento del testo e dei grafici.
+    static let accent = blueLight
+
+    static let strain = Color.white
+    static let recovery = blueLight
+    static let sleep = azure
+    static let stress = blueLight
+
+    /// Meglio del solito / nella direzione giusta.
+    static let good = blueLight
+    static let warning = coral
+    /// Diverso dal solito, senza un giudizio.
+    static let neutral = azure
 }
 
 extension Color {
@@ -33,19 +60,20 @@ extension Color {
 }
 
 extension View {
-    /// Scheda arrotondata standard.
+    /// Scheda standard: pannello con bordo (vedi `panel(padding:radius:)`).
     func card(padding: CGFloat = 16) -> some View {
-        self
-            .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        panel(padding: padding)
     }
 
-    /// Titolo di sezione.
+    /// Titolo di sezione: etichetta maiuscola monospaziata (vedi `SectionLabel`).
     func sectionTitle() -> some View {
         self
-            .font(.title3.weight(.semibold))
+            .textCase(.uppercase)
+            .font(.system(size: 12, weight: .medium, design: .monospaced))
+            .tracking(1)
+            .foregroundStyle(Theme.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 8)
+            .padding(.horizontal, 4)
     }
 }

@@ -179,18 +179,20 @@ struct Panel<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
+                Text(title)
+                    .textCase(.uppercase)
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(Theme.textSecondary)
                 if let subtitle {
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                 }
             }
             content
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .panel()
     }
 }
 
@@ -222,7 +224,7 @@ struct DeltaLabel: View {
 
     private func color(for d: Double, flat: Bool) -> Color {
         guard let better = metric.higherIsBetter, !flat else { return .secondary }
-        return (d > 0) == better ? .green : .orange
+        return (d > 0) == better ? Theme.good : Theme.warning
     }
 }
 
@@ -288,7 +290,7 @@ struct MetricCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .panel(padding: 0, radius: 12)
     }
 }
 
@@ -359,12 +361,12 @@ struct TrendChart: View {
             }
             if let goal {
                 RuleMark(y: .value("Obiettivo", goal))
-                    .foregroundStyle(.green.opacity(0.8))
+                    .foregroundStyle(Theme.brand)
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
                     .annotation(position: .top, alignment: .trailing) {
                         Text("obiettivo")
                             .font(.caption2)
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Theme.brand)
                     }
             }
         }

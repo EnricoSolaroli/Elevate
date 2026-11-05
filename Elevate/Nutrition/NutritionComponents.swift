@@ -113,16 +113,7 @@ struct ProgressBar: View {
     var height: CGFloat = 6
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.08))
-                Capsule()
-                    .fill(fraction > 1.05 ? Theme.warning : color)
-                    .frame(width: max(height, geo.size.width * min(max(fraction, 0), 1)))
-                    .opacity(fraction > 0 ? 1 : 0)
-            }
-        }
-        .frame(height: height)
+        LinearBar(fraction: fraction, color: color, height: height, warnOver: true)
     }
 }
 

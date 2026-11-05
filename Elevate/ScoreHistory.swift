@@ -309,22 +309,21 @@ extension ScoreKind {
         case .strain: return Theme.strain
         case .recovery: return Theme.recovery
         case .sleep: return Theme.sleep
-        case .stress: return Color(hex: 0x5BD6C2)
+        case .stress: return Theme.stress
         }
     }
 
-    /// Colore "a semaforo" per il valore (calendari): verde/giallo/rosso, viola per il sonno, celeste per lo stress.
+    /// Colore per il livello del valore (calendari): il colore del punteggio, più luminoso quanto più alto è
+    /// il livello (stesse soglie di prima). Niente semaforo: si legge anche senza distinguere i colori.
     func levelColor(_ value: Double) -> Color {
+        let thresholds: (high: Double, mid: Double)
         switch self {
-        case .recovery:
-            return value >= 67 ? Color(hex: 0x3EE6A8) : (value >= 34 ? Color(hex: 0xFFE14D) : Color(hex: 0xFF6B6B))
-        case .strain:
-            return value >= 70 ? Color(hex: 0xFF6B6B) : (value >= 40 ? Color(hex: 0xFFB84D) : Color(hex: 0xC9A15A))
-        case .sleep:
-            return value >= 80 ? Color(hex: 0xB07CFF) : (value >= 60 ? Color(hex: 0x9A8CFF) : Color(hex: 0x6F86FF))
-        case .stress:
-            return value >= 50 ? Color(hex: 0xFF6B6B) : (value >= 25 ? Color(hex: 0xFFE14D) : Color(hex: 0x5BD6C2))
+        case .recovery: thresholds = (67, 34)
+        case .strain: thresholds = (70, 40)
+        case .sleep: thresholds = (80, 60)
+        case .stress: thresholds = (50, 25)
         }
+        return color.opacity(value >= thresholds.high ? 1 : (value >= thresholds.mid ? 0.6 : 0.32))
     }
 
     /// Testo sotto il valore nel cerchio del dettaglio. Senza punteggio niente fascia: un dato mancante non è 0.

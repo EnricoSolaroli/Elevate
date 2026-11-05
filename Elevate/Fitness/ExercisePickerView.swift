@@ -3,7 +3,7 @@ import SwiftData
 
 /// Colore d'accento della sezione Fitness.
 enum FitnessColors {
-    static let accent = Theme.accent
+    static let accent = Theme.brand
 }
 
 /// Pillola selezionabile (filtri, muscoli, recupero…).
@@ -13,15 +13,7 @@ struct Chip: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(selected ? .semibold : .regular))
-                .foregroundStyle(selected ? Color.black : Color.white)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
-                .background(selected ? FitnessColors.accent : Theme.cardRaised, in: Capsule())
-        }
-        .buttonStyle(.plain)
+        PillButton(title: title, active: selected, action: action)
     }
 }
 

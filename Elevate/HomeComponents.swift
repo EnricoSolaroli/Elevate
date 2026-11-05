@@ -12,18 +12,8 @@ struct ScoreRing: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .stroke(color.opacity(0.18), lineWidth: lineWidth)
-                Circle()
-                    .trim(from: 0, to: CGFloat((score?.value ?? 0) / 100))
-                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text(score.map { "\($0.percent)%" } ?? "—")
-                    .font(.system(size: size * 0.22, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-            }
-            .frame(width: size, height: size)
+            ValueRing(fraction: score.map { $0.value / 100 }, text: score.map { "\($0.percent)" },
+                      color: color, size: size, lineWidth: lineWidth)
             Text(kind.title)
                 .font(.subheadline.weight(.medium))
         }
@@ -39,7 +29,7 @@ struct StepsRing: View {
     let goal: Double
     var size: CGFloat = 96
     var lineWidth: CGFloat = 9
-    private let color = Color(hex: 0x3EE6A8)
+    private let color = Theme.brand
 
     private var fraction: Double { min((steps ?? 0) / max(goal, 1), 1) }
 
@@ -51,21 +41,8 @@ struct StepsRing: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .stroke(color.opacity(0.18), lineWidth: lineWidth)
-                Circle()
-                    .trim(from: 0, to: CGFloat(fraction))
-                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text(text)
-                    .font(.system(size: size * 0.2, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                    .padding(.horizontal, lineWidth + 2)
-            }
-            .frame(width: size, height: size)
+            ValueRing(fraction: steps == nil ? nil : fraction, text: steps == nil ? nil : text,
+                      color: color, size: size, lineWidth: lineWidth)
             Text("Passi")
                 .font(.subheadline.weight(.medium))
         }
