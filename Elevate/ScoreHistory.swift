@@ -26,6 +26,9 @@ struct DayScores: Identifiable {
     /// true = misurata nel sonno di questa notte; false = valore giornaliero di Salute.
     var hrvFromNight = false
     var rhrFromNight = false
+    /// Salute non ha restituito il battito di questo giorno (errore della query): sforzo e stress mancano
+    /// per questo, non perché non c'era l'orologio.
+    var heartRateUnavailable = false
 
     /// Cosa manca per calcolare sonno e recupero (per spiegarlo invece di mostrare solo "—").
     var missingInputs: [String] {
@@ -62,9 +65,9 @@ final class ScoreHistory {
     private(set) var lastLoad: Date?
     var age: Int?
 
-    // DIAGNOSI TEMPORANEA (bug 3, stress dei giorni passati): esito di ogni query dell'ultimo caricamento.
-    // Si legge in Impostazioni → "Diagnosi dello storico" o in Console.app (sottosistema it.solaroli.elevate).
-    private(set) var diagnostics: [String] = []
+    /// Dati dell'ultimo caricamento: se una query fallisce si tengono questi invece di [].
+    private var lastInput: ScoreInput?
+    /// Errori delle query: in Console.app con il sottosistema it.solaroli.elevate.
     private static let log = Logger(subsystem: "it.solaroli.elevate", category: "ScoreHistory")
 
     var today: DayScores? { days.last.flatMap { Calendar.current.isDateInToday($0.date) ? $0 : nil } }
@@ -112,56 +115,40 @@ final class ScoreHistory {
         async let stepsQ = s.daily(.steps, days: n)
         async let workoutsQ = s.workouts(days: n)
         let hrStart = cal.date(byAdding: .day, value: -(n - 1), to: today)!.addingTimeInterval(-8 * 3600)
-        async let hrQ = s.heartRate(from: hrStart, to: .now, minutes: 10)
+        // a blocchi: su un anno intero la query del battito fallisce (HKError 3 sull'iPhone)
+        async let hrQ = Self.heartRateInBlocks(from: hrStart, to: .now) { a, b in try await s.heartRate(from: a, to: b, minutes: 10) }
         async let hrTodayQ = s.intradayHeartRate(on: .now, minutes: 1)
         async let hrvRawQ = s.hrvSamples(from: cal.date(byAdding: .day, value: -extra, to: today) ?? today, to: .now)
 
-        // DIAGNOSI TEMPORANEA: come prima (un errore diventa []), ma ogni esito viene annotato.
-        var notes: [String] = []
-        let started = Date.now
-        func note<T>(_ name: String, _ value: T?, count: (T) -> Int, error: Error?) -> T? {
-            let seconds = String(format: "%.1f s", Date.now.timeIntervalSince(started))
-            let line: String
-            if let error {
-                let code = (error as? HKError).map { " (HKError \($0.code.rawValue))" } ?? ""
-                line = "\(name): ERRORE\(code) \(error.localizedDescription) · \(seconds)"
-                Self.log.error("\(line, privacy: .public)")
-            } else {
-                line = "\(name): \(value.map(count) ?? 0) · \(seconds)"
-                Self.log.info("\(line, privacy: .public)")
-            }
-            notes.append(line)
-            return value
+        // un errore non deve sparire: si registra e si tengono i dati del caricamento precedente
+        let previous = lastInput
+        func failed(_ name: String, _ error: Error) {
+            Self.log.error("\(name, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }
-        var nights: [SleepNight]?, hrv: [DailyValue]?, rhr: [DailyValue]?, resp: [DailyValue]?
-        var temp: (Metric, [DailyValue])?, energy: [DailyValue]?, steps: [DailyValue]?, workouts: [HealthWorkout]?
-        var hr: [IntradayPoint]?, hrToday: [IntradayPoint]?
-        do { nights = note("notti", try await nightsQ, count: \.count, error: nil) } catch { _ = note("notti", nights, count: \.count, error: error) }
-        do { hrv = note("VFC", try await hrvQ, count: \.count, error: nil) } catch { _ = note("VFC", hrv, count: \.count, error: error) }
-        do { rhr = note("FC a riposo", try await rhrQ, count: \.count, error: nil) } catch { _ = note("FC a riposo", rhr, count: \.count, error: error) }
-        do { resp = note("respiro", try await respQ, count: \.count, error: nil) } catch { _ = note("respiro", resp, count: \.count, error: error) }
-        do { temp = note("temperatura", try await tempQ, count: \.1.count, error: nil) } catch { _ = note("temperatura", temp, count: \.1.count, error: error) }
-        do { energy = note("energia", try await energyQ, count: \.count, error: nil) } catch { _ = note("energia", energy, count: \.count, error: error) }
-        do { steps = note("passi", try await stepsQ, count: \.count, error: nil) } catch { _ = note("passi", steps, count: \.count, error: error) }
-        do { workouts = note("allenamenti", try await workoutsQ, count: \.count, error: nil) } catch { _ = note("allenamenti", workouts, count: \.count, error: error) }
-        do { hr = note("battito \(n) giorni a 10 min", try await hrQ, count: \.count, error: nil) } catch { _ = note("battito \(n) giorni a 10 min", hr, count: \.count, error: error) }
-        do { hrToday = note("battito di oggi", try await hrTodayQ, count: \.count, error: nil) } catch { _ = note("battito di oggi", hrToday, count: \.count, error: error) }
-        let hrvRaw = await hrvRawQ
-        notes.append("VFC grezza: \(hrvRaw.count)")
-        if let first = hr?.first?.date, let last = hr?.last?.date {
-            notes.append("battito dal \(first.formatted(date: .abbreviated, time: .shortened)) al \(last.formatted(date: .abbreviated, time: .shortened))")
+        let nights: [SleepNight], hrv: [DailyValue], rhr: [DailyValue], resp: [DailyValue], temp: [DailyValue]
+        let energy: [DailyValue], steps: [DailyValue], workouts: [HealthWorkout], hrToday: [IntradayPoint]
+        do { nights = try await nightsQ } catch { failed("sonno", error); nights = previous?.nights ?? [] }
+        do { hrv = try await hrvQ } catch { failed("VFC", error); hrv = previous?.hrv ?? [] }
+        do { rhr = try await rhrQ } catch { failed("FC a riposo", error); rhr = previous?.rhr ?? [] }
+        do { resp = try await respQ } catch { failed("respiro", error); resp = previous?.resp ?? [] }
+        do { temp = try await tempQ.1 } catch { failed("temperatura", error); temp = previous?.temp ?? [] }
+        do { energy = try await energyQ } catch { failed("energia", error); energy = previous?.energy ?? [] }
+        do { steps = try await stepsQ } catch { failed("passi", error); steps = previous?.steps ?? [] }
+        do { workouts = try await workoutsQ } catch { failed("allenamenti", error); workouts = previous?.workouts ?? [] }
+        do { hrToday = try await hrTodayQ } catch { failed("battito di oggi", error); hrToday = previous?.hrToday ?? [] }
+        let blocks = await hrQ
+        for (interval, error) in blocks.failures {
+            failed("battito dal \(interval.start.formatted()) al \(interval.end.formatted())", error)
         }
-        diagnostics = ["Caricamento del \(started.formatted(date: .abbreviated, time: .standard))"] + notes
+        let hr = Self.mergeHeartRate(blocks.points, failed: blocks.failures.map(\.interval), previous: previous?.hr ?? [])
 
         let input = ScoreInput(
             n: n, today: today, base: base, age: age,
-            nights: nights ?? [],
-            hrv: hrv ?? [], rhr: rhr ?? [],
-            resp: resp ?? [], temp: (temp ?? (.wristTemp, [])).1,
-            energy: energy ?? [], steps: steps ?? [],
-            workouts: workouts ?? [],
-            hr: hr ?? [], hrToday: hrToday ?? [],
-            hrvRaw: hrvRaw)
+            nights: nights, hrv: hrv, rhr: rhr, resp: resp, temp: temp,
+            energy: energy, steps: steps, workouts: workouts,
+            hr: hr.points, hrToday: hrToday,
+            hrvRaw: await hrvRawQ, hrMissingDays: hr.missingDays)
+        lastInput = input
 
         // il calcolo vero e proprio fuori dal thread dell'interfaccia
         let result = await Task.detached(priority: .userInitiated) { ScoreHistory.compute(input) }.value
@@ -177,6 +164,52 @@ final class ScoreHistory {
         let workouts: [HealthWorkout]
         let hr: [IntradayPoint], hrToday: [IntradayPoint]
         let hrvRaw: [(date: Date, value: Double)]
+        /// Giorni il cui battito Salute non ha restituito (né c'era nel caricamento precedente).
+        var hrMissingDays: Set<Date> = []
+    }
+
+    /// Giorni per blocco nella lettura del battito dello storico.
+    nonisolated static let heartRateBlockDays = 30
+
+    /// Legge il battito da `start` a `end` in blocchi di `heartRateBlockDays` giorni: un blocco che fallisce
+    /// finisce in `failures` e non svuota gli altri. I blocchi durano un multiplo di 10 minuti, quindi gli
+    /// intervalli della query restano allineati; ogni blocco tiene solo i punti che iniziano prima della sua fine.
+    static func heartRateInBlocks(from start: Date, to end: Date,
+                                  fetch: (Date, Date) async throws -> [IntradayPoint])
+        async -> (points: [IntradayPoint], failures: [(interval: DateInterval, error: Error)]) {
+        var points: [IntradayPoint] = []
+        var failures: [(interval: DateInterval, error: Error)] = []
+        var a = start
+        while a < end {
+            let b = min(a.addingTimeInterval(TimeInterval(heartRateBlockDays) * 86_400), end)
+            do {
+                points += try await fetch(a, b).filter { $0.date < b || b == end }
+            } catch {
+                failures.append((DateInterval(start: a, end: b), error))
+            }
+            a = b
+        }
+        return (points, failures)
+    }
+
+    /// Unisce il battito appena letto con quello del caricamento precedente per i blocchi falliti. I giorni
+    /// toccati da un blocco fallito che restano senza battito sono "mancanti" (l'interfaccia lo dice).
+    nonisolated static func mergeHeartRate(_ fresh: [IntradayPoint], failed: [DateInterval], previous: [IntradayPoint],
+                                           calendar: Calendar = .current) -> (points: [IntradayPoint], missingDays: Set<Date>) {
+        guard !failed.isEmpty else { return (fresh, []) }
+        let kept = previous.filter { p in failed.contains { $0.start <= p.date && p.date < $0.end } }
+        let points = (fresh + kept).sorted { $0.date < $1.date }
+        let withBeats = Set(points.map { calendar.startOfDay(for: $0.date) })
+        var missing = Set<Date>()
+        for interval in failed {
+            var d = calendar.startOfDay(for: interval.start)
+            while d < interval.end {
+                if !withBeats.contains(d) { missing.insert(d) }
+                guard let next = calendar.date(byAdding: .day, value: 1, to: d) else { break }
+                d = next
+            }
+        }
+        return (points, missing)
     }
 
     nonisolated static func compute(_ x: ScoreInput) -> [DayScores] {
@@ -232,6 +265,7 @@ final class ScoreHistory {
             d.activeEnergy = energyMap[day]; d.steps = stepsMap[day]
             d.workouts = workoutsByDay[day] ?? []
             d.heartRate = (i == 0 && !x.hrToday.isEmpty) ? x.hrToday : (hrByDay[day] ?? [])
+            d.heartRateUnavailable = d.heartRate.isEmpty && x.hrMissingDays.contains(day)
             base_.append(d)
         }
         let usedRHR = Dictionary(base_.compactMap { d in d.restingHR.map { (d.date, $0) } }, uniquingKeysWith: { a, _ in a })

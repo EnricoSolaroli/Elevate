@@ -64,6 +64,9 @@ struct HomeView: View {
         if let d = todayScores, (sleepScore == nil || recoveryScore == nil), !d.missingInputs.isEmpty {
             return "In attesa dei dati della notte: in Salute mancano ancora \(d.missingInputs.joined(separator: ", ")). Apri Google Health per sincronizzare e poi trascina giù questa schermata."
         }
+        if let d = todayScores, d.heartRateUnavailable {
+            return "Salute non ha restituito il battito di questo giorno, quindi sforzo e stress non si possono calcolare. Trascina giù questa schermata per riprovare."
+        }
         return ScoreEngine.coaching(strain: strainScore, recovery: recoveryScore, sleep: sleepScore)
     }
 
@@ -476,12 +479,6 @@ struct SettingsView: View {
                     NavigationLink("Obiettivi calorie e macro") {
                         NutritionGoalsView()
                     }
-                }
-                // DIAGNOSI TEMPORANEA (bug 3): esito delle query dell'ultimo caricamento dello storico.
-                Section("Diagnosi dello storico (temporanea)") {
-                    let lines = ScoreHistory.shared.diagnostics
-                    if lines.isEmpty { Text("Nessun caricamento ancora").foregroundStyle(Theme.textSecondary) }
-                    ForEach(lines, id: \.self) { Text($0).font(.caption.monospaced()).textSelection(.enabled) }
                 }
             }
             .scrollContentBackground(.hidden)

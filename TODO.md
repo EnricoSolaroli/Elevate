@@ -36,6 +36,15 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   passato, il dettaglio mostra comunque l'ultimo valore disponibile (con la data accanto, dal bug 2).
   Trovato correggendo il bug 2, non corretto.
 
+- **Fase 5: temperatura del polso assente in Salute.** Sul telefono la query della temperatura restituisce 0
+  valori (probabilmente Google Health non la esporta). Controllato leggendo il codice: senza valori la tessera
+  "Temp" della Home ha `value: nil` e mostra "Nessun dato", la scheda trend "Temperatura del polso" mostra
+  "Nessun dato", e nel recupero la temperatura manca (non vale 0). Da confermare sul telefono.
+- **Altri `try?` silenziosi in `HomeView.load`.** Sonno, FC a riposo, VFC, respiro, SpO₂, temperatura, energia,
+  battito di oggi, allenamenti e biomarcatori della Home trasformano ancora un errore in `[]` senza registrarlo.
+  Lo storico (bug 3) ora registra gli errori e tiene i dati precedenti; la Home no. Trovato correggendo il bug 3,
+  non corretto: da decidere se applicare la stessa regola.
+
 ## Per la fase UX
 
 - **Dividere il corpo di `WorkoutSessionView`** (circa 560 righe: `logging` ed `exerciseSection`). Non fatto

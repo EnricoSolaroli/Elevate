@@ -39,6 +39,11 @@ struct ScoreDetailView: View {
                             .font(.caption)
                             .foregroundStyle(Theme.warning)
                     }
+                    if score == nil, let d = day, d.heartRateUnavailable, kind == .strain || kind == .stress {
+                        Label("Salute non ha restituito il battito di questo giorno.", systemImage: "exclamationmark.circle")
+                            .font(.caption)
+                            .foregroundStyle(Theme.warning)
+                    }
                     keyStats
                     coaching
                     insightsButton
