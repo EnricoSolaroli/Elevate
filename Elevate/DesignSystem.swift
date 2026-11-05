@@ -312,10 +312,12 @@ struct PillButton: View {
     let title: String
     var icon: String? = nil
     var active = false
+    /// Più stretta, per far stare più pillole in una riga.
+    var compact = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { PillLabel(title: title, icon: icon, active: active) }
+        Button(action: action) { PillLabel(title: title, icon: icon, active: active, compact: compact) }
             .buttonStyle(.plain)
     }
 }
@@ -325,15 +327,16 @@ struct PillLabel: View {
     let title: String
     var icon: String? = nil
     var active = false
+    var compact = false
 
     var body: some View {
         HStack(spacing: 5) {
             if let icon { Image(systemName: icon).font(.system(size: 11, weight: .semibold)) }
-            Text(title).textCase(.uppercase).font(.numeric(12, weight: active ? .semibold : .medium))
+            Text(title).textCase(.uppercase).font(.numeric(compact ? 11 : 12, weight: active ? .semibold : .medium))
         }
         .lineLimit(1)
         .foregroundStyle(active ? Color.white : Theme.textSecondary)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, compact ? 8 : 12)
         .frame(minHeight: 34)
         .background(active ? Theme.brand : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {

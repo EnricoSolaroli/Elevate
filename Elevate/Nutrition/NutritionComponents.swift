@@ -143,41 +143,51 @@ struct ProgressBar: View {
 /// Riga di un alimento nelle liste (ricerca, recenti, preferiti).
 struct FoodRow: View {
     let name: String
+    /// Marca e quantità.
     let subtitle: String
-    let kcal: Double
+    /// Valori della quantità mostrata.
+    let nutrients: Nutrients
     let added: Bool
     let onTap: () -> Void
     let onAdd: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Button(action: onTap) {
-                HStack {
+                HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white)
+                            .font(.system(size: 15))
+                            .foregroundStyle(Theme.text)
                             .lineLimit(2)
-                        Text(subtitle)
-                            .font(.caption)
+                        Text([subtitle, "C \(Int(nutrients.carbs.rounded())) P \(Int(nutrients.protein.rounded())) G \(Int(nutrients.fat.rounded()))"]
+                                .filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(.numeric(11, weight: .regular))
                             .foregroundStyle(Theme.textSecondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 8)
-                    Text("\(kcalText(kcal)) kcal")
-                        .font(.subheadline)
-                        .fontDesign(.monospaced)
-                        .foregroundStyle(.white)
+                    Text(kcalText(nutrients.kcal))
+                        .font(.numeric(15, weight: .regular))
+                        .foregroundStyle(Theme.text)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
             Button(action: onAdd) {
-                Image(systemName: added ? "checkmark.circle.fill" : "plus.circle")
-                    .font(.title2)
-                    .foregroundStyle(NutritionColors.calories)
-                    .frame(width: 44, height: 44)
+                Group {
+                    if added {
+                        Image(systemName: "checkmark").foregroundStyle(Theme.blueLight)
+                    } else {
+                        Image(systemName: "plus").foregroundStyle(Theme.blueLight)
+                            .frame(width: 32, height: 32)
+                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+                    }
+                }
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(added ? "Aggiunto" : "Aggiungi \(name)")

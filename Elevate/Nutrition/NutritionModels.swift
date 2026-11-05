@@ -26,15 +26,6 @@ enum Meal: Int, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var prompt: String {
-        switch self {
-        case .breakfast: return "Cosa hai mangiato a colazione?"
-        case .lunch: return "Cosa hai mangiato a pranzo?"
-        case .dinner: return "Cosa hai mangiato a cena?"
-        case .snacks: return "Cosa hai mangiato come spuntino?"
-        }
-    }
-
     /// Ora usata per registrare in Salute gli alimenti di giorni passati.
     var typicalHour: Int {
         switch self {

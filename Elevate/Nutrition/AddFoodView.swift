@@ -1,7 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Aggiunta alimenti a un pasto: ricerca, codice a barre, recenti, preferiti, frequenti.
+/// Aggiunta alimenti a un pasto (design/N-Aggiungi.html): ricerca con il codice a barre nel campo,
+/// filtri Recenti/Preferiti/Frequenti/Base e "+ Crea", un + per risultato che diventa ✓.
 struct AddFoodView: View {
     let day: Date
     @State private var meal: Meal
@@ -9,6 +10,9 @@ struct AddFoodView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query private var foods: [Food]
+    /// Voci del giorno: quelle nate mentre la schermata è aperta fanno il riepilogo nel titolo.
+    @Query private var dayEntries: [FoodEntry]
+    @State private var entriesAtOpen: Set<PersistentIdentifier>?
 
     enum LocalFilter: String, CaseIterable, Identifiable {
         case recent = "Recenti", favorites = "Preferiti", frequent = "Frequenti", base = "Base"
@@ -30,55 +34,46 @@ struct AddFoodView: View {
     @State private var notFoundCode: String?
     @State private var customBarcode: String?
     @State private var showCustom = false
-    @FocusState private var searchFocused: Bool
 
     init(day: Date, meal: Meal) {
         self.day = day
         _meal = State(initialValue: meal)
+        let d = Calendar.current.startOfDay(for: day)
+        _dayEntries = Query(filter: #Predicate<FoodEntry> { $0.day == d })
+    }
+
+    /// Voci aggiunte da quando la schermata è aperta (in qualsiasi pasto).
+    private var addedEntries: [FoodEntry] {
+        guard let entriesAtOpen else { return [] }
+        return dayEntries.filter { !entriesAtOpen.contains($0.persistentModelID) }
     }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
-                    VStack(spacing: 16) {
-                        actions
+                    VStack(spacing: 12) {
                         searchField
+                        filterChips
                         if trimmedQuery.isEmpty {
-                            filterPicker
                             localList
                         } else {
                             searchResults
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.bottom, 100)
+                    .padding(.top, 8)
+                    .padding(.bottom, 24)
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
             .background(Theme.background)
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    dismiss()
-                } label: {
-                    Text("Fine")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Theme.brand, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .padding(.horizontal)
-                .padding(.bottom, 8)
+            .onAppear {
+                if entriesAtOpen == nil { entriesAtOpen = Set(dayEntries.map(\.persistentModelID)) }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("\(addedCount)")
-                        .font(.subheadline.weight(.bold))
-                        .fontDesign(.monospaced)
-                        .foregroundStyle(NutritionColors.calories)
-                        .frame(width: 34, height: 34)
-                        .overlay(Circle().stroke(NutritionColors.calories, lineWidth: 2))
-                        .accessibilityLabel("\(addedCount) alimenti aggiunti")
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Chiudi") { dismiss() }
                 }
                 ToolbarItem(placement: .principal) {
                     Menu {
@@ -86,12 +81,13 @@ struct AddFoodView: View {
                             ForEach(Meal.allCases) { Text($0.title).tag($0) }
                         }
                     } label: {
-                        HStack(spacing: 4) {
-                            Text(meal.title).font(.headline)
-                            Image(systemName: "chevron.down").font(.caption.weight(.bold))
+                        VStack(spacing: 1) {
+                            Text("\(meal.title) ▾").font(.headline).foregroundStyle(Theme.text)
+                            Text(addedSummary).font(.numeric(11, weight: .regular))
+                                .foregroundStyle(addedEntries.isEmpty ? Theme.textSecondary : Theme.blueLight)
                         }
-                        .foregroundStyle(.white)
                     }
+                    .accessibilityLabel("Pasto: \(meal.title). \(addedSummary)")
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -138,43 +134,22 @@ struct AddFoodView: View {
 
     // MARK: Parti della schermata
 
-    private var actions: some View {
-        HStack(spacing: 12) {
-            actionTile("Ricerca", "magnifyingglass", selected: true) { searchFocused = true }
-            actionTile("Codice a barre", "barcode.viewfinder", selected: false) { showScanner = true }
-            actionTile("Crea", "square.and.pencil", selected: false) {
-                customBarcode = nil
-                showCustom = true
-            }
+    /// "+ 2 aggiunti · 340 kcal", oppure il giorno se non hai ancora aggiunto niente.
+    private var addedSummary: String {
+        let added = addedEntries
+        guard !added.isEmpty else {
+            let cal = Calendar.current
+            let weekday = day.formatted(.dateTime.weekday(.abbreviated)).uppercased()
+            return String(format: "%@ %02d.%02d", weekday, cal.component(.day, from: day), cal.component(.month, from: day))
         }
-        .padding(.top, 8)
-    }
-
-    private func actionTile(_ title: String, _ icon: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .frame(maxWidth: .infinity, minHeight: 64)
-                    .panelBackground(radius: 16)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(selected ? NutritionColors.calories : .clear, lineWidth: 2)
-                    )
-                Text(title)
-                    .font(.caption)
-                    .foregroundStyle(Theme.textSecondary)
-            }
-            .foregroundStyle(.white)
-        }
-        .buttonStyle(.plain)
+        let kcal = added.map(\.nutrients.kcal).reduce(0, +)
+        return "+ \(added.count) \(added.count == 1 ? "aggiunto" : "aggiunti") · \(kcalText(kcal)) kcal"
     }
 
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").foregroundStyle(Theme.textSecondary)
-            TextField(meal.prompt, text: $query)
-                .focused($searchFocused)
+            TextField("Cerca un alimento o una marca", text: $query)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
                 .onSubmit { Task { await runSearch() } }
@@ -189,17 +164,36 @@ struct AddFoodView: View {
                 }
                 .accessibilityLabel("Cancella ricerca")
             }
+            Button { showScanner = true } label: {
+                Image(systemName: "barcode.viewfinder").font(.system(size: 18)).foregroundStyle(Theme.blueLight)
+                    .frame(width: 36, height: 36)
+            }
+            .accessibilityLabel("Scansiona il codice a barre")
         }
-        .padding(.horizontal, 14)
+        .padding(.leading, 14)
+        .padding(.trailing, 6)
         .frame(minHeight: 48)
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(NutritionColors.calories, lineWidth: 1.5))
+        .panelBackground(radius: 12)
     }
 
-    private var filterPicker: some View {
-        Picker("Filtro", selection: $filter) {
-            ForEach(LocalFilter.allCases) { Text($0.rawValue).tag($0) }
+    /// Recenti · Preferiti · Frequenti · Base · + Crea. Mentre cerchi i filtri non contano e restano spenti.
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(LocalFilter.allCases) { f in
+                    PillButton(title: f.rawValue, active: trimmedQuery.isEmpty && filter == f, compact: true) {
+                        filter = f
+                        query = ""
+                    }
+                    .accessibilityLabel(f == .base ? "Alimenti base" : f.rawValue)
+                }
+                PillButton(title: "+ Crea", compact: true) {
+                    customBarcode = nil
+                    showCustom = true
+                }
+                .accessibilityLabel("Crea alimento")
+            }
         }
-        .pickerStyle(.segmented)
     }
 
     private var localFoods: [Food] {
@@ -229,13 +223,19 @@ struct AddFoodView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 120)
         } else {
-            VStack(spacing: 4) {
-                ForEach(list) { food in
-                    localRow(food)
-                    Divider().overlay(Theme.separator)
-                }
+            foodList(list) { localRow($0) }
+        }
+    }
+
+    /// Elenco in un pannello, con i separatori tra le righe.
+    private func foodList<Item: Identifiable, Row: View>(_ items: [Item], @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                if i > 0 { Divider().overlay(Theme.separator) }
+                row(item).padding(.horizontal, 12).padding(.vertical, 4)
             }
         }
+        .panelBackground()
     }
 
     private var emptyText: String {
@@ -254,7 +254,7 @@ struct AddFoodView: View {
         return FoodRow(
             name: food.name,
             subtitle: subtitle,
-            kcal: food.per100.scaled(toGrams: grams).kcal,
+            nutrients: food.per100.scaled(toGrams: grams),
             added: addedKeys.contains(food.key),
             onTap: { detailFood = food },
             onAdd: { quickAdd(food) }
@@ -271,21 +271,11 @@ struct AddFoodView: View {
 
         if !mine.isEmpty {
             sectionHeader("I tuoi alimenti")
-            VStack(spacing: 4) {
-                ForEach(mine) { food in
-                    localRow(food)
-                    Divider().overlay(Theme.separator)
-                }
-            }
+            foodList(mine) { localRow($0) }
         }
         if !base.isEmpty {
             sectionHeader("Alimenti base")
-            VStack(spacing: 4) {
-                ForEach(Array(base)) { item in
-                    baseRow(item)
-                    Divider().overlay(Theme.separator)
-                }
-            }
+            foodList(Array(base)) { baseRow($0) }
         }
 
         sectionHeader("Prodotti confezionati · Open Food Facts")
@@ -307,13 +297,8 @@ struct AddFoodView: View {
                 .font(.subheadline)
                 .foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 80)
-        } else {
-            VStack(spacing: 4) {
-                ForEach(results) { product in
-                    offRow(product)
-                    Divider().overlay(Theme.separator)
-                }
-            }
+        } else if !results.isEmpty {
+            foodList(results) { offRow($0) }
         }
     }
 
@@ -322,10 +307,10 @@ struct AddFoodView: View {
         VStack(spacing: 10) {
             ForEach(BaseFoodDatabase.categories, id: \.self) { category in
                 DisclosureGroup {
-                    VStack(spacing: 4) {
-                        ForEach(BaseFoodDatabase.foods(in: category)) { item in
-                            baseRow(item)
-                            Divider().overlay(Theme.separator)
+                    VStack(spacing: 0) {
+                        ForEach(Array(BaseFoodDatabase.foods(in: category).enumerated()), id: \.element.id) { i, item in
+                            if i > 0 { Divider().overlay(Theme.separator) }
+                            baseRow(item).padding(.vertical, 4)
                         }
                     }
                     .padding(.top, 6)
@@ -350,7 +335,7 @@ struct AddFoodView: View {
         return FoodRow(
             name: item.name,
             subtitle: portionLabel(grams: grams, servingGrams: item.servingGrams, servingName: item.servingName),
-            kcal: item.per100.scaled(toGrams: grams).kcal,
+            nutrients: item.per100.scaled(toGrams: grams),
             added: addedKeys.contains(item.id),
             onTap: { detailFood = Diary.upsert(item, context: context) },
             onAdd: { quickAdd(Diary.upsert(item, context: context)) }
@@ -371,7 +356,7 @@ struct AddFoodView: View {
         return FoodRow(
             name: product.name,
             subtitle: subtitle,
-            kcal: product.per100.scaled(toGrams: grams).kcal,
+            nutrients: product.per100.scaled(toGrams: grams),
             added: addedKeys.contains("off:\(product.code)"),
             onTap: { detailFood = Diary.upsert(product, context: context) },
             onAdd: { quickAdd(Diary.upsert(product, context: context)) }
