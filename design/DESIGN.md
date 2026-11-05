@@ -16,7 +16,7 @@ Se un mockup non mostra qualcosa che l'app ha, quella cosa resta e prende lo sti
 | Ruolo | Hex | Uso |
 |---|---|---|
 | Sfondo | #0A0C10 | fondo di tutte le schermate |
-| Pannello | #12151B | schede, righe, barra in basso |
+| Pannello | #12151B | schede, righe |
 | Bordo/traccia | #232833 | bordi da 1 pt, tracce di anelli e barre |
 | Tacche | #3A4150 | tacche degli anelli, fascia "normale" |
 | Testo | #EEF1F6 | testo principale |
@@ -41,7 +41,7 @@ I punteggi si distinguono per luminosità dentro la famiglia del blu (accessibil
 - **Barra lineare**: traccia #232833, riempimento bianco o brand, angoli quasi squadrati.
 - **Tessera valore**: etichetta maiuscola piccola, valore monospaziato grande, giudizio sotto ("● norma", "▲ più alta" in #6E8FFF).
 - **Pillola/chip**: angoli 8, attiva = fondo brand + testo bianco, inattiva = bordo #232833 + testo secondario.
-- **Barra in basso**: 4 schede **Home · Nutrizione · Allenamento · Biologia** (come oggi), pannello con angoli 14, scheda attiva = fondo brand. Nell'app usare le icone attuali con le etichette; nei mockup c'è solo testo.
+- **Barra in basso**: la TabView di sistema con 4 schede **Home · Nutrizione · Allenamento · Biologia**, icone attuali con le etichette, scheda attiva nel colore brand (tint). Non una barra personalizzata: tastiera, fogli e schermate spinte restano gestiti dal sistema. Nei mockup c'è solo testo.
 
 ## Home (B4)
 Ordine e contenuto di oggi, in forma compatta:

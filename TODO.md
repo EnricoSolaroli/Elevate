@@ -46,8 +46,6 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   non corretto: da decidere se applicare la stessa regola.
 - **Titolo "Fitness" nella scheda "Allenamento".** La barra in basso dice "Allenamento", ma la schermata ha
   ancora il titolo grande "Fitness". Visto sul simulatore rifacendo la barra, non cambiato.
-- **`design/DESIGN.md` descrive ancora la barra personalizzata** (pannello con angoli 14, scheda attiva su fondo
-  brand). L'app ora usa la TabView di sistema: aggiornare la specifica se la scelta resta.
 
 ## Per la fase UX
 
