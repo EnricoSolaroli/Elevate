@@ -6,6 +6,7 @@ struct DayTypesView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \CalorieDayType.order) private var types: [CalorieDayType]
     @State private var editing: CalorieDayType?
+    private var splitReader = MealSplitReader()
 
     var body: some View {
         List {
@@ -45,8 +46,14 @@ struct DayTypesView: View {
                     }
                 }
                 .onDelete { offsets in
-                    for i in offsets { context.delete(types[i]) }
+                    // le quote dei pasti del tipo eliminato non servono più
+                    var byType = splitReader.byType
+                    for i in offsets {
+                        byType[types[i].id.uuidString] = nil
+                        context.delete(types[i])
+                    }
                     try? context.save()
+                    splitReader.save(general: splitReader.general, byType: byType)
                 }
                 Button {
                     let t = CalorieDayType(name: "Nuovo tipo", kcal: 2200, proteinG: 150, fatG: 70,
@@ -85,6 +92,14 @@ struct DayTypeEditor: View {
     let allTypes: [CalorieDayType]
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    private var splitReader = MealSplitReader()
+    private var goalsReader = GoalsReader()
+    @State private var editingSplit = false
+
+    init(type: CalorieDayType, allTypes: [CalorieDayType]) {
+        self.type = type
+        self.allTypes = allTypes
+    }
 
     var body: some View {
         NavigationStack {
@@ -105,6 +120,16 @@ struct DayTypeEditor: View {
                     Text("I carboidrati si calcolano da soli con le calorie che restano (proteine e carboidrati 4 kcal/g, grassi 9 kcal/g).")
                 }
                 Section {
+                    Button {
+                        editingSplit = true
+                    } label: {
+                        LabeledContent("Quote dei pasti",
+                                       value: splitReader.byType[type.id.uuidString] == nil ? "Come l'obiettivo fisso" : "Proprie")
+                    }
+                } footer: {
+                    Text("Quanta parte dell'obiettivo spetta a colazione, pranzo, cena e spuntini in questo tipo di giornata.")
+                }
+                Section {
                     Toggle("Predefinito", isOn: Binding(
                         get: { type.isDefault },
                         set: { on in
@@ -121,6 +146,13 @@ struct DayTypeEditor: View {
             .navigationTitle(type.name)
             .navigationBarTitleDisplayMode(.inline)
             .keyboardDoneButton()
+            .sheet(isPresented: $editingSplit) {
+                MealSplitEditor(targets: MealSplitTarget.all(fixed: goalsReader.goals, types: allTypes),
+                                selection: type.id.uuidString,
+                                general: splitReader.general, byType: splitReader.byType) { general, byType in
+                    splitReader.save(general: general, byType: byType)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fatto") {

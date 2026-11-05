@@ -21,8 +21,21 @@ struct GoalsReader: DynamicProperty {
 /// Quote dei pasti salvate. Se mancano o non si leggono valgono quelle standard.
 struct MealSplitReader: DynamicProperty {
     @AppStorage(AppSettings.mealSplit) var json: String
+    @AppStorage(AppSettings.mealSplitsByType) var byTypeJSON: String
 
-    var split: MealSplit { MealSplitStore.decode(json) ?? .standard }
+    /// Quote dell'obiettivo fisso.
+    var general: MealSplit { MealSplitStore.decode(json) ?? .standard }
+    var byType: [String: MealSplit] { MealSplitStore.decodeByType(byTypeJSON) }
+
+    /// Quote valide nel giorno con questo tipo (nil = nessun tipo, obiettivo fisso).
+    func split(for type: CalorieDayType?) -> MealSplit {
+        MealSplit.resolve(typeID: type?.id.uuidString, byType: byType, general: general)
+    }
+
+    func save(general: MealSplit, byType: [String: MealSplit]) {
+        json = MealSplitStore.encode(general)
+        byTypeJSON = MealSplitStore.encodeByType(byType)
+    }
 }
 
 enum NutritionColors {

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Obiettivi alimentari: calorie + percentuali, oppure grammi dei macro (calorie calcolate).
 struct NutritionGoalsView: View {
@@ -12,6 +13,7 @@ struct NutritionGoalsView: View {
     @AppStorage(AppSettings.fatGrams) private var fatG: Double
     private var splitReader = MealSplitReader()
     @State private var editingSplit = false
+    @Query(sort: \CalorieDayType.order) private var dayTypes: [CalorieDayType]
 
     private var goals: NutritionGoals {
         mode == "grams"
@@ -83,7 +85,7 @@ struct NutritionGoalsView: View {
             }
 
             Section {
-                let split = splitReader.split
+                let split = splitReader.general
                 ForEach(Meal.allCases) { meal in
                     LabeledContent(meal.title, value: "\(Int(split.kcalPercent(meal, of: goals).rounded()))% · \(Int(split.target(for: meal, of: goals).kcal.rounded())) kcal")
                 }
@@ -91,8 +93,10 @@ struct NutritionGoalsView: View {
             } header: {
                 Text("Quote dei pasti")
             } footer: {
-                Text(splitReader.split.proportional ? "Ogni pasto ha la stessa ripartizione dei macro della giornata."
-                                                    : "Carboidrati, proteine e grassi scelti pasto per pasto.")
+                let own = dayTypes.filter { splitReader.byType[$0.id.uuidString] != nil }.map(\.name)
+                Text((splitReader.general.proportional ? "Ogni pasto ha la stessa ripartizione dei macro della giornata."
+                                                       : "Carboidrati, proteine e grassi scelti pasto per pasto.")
+                     + (own.isEmpty ? "" : " Con quote proprie: \(own.joined(separator: ", "))."))
             }
         }
         .scrollContentBackground(.hidden)
@@ -101,8 +105,9 @@ struct NutritionGoalsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .keyboardDoneButton()
         .sheet(isPresented: $editingSplit) {
-            MealSplitEditor(day: goals, goalName: "Obiettivo fisso · \(Int(goals.kcal.rounded()))", split: splitReader.split) { split in
-                splitReader.json = MealSplitStore.encode(split)
+            MealSplitEditor(targets: MealSplitTarget.all(fixed: goals, types: dayTypes), selection: "",
+                            general: splitReader.general, byType: splitReader.byType) { general, byType in
+                splitReader.save(general: general, byType: byType)
             }
         }
     }

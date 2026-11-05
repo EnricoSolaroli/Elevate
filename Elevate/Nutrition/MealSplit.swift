@@ -170,6 +170,14 @@ struct MealSplit: Equatable, Codable {
     }
 }
 
+extension MealSplit {
+    /// Quote valide per un tipo di giornata: le sue se ne ha, altrimenti quelle dell'obiettivo fisso.
+    /// Le quote di un tipo che non esiste più restano nel dizionario ma non vengono mai scelte.
+    static func resolve(typeID: String?, byType: [String: MealSplit], general: MealSplit) -> MealSplit {
+        typeID.flatMap { byType[$0] } ?? general
+    }
+}
+
 // MARK: - Salvataggio (JSON in AppSettings)
 
 enum MealSplitStore {
@@ -181,6 +189,17 @@ enum MealSplitStore {
 
     static func encode(_ split: MealSplit) -> String {
         guard let data = try? JSONEncoder().encode(split) else { return "" }
+        return String(data: data, encoding: .utf8) ?? ""
+    }
+
+    /// Quote per tipo di giornata (chiave: id del tipo). Vuoto o illeggibile = nessun tipo con quote proprie.
+    static func decodeByType(_ json: String) -> [String: MealSplit] {
+        guard !json.isEmpty, let data = json.data(using: .utf8) else { return [:] }
+        return (try? JSONDecoder().decode([String: MealSplit].self, from: data)) ?? [:]
+    }
+
+    static func encodeByType(_ splits: [String: MealSplit]) -> String {
+        guard !splits.isEmpty, let data = try? JSONEncoder().encode(splits) else { return "" }
         return String(data: data, encoding: .utf8) ?? ""
     }
 }

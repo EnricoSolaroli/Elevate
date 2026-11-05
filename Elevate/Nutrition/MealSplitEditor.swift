@@ -1,70 +1,93 @@
 import SwiftUI
 
-/// "Quote dei pasti" (design/N-Distribuzione.html): quota di ogni pasto in percentuale o in grammi,
-/// con kcal e C/P/G calcolati. Salva resta disattivato finché i totali non tornano.
+/// Obiettivo di cui si modificano le quote: l'obiettivo fisso (id "") o un tipo di giornata.
+struct MealSplitTarget: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let goals: NutritionGoals
+
+    static func == (a: Self, b: Self) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+
+    /// Obiettivo fisso seguito dai tipi di giornata, nell'ordine dei tipi.
+    static func all(fixed: NutritionGoals, types: [CalorieDayType]) -> [MealSplitTarget] {
+        [MealSplitTarget(id: "", name: "Obiettivo fisso", goals: fixed)]
+            + types.map { MealSplitTarget(id: $0.id.uuidString, name: $0.name, goals: $0.goals) }
+    }
+}
+
+/// "Quote dei pasti" (design/N-Distribuzione.html): per l'obiettivo fisso o un tipo di giornata, quota di ogni
+/// pasto in percentuale o in grammi, con kcal e C/P/G calcolati. Salva resta disattivato finché i totali non tornano.
 struct MealSplitEditor: View {
-    /// Obiettivo del giorno a cui si riferiscono le quote (per grammi e kcal).
-    let day: NutritionGoals
-    /// Es. "Obiettivo fisso · 2000 kcal".
-    let goalName: String
-    @State var split: MealSplit
-    let onSave: (MealSplit) -> Void
+    /// Obiettivo fisso (id "") seguito dai tipi di giornata.
+    let targets: [MealSplitTarget]
+    @State var selection: String
+    @State var general: MealSplit
+    /// Tipi con quote proprie; gli altri usano quelle dell'obiettivo fisso.
+    @State var byType: [String: MealSplit]
+    let onSave: (MealSplit, [String: MealSplit]) -> Void
     @Environment(\.dismiss) private var dismiss
+
+    private var target: MealSplitTarget { targets.first { $0.id == selection } ?? targets[0] }
+    private var day: NutritionGoals { target.goals }
+    /// Il tipo scelto usa le quote dell'obiettivo fisso: si vedono ma non si modificano qui.
+    private var inherits: Bool { !selection.isEmpty && byType[selection] == nil }
+
+    private var split: Binding<MealSplit> {
+        Binding(get: { selection.isEmpty ? general : byType[selection] ?? general },
+                set: { if selection.isEmpty { general = $0 } else if byType[selection] != nil { byType[selection] = $0 } })
+    }
+
+    /// Obiettivi le cui quote non tornano (impediscono di salvare).
+    private var incomplete: [MealSplitTarget] {
+        targets.filter { t in
+            if t.id.isEmpty { return !general.isComplete(of: t.goals) }
+            return byType[t.id].map { !$0.isComplete(of: t.goals) } ?? false
+        }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Obiettivo").font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
-                        Spacer()
-                        Text(goalName.uppercased()).font(.numeric(13, weight: .semibold))
-                    }
-                    .panel(padding: 12, radius: 12)
+                    targetPicker
 
-                    Picker("Unità", selection: $split.showsAmounts) {
-                        Text("Percentuali").tag(false)
-                        Text("Grammi").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-
-                    MealSplitTable(split: $split, day: day)
-
-                    MealSplitTotals(split: $split, day: day, columns: split.proportional ? [.kcal] : SplitColumn.macros)
-
-                    VStack(spacing: 0) {
-                        Toggle(isOn: Binding(get: { split.proportional },
-                                             set: { split.setProportional($0, of: day) })) {
+                    if !selection.isEmpty {
+                        Toggle(isOn: Binding(get: { inherits },
+                                             set: { byType[selection] = $0 ? nil : general })) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Macro in proporzione").font(.system(size: 14))
-                                Text("ogni pasto ha la stessa ripartizione della giornata")
+                                Text("Come l'obiettivo fisso").font(.system(size: 14))
+                                Text("usa le stesse quote; spegni per sceglierne di diverse per questo tipo")
                                     .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                             }
                         }
                         .tint(Theme.brand)
-                        .padding(14)
-                        Divider().overlay(Theme.border)
-                        NavigationLink {
-                            MealMacroGrid(split: $split, day: day)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Personalizza i macro per pasto").font(.system(size: 14))
-                                        .foregroundStyle(split.proportional ? Theme.textSecondary : Theme.text)
-                                    Text(split.proportional
-                                         ? "spegni \"Macro in proporzione\" per scegliere C/P/G di ogni pasto"
-                                         : "es. più proteine a cena, più carboidrati prima dell'allenamento")
-                                        .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right").font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
-                            }
-                            .padding(14)
-                        }
-                        .disabled(split.proportional)
+                        .panel(padding: 14)
                     }
-                    .panelBackground()
+
+                    Group {
+                        Picker("Unità", selection: split.showsAmounts) {
+                            Text("Percentuali").tag(false)
+                            Text("Grammi").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+
+                        MealSplitTable(split: split, day: day)
+
+                        MealSplitTotals(split: split, day: day,
+                                        columns: split.wrappedValue.proportional ? [.kcal] : SplitColumn.macros)
+
+                        macroOptions
+                    }
+                    .disabled(inherits)
+                    .opacity(inherits ? 0.6 : 1)
+
+                    let others = incomplete.filter { $0.id != selection }
+                    if !others.isEmpty {
+                        Text("Le quote di \(others.map(\.name).joined(separator: ", ")) non tornano: correggile per salvare.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.coral)
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -79,13 +102,70 @@ struct MealSplitEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salva") {
-                        onSave(split)
+                        onSave(general, byType)
                         dismiss()
                     }
-                    .disabled(!split.isComplete(of: day))
+                    .disabled(!incomplete.isEmpty)
                 }
             }
         }
+    }
+
+    private var targetPicker: some View {
+        HStack {
+            Text("Tipo di giornata").font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
+            Spacer()
+            if targets.count > 1 {
+                Menu {
+                    Picker("Tipo di giornata", selection: $selection) {
+                        ForEach(targets) { t in Text(label(t)).tag(t.id) }
+                    }
+                } label: {
+                    Text("\(label(target).uppercased()) ▾").font(.numeric(13, weight: .semibold)).foregroundStyle(Theme.text)
+                }
+            } else {
+                Text(label(target).uppercased()).font(.numeric(13, weight: .semibold))
+            }
+        }
+        .panel(padding: 12, radius: 12)
+    }
+
+    private func label(_ t: MealSplitTarget) -> String { "\(t.name) · \(Int(t.goals.kcal.rounded()))" }
+
+    private var macroOptions: some View {
+        VStack(spacing: 0) {
+            Toggle(isOn: Binding(get: { split.wrappedValue.proportional },
+                                 set: { split.wrappedValue.setProportional($0, of: day) })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Macro in proporzione").font(.system(size: 14))
+                    Text("ogni pasto ha la stessa ripartizione della giornata")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+            .tint(Theme.brand)
+            .padding(14)
+            Divider().overlay(Theme.border)
+            NavigationLink {
+                MealMacroGrid(split: split, day: day)
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Personalizza i macro per pasto").font(.system(size: 14))
+                            .foregroundStyle(split.wrappedValue.proportional ? Theme.textSecondary : Theme.text)
+                        Text(split.wrappedValue.proportional
+                             ? "spegni \"Macro in proporzione\" per scegliere C/P/G di ogni pasto"
+                             : "es. più proteine a cena, più carboidrati prima dell'allenamento")
+                            .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
+                }
+                .padding(14)
+            }
+            .disabled(split.wrappedValue.proportional)
+        }
+        .panelBackground()
     }
 }
 

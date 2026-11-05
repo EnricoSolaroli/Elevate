@@ -166,4 +166,36 @@ struct MealSplitTests {
     func missingOrCorruptSplitIsNil(json: String) {
         #expect(MealSplitStore.decode(json) == nil)
     }
+
+    // MARK: Quote per tipo di giornata
+
+    @Test func typeWithOwnSplitUsesIt() {
+        let byType = ["A": custom]
+        #expect(MealSplit.resolve(typeID: "A", byType: byType, general: .standard) == custom)
+    }
+
+    @Test func typeWithoutOwnSplitUsesTheGeneralOne() {
+        var general = MealSplit.standard
+        general.setValue(35, .lunch, .kcal); general.setValue(30, .dinner, .kcal)
+        let byType = ["A": custom]
+        #expect(MealSplit.resolve(typeID: "B", byType: byType, general: general) == general)
+        #expect(MealSplit.resolve(typeID: nil, byType: byType, general: general) == general)
+    }
+
+    @Test func splitOfADeletedTypeIsNeverChosen() {
+        // "Vecchio" non esiste più fra i tipi: nessun giorno lo risolve, quindi vale l'obiettivo fisso
+        let byType = ["Vecchio": custom]
+        #expect(MealSplit.resolve(typeID: nil, byType: byType, general: .standard) == .standard)
+    }
+
+    @Test func splitsByTypeReadBackTheSame() {
+        let byType = ["A": custom, "B": MealSplit.standard]
+        #expect(MealSplitStore.decodeByType(MealSplitStore.encodeByType(byType)) == byType)
+        #expect(MealSplitStore.encodeByType([:]) == "")
+    }
+
+    @Test(arguments: ["", "[", "{\"A\": 3}"])
+    func missingOrCorruptSplitsByTypeAreEmpty(json: String) {
+        #expect(MealSplitStore.decodeByType(json).isEmpty)
+    }
 }

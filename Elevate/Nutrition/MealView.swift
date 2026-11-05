@@ -26,9 +26,10 @@ struct MealView: View {
     }
 
     var body: some View {
-        let goals = GoalResolver.resolve(date: day, types: dayTypes, logs: dayLogs, programs: programs,
-                                         fallback: goalsReader.goals).goals
-        let target = splitReader.split.target(for: meal, of: goals)
+        let resolved = GoalResolver.resolve(date: day, types: dayTypes, logs: dayLogs, programs: programs,
+                                            fallback: goalsReader.goals)
+        let goals = resolved.goals
+        let target = splitReader.split(for: resolved.type).target(for: meal, of: goals)
         let totals = entries.totals
         List {
             Section {
