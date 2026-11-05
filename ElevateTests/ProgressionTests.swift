@@ -204,3 +204,15 @@ struct TrendTests {
         #expect(Progression.trend(now: 45, before: 46, history: [50, 50, 46, 45]) == .regression(1))
     }
 }
+
+@Suite("Stato di una serie nel grafico")
+struct SeriesStatusTests {
+    @Test func statuses() {
+        #expect(Progression.seriesStatus([]) == "Pochi dati")
+        #expect(Progression.seriesStatus([27, 27.6]) == "Pochi dati")
+        #expect(Progression.seriesStatus([30, 31, 32]) == "In crescita")
+        #expect(Progression.seriesStatus([30, 30.1, 30.2]) == "Stabile")
+        #expect(Progression.seriesStatus([32, 33, 31.5]) == "In calo")
+        #expect(Progression.seriesStatus([30, 30, 30, 28, 28]) == "Regressione")
+    }
+}

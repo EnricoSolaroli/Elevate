@@ -87,6 +87,17 @@ enum Progression {
         return isRegressing(history) ? .regression(-diff) : .dip(-diff)
     }
 
+    /// Stato di una serie nel grafico dei progressi: pochi dati (meno di 3 sessioni), regressione, oppure
+    /// la direzione dal primo all'ultimo valore (oltre ±1% = in crescita / in calo, altrimenti stabile).
+    static func seriesStatus(_ history: [Double]) -> String {
+        guard history.count >= 3, let first = history.first, let last = history.last, first > 0 else { return "Pochi dati" }
+        if isRegressing(history) { return "Regressione" }
+        let change = (last - first) / first
+        if change > 0.01 { return "In crescita" }
+        if change < -0.01 { return "In calo" }
+        return "Stabile"
+    }
+
     /// Valore centrale (media dei due centrali se sono pari); nil se non ci sono valori.
     static func median<C: Collection<Double>>(_ values: C) -> Double? {
         let sorted = values.sorted()

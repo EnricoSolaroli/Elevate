@@ -349,6 +349,25 @@ struct ExerciseProgressView: View {
     @State private var selected: Date?
     /// Periodo dei grafici (lo storico sotto resta completo). Parte da tutto, come prima.
     @State private var range: RangeOption = .all
+    @Query private var stations: [Station]
+
+    // MARK: Serie per postazione
+
+    private func seriesName(_ stationID: String) -> String {
+        stationID.isEmpty ? "Senza postazione" : (stations.first { $0.id.uuidString == stationID }?.name ?? "Postazione")
+    }
+
+    /// Serie nell'ordine in cui compaiono; con più di una il grafico le distingue per colore e tratto.
+    private func seriesKeys(_ data: [ExercisePoint]) -> [String] {
+        var seen: [String] = []
+        for p in data where !seen.contains(p.series) { seen.append(p.series) }
+        return seen
+    }
+
+    private static let seriesColors: [Color] = [Theme.blueLight, Theme.text, Theme.azure, Theme.brand]
+    private func seriesColor(_ i: Int) -> Color { Self.seriesColors[i % Self.seriesColors.count] }
+    /// Tratteggio per le serie in posizione dispari: si distinguono anche senza vedere i colori.
+    private func seriesDash(_ i: Int) -> [CGFloat] { i.isMultiple(of: 2) ? [] : [5, 4] }
 
     private var points: [ExercisePoint] {
         sessions.flatMap { s -> [ExercisePoint] in
@@ -416,20 +435,39 @@ struct ExerciseProgressView: View {
                             .font(.subheadline)
                             .foregroundStyle(Theme.textSecondary)
                     } else {
+                        let keys = seriesKeys(data)
+                        let multi = keys.count > 1
                         Chart {
-                            // una linea per serie confrontabile; le sessioni "non confrontare" restano fuori
-                            ForEach(data.filter { !$0.excluded }) { p in
-                                LineMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM),
-                                         series: .value("Serie", p.series))
-                                    .foregroundStyle(Theme.blueLight.opacity(0.6))
-                                    .lineStyle(StrokeStyle(lineWidth: 2.5))
-                            }
-                            // una sola legenda: il colore dice il tipo di sessione
-                            ForEach(data) { p in
-                                PointMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
-                                    .foregroundStyle(by: .value("Tipo", p.kind.rawValue))
-                                    .symbolSize(p.excluded ? 40 : 70)
-                                    .opacity(p.excluded ? 0.4 : 1)
+                            if multi {
+                                // più postazioni: colore e tratto per postazione, una linea ciascuna; legenda nelle schede sotto
+                                ForEach(data.filter { !$0.excluded }) { p in
+                                    let i = keys.firstIndex(of: p.series) ?? 0
+                                    LineMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM),
+                                             series: .value("Serie", p.series))
+                                        .foregroundStyle(by: .value("Postazione", seriesName(p.series)))
+                                        .lineStyle(StrokeStyle(lineWidth: 2.5, dash: seriesDash(i)))
+                                }
+                                ForEach(data) { p in
+                                    PointMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
+                                        .foregroundStyle(by: .value("Postazione", seriesName(p.series)))
+                                        .symbolSize(p.excluded ? 40 : 70)
+                                        .opacity(p.excluded ? 0.4 : 1)
+                                }
+                            } else {
+                                // una linea per serie confrontabile; le sessioni "non confrontare" restano fuori
+                                ForEach(data.filter { !$0.excluded }) { p in
+                                    LineMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM),
+                                             series: .value("Serie", p.series))
+                                        .foregroundStyle(Theme.blueLight.opacity(0.6))
+                                        .lineStyle(StrokeStyle(lineWidth: 2.5))
+                                }
+                                // una sola legenda: il colore dice il tipo di sessione
+                                ForEach(data) { p in
+                                    PointMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
+                                        .foregroundStyle(by: .value("Tipo", p.kind.rawValue))
+                                        .symbolSize(p.excluded ? 40 : 70)
+                                        .opacity(p.excluded ? 0.4 : 1)
+                                }
                             }
                             ForEach(swaps) { e in
                                 RuleMark(x: .value("Data", e.date))
@@ -441,17 +479,26 @@ struct ExerciseProgressView: View {
                                     .foregroundStyle(Theme.tick)
                             }
                         }
-                        .chartForegroundStyleScale(domain: PointKind.allCases.map(\.rawValue),
-                                                   range: PointKind.allCases.map(\.color))
+                        .chartForegroundStyleScale(domain: multi ? keys.map(seriesName) : PointKind.allCases.map(\.rawValue),
+                                                   range: multi ? keys.indices.map(seriesColor) : PointKind.allCases.map(\.color))
                         .chartYScale(domain: .automatic(includesZero: false))
                         .chartYAxis { AxisMarks(position: .trailing) { _ in
                             AxisGridLine().foregroundStyle(Theme.border)
                             AxisValueLabel().font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
                         } }
                         .chartYAxisLabel(position: .trailing, alignment: .top) { Text("kg").font(.numeric(11, weight: .regular)) }
+                        .chartLegend(multi ? .hidden : .visible)
                         .chartLegend(position: .bottom, alignment: .leading)
                         .chartXSelection(value: $selected)
                         .frame(height: 220)
+
+                        if multi {
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                                ForEach(Array(keys.enumerated()), id: \.element) { i, key in
+                                    seriesCard(i, key, data.filter { $0.series == key && !$0.excluded }.map(\.estimated1RM))
+                                }
+                            }
+                        }
 
                         if !swaps.isEmpty {
                             Label("Linee tratteggiate: giorni in cui l'hai sostituito", systemImage: "arrow.triangle.2.circlepath")
@@ -489,7 +536,8 @@ struct ExerciseProgressView: View {
                     ForEach(rows) { row in
                         VStack(alignment: .leading, spacing: 3) {
                             HStack {
-                                Text(row.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year(.twoDigits)))
+                                Text(row.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year(.twoDigits))
+                                     + (row.station.map { " · \($0)" } ?? ""))
                                     .foregroundStyle(Theme.textSecondary)
                                 Spacer()
                                 Text(row.value).foregroundStyle(Theme.text)
@@ -527,6 +575,25 @@ struct ExerciseProgressView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// Scheda di una postazione sotto il grafico: è anche la sua legenda (tratto e colore).
+    private func seriesCard(_ i: Int, _ key: String, _ values: [Double]) -> some View {
+        let change = values.first.flatMap { f in values.last.map { f > 0 ? ($0 - f) / f * 100 : 0 } }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text("\(i.isMultiple(of: 2) ? "━" : "┅") \(seriesName(key))").textCase(.uppercase).foregroundStyle(seriesColor(i))
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text("\(values.last.map { formatKg($0) } ?? "—")  \(change.map { String(format: "%@%.1f%%", $0 >= 0 ? "▲" : "▼", abs($0)) } ?? "")")
+                .foregroundStyle(Theme.text)
+            Text("\(values.count) sessioni · \(Progression.seriesStatus(values))").textCase(.uppercase)
+                .foregroundStyle(Progression.isRegressing(values) ? Theme.coral : Theme.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .font(.numeric(12, weight: .regular))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
     private func pointDetail(_ p: ExercisePoint) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
@@ -546,6 +613,8 @@ struct ExerciseProgressView: View {
     struct TimelineRowData: Identifiable {
         let id = UUID()
         let date: Date
+        /// Sigla della postazione ("C2"), se c'è.
+        var station: String? = nil
         let value: String
         let note: String?
         let icon: String
@@ -556,6 +625,7 @@ struct ExerciseProgressView: View {
     private var timeline: [TimelineRowData] {
         let done = points.map { p in
             TimelineRowData(date: p.date,
+                            station: p.series.isEmpty ? nil : Stations.shortName(seriesName(p.series)),
                             value: "max \(formatKg(p.topWeight)) · 1RM ~\(formatKg(p.estimated1RM.rounded()))",
                             note: p.detail,
                             icon: p.kind == .substitute ? "arrow.triangle.2.circlepath" : "arrow.up.arrow.down",
