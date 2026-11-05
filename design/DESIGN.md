@@ -56,3 +56,10 @@ Ordine e contenuto di oggi, in forma compatta:
 
 ## Schermate non disegnate
 Biologia, dettaglio dei punteggi, scelta del periodo, liste e fogli: applicare gli stessi colori e componenti. La scelta del periodo segue la issue #2 (selettore 7G/30G/90G/1A/Tutto come in `B1-Progressi.html`).
+
+## Nutrizione: schermate secondarie (scelte il 5 novembre 2026)
+La schermata principale della Nutrizione resta com'è (B1, con il + accanto a ogni pasto). Cambiano solo queste:
+- `N-Pasto.html` — **Dettaglio del pasto**: nessun pulsante in basso. Il + sta in alto a destra nella barra (brand) e porta ad "Aggiungi alimento" per quel pasto. Sintesi: kcal sulla quota del pasto e C/P/G sulla quota con barre. Elenco alimenti (quantità e macro sotto il nome, kcal a destra; tocca per cambiare quantità, scorri per togliere). "Tutti i nutrienti del pasto" è l'ultima riga dell'elenco.
+- `N-Aggiungi.html` — **Aggiungi alimento**: titolo con il pasto (cambiabile) e il riepilogo di cosa è stato aggiunto. Campo di ricerca con il **codice a barre come icona dentro il campo**. Filtri in una riga: Recenti, Preferiti, Frequenti, Alimenti base, + Crea. Ogni risultato ha il suo + a destra (diventa ✓ quando aggiunto). Nessun pulsante grande in basso.
+  - Comportamento del +: per ora resta quello di oggi (apre la scelta della quantità). L'aggiunta rapida con la porzione dell'ultima volta è un'idea non ancora decisa.
+- `N-Distribuzione.html` — **Quote dei pasti** (funzione nuova, piano del punto 8): per tipo di giornata, quota di ogni pasto in percentuale o grammi, kcal e C/P/G calcolati per pasto, totale con controllo 100% (Salva disattivato se non torna, differenza in corallo), opzione "Macro in proporzione" e "Personalizza i macro per pasto".
