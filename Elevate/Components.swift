@@ -375,6 +375,7 @@ struct TrendChart: View {
             }
         }
         .chartYScale(domain: .automatic(includesZero: metric.isCumulative))
+        .chartYAxisLabel(position: .trailing, alignment: .top) { Text(metric.axisUnit).font(.numeric(11, weight: .regular)) }
         .chartXSelection(value: $selected)
         .frame(height: height)
     }

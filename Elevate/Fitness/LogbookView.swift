@@ -317,7 +317,11 @@ struct ExercisePoint: Identifiable {
     let sets: [String]
     let kind: PointKind
     let detail: String?
-    var id: Date { date }
+    /// Serie confrontabile (postazione; "" = nessuna): la linea unisce solo punti della stessa serie.
+    var series: String = ""
+    /// Segnata "non confrontare": punto vuoto, fuori dalla linea.
+    var excluded = false
+    var id: String { "\(date.timeIntervalSince1970)-\(series)" }
 }
 
 struct SwapEvent: Identifiable {
@@ -338,24 +342,30 @@ struct ExerciseProgressView: View {
     @State private var selected: Date?
 
     private var points: [ExercisePoint] {
-        sessions.compactMap { s -> ExercisePoint? in
-            let entries = s.exercises.filter { $0.exerciseKey == key }
-            let sets = entries.flatMap(\.sortedSets).filter(\.done)
-            guard let best = sets.compactMap(\.estimated1RM).max() else { return nil }
-            let top = sets.compactMap(\.weight).max() ?? 0
-            let volume = sets.reduce(0) { $0 + $1.volume }
-            var kind = PointKind.normal
-            var detail: String?
-            if let swapped = entries.first(where: \.isSwapped) {
-                kind = .substitute
-                detail = "Al posto di \(swapped.originalName)"
-            } else if let entry = entries.first, let change = s.orderChange(for: entry) {
-                kind = .reordered
-                detail = "Fatto per \(change.actual)° invece che per \(change.planned)°"
-            }
-            return ExercisePoint(date: s.startedAt, estimated1RM: best, topWeight: top, volume: volume,
-                                 sets: sets.map(\.label), kind: kind, detail: detail)
+        sessions.flatMap { s -> [ExercisePoint] in
+            // un punto per serie confrontabile (di solito una sola per sessione)
+            let groups = Dictionary(grouping: s.exercises.filter { $0.exerciseKey == key }, by: \.stationID)
+            return groups.keys.sorted().compactMap { station in point(s, entries: groups[station] ?? [], series: station) }
         }
+    }
+
+    private func point(_ s: WorkoutSession, entries: [LoggedExercise], series: String) -> ExercisePoint? {
+        let sets = entries.flatMap(\.sortedSets).filter(\.done)
+        guard let best = sets.compactMap(\.estimated1RM).max() else { return nil }
+        let top = sets.compactMap(\.weight).max() ?? 0
+        let volume = sets.reduce(0) { $0 + $1.volume }
+        var kind = PointKind.normal
+        var detail: String?
+        if let swapped = entries.first(where: \.isSwapped) {
+            kind = .substitute
+            detail = "Al posto di \(swapped.originalName)"
+        } else if let entry = entries.first, let change = s.orderChange(for: entry) {
+            kind = .reordered
+            detail = "Fatto per \(change.actual)° invece che per \(change.planned)°"
+        }
+        return ExercisePoint(date: s.startedAt, estimated1RM: best, topWeight: top, volume: volume,
+                             sets: sets.map(\.label), kind: kind, detail: detail, series: series,
+                             excluded: entries.allSatisfy(\.excludeFromComparison))
     }
 
     /// Sessioni della routine in cui questo esercizio è stato sostituito con un altro.
@@ -397,14 +407,19 @@ struct ExerciseProgressView: View {
                             .foregroundStyle(Theme.textSecondary)
                     } else {
                         Chart {
-                            ForEach(data) { p in
-                                LineMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
+                            // una linea per serie confrontabile; le sessioni "non confrontare" restano fuori
+                            ForEach(data.filter { !$0.excluded }) { p in
+                                LineMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM),
+                                         series: .value("Serie", p.series))
                                     .foregroundStyle(Theme.blueLight.opacity(0.6))
                                     .lineStyle(StrokeStyle(lineWidth: 2.5))
+                            }
+                            // una sola legenda: il colore dice il tipo di sessione
+                            ForEach(data) { p in
                                 PointMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
                                     .foregroundStyle(by: .value("Tipo", p.kind.rawValue))
-                                    .symbol(by: .value("Tipo", p.kind.rawValue))
-                                    .symbolSize(70)
+                                    .symbolSize(p.excluded ? 40 : 70)
+                                    .opacity(p.excluded ? 0.4 : 1)
                             }
                             ForEach(swaps) { e in
                                 RuleMark(x: .value("Data", e.date))
@@ -419,6 +434,12 @@ struct ExerciseProgressView: View {
                         .chartForegroundStyleScale(domain: PointKind.allCases.map(\.rawValue),
                                                    range: PointKind.allCases.map(\.color))
                         .chartYScale(domain: .automatic(includesZero: false))
+                        .chartYAxis { AxisMarks(position: .trailing) { _ in
+                            AxisGridLine().foregroundStyle(Theme.border)
+                            AxisValueLabel().font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                        } }
+                        .chartYAxisLabel(position: .trailing, alignment: .top) { Text("kg").font(.numeric(11, weight: .regular)) }
+                        .chartLegend(position: .bottom, alignment: .leading)
                         .chartXSelection(value: $selected)
                         .frame(height: 220)
 
@@ -443,6 +464,11 @@ struct ExerciseProgressView: View {
                     .chartForegroundStyleScale(domain: PointKind.allCases.map(\.rawValue),
                                                range: PointKind.allCases.map(\.color))
                     .chartLegend(.hidden)
+                    .chartYAxis { AxisMarks(position: .trailing) { _ in
+                        AxisGridLine().foregroundStyle(Theme.border)
+                        AxisValueLabel().font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                    } }
+                    .chartYAxisLabel(position: .trailing, alignment: .top) { Text("kg").font(.numeric(11, weight: .regular)) }
                     .frame(height: 160)
                 }
                 .card()

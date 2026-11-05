@@ -46,6 +46,22 @@ enum Metric: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Unità scritta sull'asse dei grafici (come la mostrano i valori, es. SpO₂ in %).
+    var axisUnit: String {
+        switch self {
+        case .steps: return "passi"
+        case .activeEnergy: return "kcal"
+        case .distance: return "km"
+        case .restingHR, .heartRate: return "bpm"
+        case .hrv: return "ms"
+        case .respiratoryRate: return "atti/min"
+        case .oxygen, .bodyFat: return "%"
+        case .wristTemp, .bodyTemp: return "°C"
+        case .bodyMass, .leanMass: return "kg"
+        case .vo2Max: return "ml/kg/min"
+        }
+    }
+
     /// Le metriche cumulative si sommano nel giorno, le altre si mediano.
     var isCumulative: Bool {
         switch self {
