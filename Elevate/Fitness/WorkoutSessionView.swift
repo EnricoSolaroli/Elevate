@@ -231,22 +231,18 @@ struct WorkoutSessionView: View {
                 target.restSeconds = value
                 try? context.save()
             }
-            .presentationDetents([.height(380)])
         }
         .sheet(isPresented: $showManualTimer) {
             RestPickerSheet(title: "Timer", subtitle: "Avvia un recupero manuale", seconds: defaultRest, actionTitle: "Avvia") { value in
                 runtime.startRest(seconds: value, exercise: "")
             }
-            .presentationDetents([.height(380)])
         }
         .sheet(item: $musclesTarget) { ex in ExerciseMusclesEditor(exercise: ex) }
         .sheet(item: $setNoteTarget) { set in
             SetNoteSheet(set: set)
-                .presentationDetents([.medium])
         }
         .sheet(item: $rirTarget) { target in
             RIRSheet(set: target.loggedSet, right: target.right)
-                .presentationDetents([.height(500), .large])
         }
         .sheet(isPresented: $showReorder) {
             ReorderSheet(exercises: session.sortedExercises) { ordered in

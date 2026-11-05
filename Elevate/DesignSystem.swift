@@ -343,6 +343,50 @@ struct PillLabel: View {
     }
 }
 
+// MARK: - Fogli alti quanto il contenuto
+
+extension View {
+    /// Foglio senza scorrimento (VStack): l'altezza è quella ideale del contenuto, misurata.
+    func fittedSheet() -> some View { modifier(FittedSheet()) }
+
+    /// Foglio con Form o List: l'altezza è quella del contenuto che scorre, barra del titolo compresa.
+    /// Va messo sulla Form, dentro la NavigationStack. Prima di iOS 18 resta medio/grande.
+    func fittedFormSheet() -> some View { modifier(FittedFormSheet()) }
+}
+
+private struct FittedSheet: ViewModifier {
+    @State private var height: CGFloat = 300
+
+    func body(content: Content) -> some View {
+        content
+            // senza fixedSize il contenuto prenderebbe tutta l'altezza offerta dal foglio e la misura non servirebbe
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            .presentationDetents([.height(height)])
+            .presentationBackground(Theme.background)
+    }
+}
+
+private struct FittedFormSheet: ViewModifier {
+    @State private var height: CGFloat = 300
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content
+                // l'altezza di un detent non comprende la zona sicura in basso (né la tastiera): si conta solo quella in alto
+                .onScrollGeometryChange(for: CGFloat.self) { geo in
+                    geo.contentSize.height + geo.contentInsets.top
+                } action: { _, h in
+                    height = h
+                }
+                .presentationDetents([.height(height)])
+                .presentationBackground(Theme.background)
+        } else {
+            content.presentationDetents([.medium, .large])
+        }
+    }
+}
+
 // MARK: - Preview
 
 #if DEBUG

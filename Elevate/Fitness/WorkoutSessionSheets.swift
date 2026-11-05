@@ -83,6 +83,7 @@ struct NoteEditorSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
+            .fittedFormSheet()
             .navigationTitle(logged.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -158,7 +159,7 @@ struct RestPickerSheet: View {
             .padding(.horizontal)
             .padding(.bottom, 12)
         }
-        .background(Theme.background)
+        .fittedSheet()
         .onAppear {
             if !options.contains(seconds) { seconds = options.min { abs($0 - seconds) < abs($1 - seconds) } ?? 90 }
         }
@@ -222,7 +223,7 @@ struct RIRSheet: View {
                 rirBody
             }
         }
-        .background(Theme.background)
+        .fittedSheet()
         .onAppear {
             technique = set.technique
             pause = set.pauseSeconds ?? (set.technique == .myoReps ? 5 : 15)
@@ -419,6 +420,7 @@ struct WorkoutSettingsSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
+            .fittedFormSheet()
             .navigationTitle("Impostazioni di allenamento")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -524,6 +526,7 @@ struct SetNoteSheet: View {
                     }
                 }
             }
+            .fittedFormSheet()
             .navigationTitle("Nota serie \(set.index + 1)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

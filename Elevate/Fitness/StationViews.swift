@@ -29,6 +29,7 @@ struct NewStationSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
+            .fittedFormSheet()
             .navigationTitle("Nuova postazione")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
