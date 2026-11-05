@@ -16,7 +16,8 @@ struct WorkoutActivityAttributes: ActivityAttributes {
     var startedAt: Date
 }
 
-private let accent = Color(red: 0x4D / 255, green: 0x7B / 255, blue: 1)
+/// Brand "Strumento blu" (#2B59FF).
+private let accent = Color(red: 0x2B / 255, green: 0x59 / 255, blue: 1)
 
 struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -35,7 +36,7 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.trailing) {
                     TimerText(context: context)
                         .font(.title3.weight(.bold))
-                        .monospacedDigit()
+                        .fontDesign(.monospaced)
                         .frame(maxWidth: 90, alignment: .trailing)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -53,7 +54,7 @@ struct WorkoutLiveActivity: Widget {
                     .foregroundStyle(accent)
             } compactTrailing: {
                 TimerText(context: context)
-                    .monospacedDigit()
+                    .fontDesign(.monospaced)
                     .frame(maxWidth: 52)
             } minimal: {
                 Image(systemName: isResting(context) ? "timer" : "dumbbell.fill")
@@ -109,8 +110,7 @@ private struct LockScreenView: View {
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.6))
                 TimerText(context: context)
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                    .font(.system(size: 32, weight: .bold, design: .monospaced))
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 120, alignment: .trailing)
             }

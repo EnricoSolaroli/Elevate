@@ -1,5 +1,13 @@
 import SwiftUI
 
+/// Palette "Strumento blu" (design/DESIGN.md), gli stessi valori di Theme nell'app.
+private enum WatchColors {
+    static let brand = Color(red: 0x2B / 255, green: 0x59 / 255, blue: 1)
+    static let blueLight = Color(red: 0x6E / 255, green: 0x8F / 255, blue: 1)
+    static let coral = Color(red: 1, green: 0x7A / 255, blue: 0x59 / 255)
+    static let border = Color(red: 0x23 / 255, green: 0x28 / 255, blue: 0x33 / 255)
+}
+
 struct ContentView: View {
     private var store: WatchStore { WatchStore.shared }
 
@@ -32,7 +40,7 @@ struct IdleView: View {
         VStack(spacing: 8) {
             Image(systemName: "dumbbell.fill")
                 .font(.title)
-                .foregroundStyle(.blue)
+                .foregroundStyle(WatchColors.blueLight)
             Text("Elevate").font(.headline)
             Text("Avvia una routine sull'iPhone: comparirà qui.")
                 .font(.footnote)
@@ -41,7 +49,7 @@ struct IdleView: View {
             Label(store.reachable ? "iPhone collegato" : "iPhone non raggiungibile",
                   systemImage: store.reachable ? "iphone" : "iphone.slash")
                 .font(.caption2)
-                .foregroundStyle(store.reachable ? .green : .orange)
+                .foregroundStyle(store.reachable ? WatchColors.blueLight : WatchColors.coral)
         }
         .padding()
     }
@@ -85,7 +93,7 @@ struct CurrentSetView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(exercise.name)
                             .font(.headline)
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(WatchColors.blueLight)
                             .lineLimit(2)
                         HStack {
                             Text("Serie \(set.index + 1)/\(exercise.sets.count)")
@@ -115,7 +123,7 @@ struct CurrentSetView: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
-                        .tint(.green)
+                        .tint(WatchColors.brand)
                         .buttonStyle(.borderedProminent)
                     }
                 }
@@ -123,7 +131,7 @@ struct CurrentSetView: View {
                 .onChange(of: set.id) { _, _ in load(set) }
             } else {
                 VStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(WatchColors.brand)
                     Text("Tutte le serie fatte").font(.headline)
                     Text("Scorri per gli esercizi o per terminare.")
                         .font(.caption2)
@@ -143,12 +151,11 @@ struct CurrentSetView: View {
         VStack(spacing: 0) {
             Text(title).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
             Text(value)
-                .font(.system(size: 26, weight: .bold, design: .rounded))
-                .monospacedDigit()
+                .font(.system(size: 26, weight: .bold, design: .monospaced))
                 .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, minHeight: 52)
-        .background(focus == field ? Color.blue.opacity(0.35) : Color.white.opacity(0.08),
+        .background(focus == field ? WatchColors.brand.opacity(0.35) : WatchColors.border,
                     in: RoundedRectangle(cornerRadius: 10))
         .focusable(true)
         .digitalCrownRotation(binding, from: range.lowerBound, through: range.upperBound, by: step,
@@ -224,7 +231,7 @@ struct ExerciseListView: View {
                         let done = ex.sets.filter(\.done).count
                         Text("\(done)/\(ex.sets.count) serie")
                             .font(.caption2)
-                            .foregroundStyle(done == ex.sets.count ? .green : .secondary)
+                            .foregroundStyle(done == ex.sets.count ? WatchColors.blueLight : .secondary)
                     }
                 }
             }
@@ -249,7 +256,7 @@ struct ExerciseSetsView: View {
                 } label: {
                     Label("Fai questo ora", systemImage: "play.fill")
                 }
-                .tint(.blue)
+                .tint(WatchColors.brand)
                 ForEach(ex.sets) { set in
                     Button {
                         if set.done { store.uncomplete(set) }
@@ -261,7 +268,7 @@ struct ExerciseSetsView: View {
                                  : (set.target.map { "\($0) rip." } ?? "da fare"))
                             Spacer()
                             Image(systemName: set.done ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(set.done ? .green : .secondary)
+                                .foregroundStyle(set.done ? WatchColors.brand : .secondary)
                         }
                         .font(.footnote)
                     }
@@ -283,15 +290,14 @@ struct WorkoutStatsView: View {
                 if let workout = store.workout {
                     Text(workout.title).font(.headline)
                     Text(workout.startedAt, style: .timer)
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.yellow)
+                        .font(.system(size: 30, weight: .bold, design: .monospaced))
+                        .foregroundStyle(WatchColors.blueLight)
                 }
                 HStack {
-                    Image(systemName: "heart.fill").foregroundStyle(.red)
+                    Image(systemName: "heart.fill").foregroundStyle(WatchColors.blueLight)
                     Text(store.heartRate.map { "\(Int($0)) bpm" } ?? "— bpm")
                         .font(.title3.weight(.semibold))
-                        .monospacedDigit()
+                        .fontDesign(.monospaced)
                 }
                 Text("\(Int(store.activeCalories)) kcal attive · \(store.doneSets) serie")
                     .font(.caption)
@@ -299,7 +305,7 @@ struct WorkoutStatsView: View {
                 if !store.tracking {
                     Text("Frequenza cardiaca non attiva: consenti l'accesso a Salute sul Watch.")
                         .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(WatchColors.coral)
                 }
                 Button(role: .destructive) {
                     confirmFinish = true
@@ -328,15 +334,14 @@ struct RestOverlay: View {
         VStack(spacing: 6) {
             Text("Recupero").font(.caption).foregroundStyle(.secondary)
             Text(timerInterval: Date.now...end, countsDown: true)
-                .font(.system(size: 44, weight: .bold, design: .rounded))
-                .monospacedDigit()
+                .font(.system(size: 44, weight: .bold, design: .monospaced))
                 .multilineTextAlignment(.center)
             ProgressView(timerInterval: end.addingTimeInterval(-Double(max(total, 1)))...end, countsDown: true) {
                 EmptyView()
             } currentValueLabel: {
                 EmptyView()
             }
-            .tint(.blue)
+            .tint(WatchColors.brand)
             if let next = store.currentExercise, let set = store.currentSet {
                 Text("Poi: \(next.name) · serie \(set.index + 1)")
                     .font(.caption2)
@@ -349,7 +354,7 @@ struct RestOverlay: View {
                 Button("+15") { store.addRest(15) }
             }
             Button("Salta") { store.skipRest() }
-                .tint(.blue)
+                .tint(WatchColors.brand)
                 .buttonStyle(.borderedProminent)
         }
         .padding(.horizontal, 4)

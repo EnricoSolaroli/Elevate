@@ -83,17 +83,19 @@ private extension Color {
     }
 }
 
+/// Palette "Strumento blu" (design/DESIGN.md): gli stessi valori di Theme nell'app, che i widget non compilano.
 private enum WColors {
-    static let background = Color(hex: 0x0B0C0E)
-    static let secondary = Color(hex: 0xA3A8B1)
-    static let strain = Color(hex: 0xFF9F43)
-    static let recovery = Color(hex: 0x3EE6A8)
-    static let sleep = Color(hex: 0x9A8CFF)
-    static let steps = Color(hex: 0x3EE6A8)
-    static let calories = Color(hex: 0x4D7BFF)
-    static let carbs = Color(hex: 0xFFB84D)
-    static let protein = Color(hex: 0xFF6B6B)
-    static let fat = Color(hex: 0xB07CFF)
+    static let background = Color(hex: 0x0A0C10)
+    static let secondary = Color(hex: 0x8D95A3)
+    static let strain = Color(hex: 0xFFFFFF)
+    static let recovery = Color(hex: 0x6E8FFF)
+    static let sleep = Color(hex: 0xA9BCFF)
+    static let steps = Color(hex: 0x2B59FF)
+    static let calories = Color(hex: 0x2B59FF)
+    static let carbs = Color(hex: 0x6E8FFF)
+    static let protein = Color(hex: 0xA9BCFF)
+    static let fat = Color(hex: 0xEEF1F6)
+    static let coral = Color(hex: 0xFF7A59)
 }
 
 private struct Ring: View {
@@ -156,7 +158,7 @@ struct ScoresWidgetView: View {
             ZStack {
                 Ring(fraction: Double(today ? snap.recovery ?? 0 : 0) / 100, color: WColors.recovery, lineWidth: 10)
                 VStack(spacing: 0) {
-                    Text(percentText(today ? snap.recovery : nil)).font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text(percentText(today ? snap.recovery : nil)).font(.system(size: 26, weight: .bold, design: .monospaced))
                     Text("Recupero").font(.caption2).foregroundStyle(WColors.secondary)
                 }
             }
@@ -178,7 +180,7 @@ struct ScoresWidgetView: View {
                 ZStack {
                     Ring(fraction: (entry.stepsValue ?? 0) / max(snap.stepGoal, 1), color: WColors.steps)
                     Text(entry.stepsValue.map(compact) ?? "—")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold, design: .monospaced))
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 8)
                 }
@@ -193,7 +195,7 @@ struct ScoresWidgetView: View {
         VStack(spacing: 6) {
             ZStack {
                 Ring(fraction: Double(value ?? 0) / 100, color: color)
-                Text(percentText(value)).font(.system(size: 15, weight: .bold, design: .rounded))
+                Text(percentText(value)).font(.system(size: 15, weight: .bold, design: .monospaced))
             }
             .frame(width: 62, height: 62)
             Text(title).font(.caption2)
@@ -254,7 +256,7 @@ struct NutritionWidgetView: View {
         ZStack {
             Ring(fraction: eaten / target, color: remaining >= 0 ? WColors.calories : WColors.protein, lineWidth: 10)
             VStack(spacing: 0) {
-                Text("\(Int(eaten))").font(.system(size: 24, weight: .bold, design: .rounded)).minimumScaleFactor(0.6)
+                Text("\(Int(eaten))").font(.system(size: 24, weight: .bold, design: .monospaced)).minimumScaleFactor(0.6)
                 Text("/ \(Int(snap.kcalTarget))").font(.caption2).foregroundStyle(WColors.secondary)
             }
             .padding(.horizontal, 12)
@@ -266,7 +268,7 @@ struct NutritionWidgetView: View {
             kcalRing
             Text(remaining >= 0 ? "Restano \(Int(remaining)) kcal" : "Oltre di \(Int(-remaining)) kcal")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(remaining >= 0 ? .white : WColors.protein)
+                .foregroundStyle(remaining >= 0 ? .white : WColors.coral)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -292,7 +294,7 @@ struct NutritionWidgetView: View {
                 Text(title).font(.caption2)
                 Spacer()
                 Text(goal > 0 ? "\(Int(value))/\(Int(goal)) g" : "\(Int(value)) g")
-                    .font(.caption2.weight(.semibold)).monospacedDigit()
+                    .font(.caption2.weight(.semibold).monospaced())
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
