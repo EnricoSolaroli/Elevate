@@ -48,10 +48,10 @@ struct SleepView: View {
                     VStack(spacing: 2) {
                         Text(night.asleep.hoursMinutes)
                             .font(.title.weight(.semibold))
-                            .monospacedDigit()
+                            .fontDesign(.monospaced)
                         Text("\(night.start.formatted(date: .omitted, time: .shortened)) → \(night.end.formatted(date: .omitted, time: .shortened))")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
                     Button { step(1) } label: { Image(systemName: "chevron.right") }
@@ -93,7 +93,7 @@ struct SleepView: View {
                     }
                     if let mean {
                         RuleMark(y: .value("Media", mean / 3600))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.textSecondary)
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     }
                 }
@@ -126,10 +126,10 @@ struct SleepView: View {
     private func averageStat(_ label: String, _ stage: SleepStage) -> some View {
         let values = nights.filter(\.hasStages).map { $0.total(stage) }
         return VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(.caption2).foregroundStyle(Theme.textSecondary)
             Text(values.mean.map { $0.hoursMinutes } ?? "—")
                 .font(.footnote.weight(.semibold))
-                .monospacedDigit()
+                .fontDesign(.monospaced)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -150,7 +150,7 @@ struct SleepView: View {
                         yStart: .value("Inizio", night.minutesFromEvening(night.start)),
                         yEnd: .value("Fine", night.minutesFromEvening(night.end))
                     )
-                    .foregroundStyle(Color.indigo.gradient)
+                    .foregroundStyle(Theme.sleep.gradient)
                     .cornerRadius(4)
                 }
                 .chartYScale(domain: .automatic(includesZero: false, reversed: true))
@@ -177,8 +177,8 @@ struct SleepView: View {
 
     private func scheduleStat(_ label: String, _ value: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
-            Text(value ?? "—").font(.footnote.weight(.semibold)).monospacedDigit()
+            Text(label).font(.caption2).foregroundStyle(Theme.textSecondary)
+            Text(value ?? "—").font(.footnote.weight(.semibold)).fontDesign(.monospaced)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -232,8 +232,8 @@ struct StageLegend: View {
                         Text(item.stage.label).font(.caption)
                         Spacer()
                         Text("\(item.duration.hoursMinutes) · \(Int((item.fraction * 100).rounded()))%")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(Theme.textSecondary)
                     }
                 }
             }

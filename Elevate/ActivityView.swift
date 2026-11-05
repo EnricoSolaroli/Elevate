@@ -99,25 +99,25 @@ struct WorkoutRow: View {
         HStack(spacing: 12) {
             Image(systemName: type.symbol)
                 .font(.title3)
-                .foregroundStyle(.green)
+                .foregroundStyle(Theme.brand)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(type.italianName).font(.subheadline.weight(.semibold))
                 Text(workout.startDate.formatted(.dateTime.weekday(.abbreviated).day().month().hour().minute()))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(workout.duration.hoursMinutes)
-                    .font(.subheadline.monospacedDigit())
+                    .font(.subheadline.monospaced())
                 Text([
                     km.flatMap { $0 > 0.05 ? String(format: "%.1f km", $0) : nil },
                     kcal.map { "\(Int($0)) kcal" },
                     bpm.map { "\(Int($0)) bpm" }
                 ].compactMap { $0 }.joined(separator: " · "))
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .font(.caption.monospaced())
+                .foregroundStyle(Theme.textSecondary)
             }
         }
     }

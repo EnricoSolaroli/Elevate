@@ -30,11 +30,12 @@ enum SleepStage: Int, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .awake: return .orange
-        case .rem: return .cyan
-        case .core: return .blue
-        case .deep: return .indigo
-        case .unspecified: return .teal
+        // dal sonno più profondo (blu scuro) alla veglia (bianco)
+        case .awake: return Theme.text
+        case .rem: return Theme.azure
+        case .core: return Theme.blueLight
+        case .deep: return Theme.brand
+        case .unspecified: return Theme.tick
         }
     }
 

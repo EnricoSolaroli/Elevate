@@ -77,7 +77,7 @@ struct RangePicker: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .panelBackground(radius: 12)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Periodo: \(selection.label). Tocca per cambiarlo")
@@ -202,7 +202,7 @@ struct EmptyState: View {
     var body: some View {
         Text(text)
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.textSecondary)
             .frame(maxWidth: .infinity, minHeight: 80)
     }
 }
@@ -230,7 +230,7 @@ struct DeltaLabel: View {
 
 struct Sparkline: View {
     let values: [DailyValue]
-    var color: Color = .accentColor
+    var color: Color = Theme.blueLight
 
     var body: some View {
         Chart(values) { v in
@@ -262,14 +262,14 @@ struct MetricCard: View {
                 if metric.showsDeviation {
                     Text(baseline.map { metric.formatDelta($0.delta) } ?? metric.format(last.value))
                         .font(.title3.weight(.semibold))
-                        .monospacedDigit()
+                        .fontDesign(.monospaced)
                     Text("rispetto alla tua media")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                 } else {
                     Text(metric.format(last.value))
                         .font(.title3.weight(.semibold))
-                        .monospacedDigit()
+                        .fontDesign(.monospaced)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if let baseline {
@@ -279,13 +279,13 @@ struct MetricCard: View {
                 if !Calendar.current.isDateInToday(last.date) {
                     Text("ultimo dato: \(last.date.formatted(.dateTime.day().month()))")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                 }
                 Spacer(minLength: 0)
                 Sparkline(values: Array(values.suffix(14)), color: metric.color)
             } else {
                 Text("—").font(.title3.weight(.semibold))
-                Text("Nessun dato").font(.caption2).foregroundStyle(.secondary)
+                Text("Nessun dato").font(.caption2).foregroundStyle(Theme.textSecondary)
                 Spacer(minLength: 0)
             }
         }
@@ -319,7 +319,7 @@ struct TrendChart: View {
                     .annotation(position: .top, spacing: 4,
                                 overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(spacing: 1) {
-                            Text(metric.format(picked.value)).font(.caption.weight(.bold)).monospacedDigit()
+                            Text(metric.format(picked.value)).font(.caption.weight(.bold)).fontDesign(.monospaced)
                             Text(picked.date.formatted(.dateTime.weekday(.abbreviated).day().month()))
                                 .font(.caption2)
                                 .foregroundStyle(Theme.textSecondary)
@@ -352,12 +352,12 @@ struct TrendChart: View {
             }
             if let rawMean {
                 RuleMark(y: .value("Media", metric.plotted(rawMean)))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     .annotation(position: .top, alignment: .leading) {
                         Text("media \(metric.format(rawMean))")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.textSecondary)
                     }
             }
             if let goal {
@@ -394,10 +394,10 @@ struct StatsRow: View {
 
     private func stat(_ label: String, _ value: Double?, prefix: String = "") -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(.caption2).foregroundStyle(Theme.textSecondary)
             Text(value.map { prefix + metric.format($0) } ?? "—")
                 .font(.footnote.weight(.semibold))
-                .monospacedDigit()
+                .fontDesign(.monospaced)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

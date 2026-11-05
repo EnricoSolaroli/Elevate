@@ -40,8 +40,8 @@ struct EnergyBalanceView: View {
         return days.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }
     }
 
-    private let eatenColor = Color(hex: 0x4D7BFF)
-    private let burnedColor = Color(hex: 0xFF9F43)
+    private let eatenColor = Theme.blueLight
+    private let burnedColor = Theme.text
 
     var body: some View {
         ScrollView {
@@ -95,7 +95,7 @@ struct EnergyBalanceView: View {
             HStack {
                 stat("\(Int(avgEaten).formatted())", "assunte / giorno", eatenColor)
                 stat("\(Int(avgBurned).formatted())", useTotal ? "bruciate / giorno" : "attive / giorno", burnedColor)
-                stat(signed(avgEaten - avgBurned), "bilancio / giorno", (avgEaten - avgBurned) <= 0 ? Theme.good : Color(hex: 0xFF6B6B))
+                stat(signed(avgEaten - avgBurned), "bilancio / giorno", (avgEaten - avgBurned) <= 0 ? Theme.good : Theme.coral)
             }
             Divider().overlay(Theme.separator)
             HStack {
@@ -114,7 +114,7 @@ struct EnergyBalanceView: View {
 
     private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.title3.bold()).monospacedDigit().foregroundStyle(color)
+            Text(value).font(.title3.bold()).fontDesign(.monospaced).foregroundStyle(color)
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -153,9 +153,9 @@ struct EnergyBalanceView: View {
                     .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(p.date.formatted(.dateTime.weekday(.abbreviated).day().month())).font(.caption2.weight(.bold))
-                            Text("Assunte \(Int(p.eaten)) · Bruciate \(Int(p.burned))").font(.caption2).monospacedDigit()
-                            Text("Bilancio \(signed(p.balance)) kcal").font(.caption2.weight(.semibold)).monospacedDigit()
-                                .foregroundStyle(p.balance <= 0 ? Theme.good : Color(hex: 0xFF6B6B))
+                            Text("Assunte \(Int(p.eaten)) · Bruciate \(Int(p.burned))").font(.caption2).fontDesign(.monospaced)
+                            Text("Bilancio \(signed(p.balance)) kcal").font(.caption2.weight(.semibold)).fontDesign(.monospaced)
+                                .foregroundStyle(p.balance <= 0 ? Theme.good : Theme.coral)
                         }
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -182,7 +182,7 @@ struct EnergyBalanceView: View {
             RuleMark(y: .value("Zero", 0)).foregroundStyle(.white.opacity(0.25))
             ForEach(list) { d in
                 BarMark(x: .value("Giorno", d.date, unit: .day), y: .value("kcal", d.balance))
-                    .foregroundStyle(d.balance <= 0 ? Theme.good : Color(hex: 0xFF6B6B))
+                    .foregroundStyle(d.balance <= 0 ? Theme.good : Theme.coral)
             }
         }
         .chartYAxis { AxisMarks(position: .leading) }

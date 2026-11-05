@@ -88,20 +88,20 @@ struct SignalRow: View {
                 if let baseline {
                     Text("media \(metric.format(baseline.mean))")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                 }
             }
             Spacer()
             if let baseline {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(metric.showsDeviation ? metric.formatDelta(baseline.delta) : metric.format(baseline.latest.value))
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .font(.subheadline.weight(.semibold).monospaced())
                     status(baseline)
                 }
             } else {
                 Text("pochi dati")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
             }
         }
     }
@@ -109,12 +109,12 @@ struct SignalRow: View {
     @ViewBuilder private func status(_ b: Baseline) -> some View {
         let z = b.zScore ?? 0
         if abs(z) < 1 {
-            Text("nella norma").font(.caption2).foregroundStyle(.secondary)
+            Text("nella norma").font(.caption2).foregroundStyle(Theme.textSecondary)
         } else {
             let good: Bool? = metric.higherIsBetter.map { $0 == (z > 0) }
             Text(z > 0 ? "sopra il solito" : "sotto il solito")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle((good ?? false) ? Color.green : Color.orange)
+                .foregroundStyle((good ?? false) ? Theme.good : Theme.warning)
         }
     }
 }
@@ -130,10 +130,10 @@ struct DeviationChart: View {
             ForEach(values) { v in
                 let d = v.value - mean
                 BarMark(x: .value("Giorno", v.date, unit: .day), y: .value("Scostamento", d))
-                    .foregroundStyle(d >= 0 ? Color.pink : Color.blue)
+                    .foregroundStyle(d >= 0 ? Theme.azure : Theme.blueLight)
             }
             RuleMark(y: .value("Media", 0.0))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
         }
         .chartYAxis {
             AxisMarks { value in

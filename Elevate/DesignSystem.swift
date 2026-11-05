@@ -24,6 +24,13 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
     }
 
+    /// Solo fondo e bordo del pannello, senza cambiare dimensioni o margini (pulsanti, righe, chip).
+    func panelBackground(radius: CGFloat = 16) -> some View {
+        self
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+    }
+
     /// Pannello con il bordo sinistro brand da 3 pt (coaching e messaggi in evidenza).
     func accentPanel(padding: CGFloat = 14) -> some View {
         self

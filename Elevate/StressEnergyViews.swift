@@ -28,7 +28,7 @@ struct StressDayChart: View {
                             .foregroundStyle(Theme.good.opacity(0.12))
                     } else {
                         LineMark(x: .value("Ora", p.date), y: .value("Stress", p.value))
-                            .foregroundStyle(.linearGradient(colors: [Theme.good, Theme.warning, Color(hex: 0xFF6B6B)], startPoint: .bottom, endPoint: .top))
+                            .foregroundStyle(.linearGradient(colors: [Theme.tick, Theme.blueLight, Theme.text], startPoint: .bottom, endPoint: .top))
                             .interpolationMethod(.monotone)
                     }
                 }
@@ -42,10 +42,10 @@ struct StressDayChart: View {
                 Spacer()
                 Text("Durata: \(TimeInterval(total * 60).hoursMinutes)").font(.caption).foregroundStyle(Theme.textSecondary)
             }
-            bar("Elevato", result.minutes.high, total, Color(hex: 0xFF6B6B))
-            bar("Mod.", result.minutes.moderate, total, Theme.warning)
-            bar("Ridotto", result.minutes.low, total, Color(hex: 0x5BD6C2))
-            Text("La fascia viola è il sonno; le barre verdi chiare sono gli allenamenti, esclusi dal calcolo.")
+            bar("Elevato", result.minutes.high, total, Theme.text)
+            bar("Mod.", result.minutes.moderate, total, Theme.blueLight)
+            bar("Ridotto", result.minutes.low, total, Theme.tick)
+            Text("La fascia azzurra è il sonno; le barre chiare sono gli allenamenti, esclusi dal calcolo.")
                 .font(.caption2).foregroundStyle(Theme.textSecondary)
         }
         .card()
@@ -56,13 +56,13 @@ struct StressDayChart: View {
             Text(title).font(.subheadline).frame(width: 64, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(color.opacity(0.15))
-                    Capsule().fill(color).frame(width: geo.size.width * CGFloat(minutes) / CGFloat(total))
+                    Rectangle().fill(Theme.border)
+                    Rectangle().fill(color).frame(width: geo.size.width * CGFloat(minutes) / CGFloat(total))
                 }
             }
             .frame(height: 8)
-            Text("\(Int((Double(minutes) / Double(total) * 100).rounded()))%").font(.subheadline.weight(.semibold)).monospacedDigit().frame(width: 44, alignment: .trailing)
-            Text(TimeInterval(minutes * 60).hoursMinutes).font(.caption).monospacedDigit().foregroundStyle(Theme.textSecondary).frame(width: 58, alignment: .trailing)
+            Text("\(Int((Double(minutes) / Double(total) * 100).rounded()))%").font(.subheadline.weight(.semibold)).fontDesign(.monospaced).frame(width: 44, alignment: .trailing)
+            Text(TimeInterval(minutes * 60).hoursMinutes).font(.caption).fontDesign(.monospaced).foregroundStyle(Theme.textSecondary).frame(width: 58, alignment: .trailing)
         }
     }
 }

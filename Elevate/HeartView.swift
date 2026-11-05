@@ -65,10 +65,10 @@ struct HeartView: View {
 
     private func dayStat(_ label: String, _ value: Double?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(.caption2).foregroundStyle(Theme.textSecondary)
             Text(value.map { Metric.heartRate.format($0) } ?? "—")
                 .font(.footnote.weight(.semibold))
-                .monospacedDigit()
+                .fontDesign(.monospaced)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -91,7 +91,7 @@ struct IntradayChart: View {
                     .annotation(position: .top, spacing: 4,
                                 overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(spacing: 1) {
-                            Text("\(Int(picked.avg.rounded())) bpm").font(.caption.weight(.bold)).monospacedDigit()
+                            Text("\(Int(picked.avg.rounded())) bpm").font(.caption.weight(.bold)).fontDesign(.monospaced)
                             Text("\(picked.date.formatted(date: .omitted, time: .shortened)) · \(Int(picked.low))–\(Int(picked.high))")
                                 .font(.caption2)
                                 .foregroundStyle(Theme.textSecondary)
@@ -107,11 +107,11 @@ struct IntradayChart: View {
                 yStart: .value("Min", p.low),
                 yEnd: .value("Max", p.high)
             )
-            .foregroundStyle(Color.red.opacity(0.18))
+            .foregroundStyle(Theme.blueLight.opacity(0.18))
             .interpolationMethod(.monotone)
 
             LineMark(x: .value("Ora", p.date), y: .value("bpm", p.avg))
-                .foregroundStyle(Color.red)
+                .foregroundStyle(Theme.blueLight)
                 .lineStyle(StrokeStyle(lineWidth: 1.5))
                 .interpolationMethod(.monotone)
             }

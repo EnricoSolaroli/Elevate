@@ -96,16 +96,18 @@ enum Metric: String, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .steps: return .green
-        case .activeEnergy: return .orange
-        case .distance: return .mint
-        case .restingHR, .heartRate: return .red
-        case .hrv: return .purple
-        case .respiratoryRate: return .teal
-        case .oxygen: return .blue
-        case .wristTemp, .bodyTemp: return .pink
-        case .bodyMass, .bodyFat, .leanMass: return .cyan
-        case .vo2Max: return .mint
+        // famiglia del blu (design "Strumento blu"): attività in brand/bianco, cuore e recupero in blu
+        // chiaro, respiro e temperatura in azzurro, corpo in bianco
+        case .steps: return Theme.brand
+        case .activeEnergy: return Theme.text
+        case .distance: return Theme.azure
+        case .restingHR, .heartRate: return Theme.blueLight
+        case .hrv: return Theme.blueLight
+        case .respiratoryRate: return Theme.azure
+        case .oxygen: return Theme.blueLight
+        case .wristTemp, .bodyTemp: return Theme.azure
+        case .bodyMass, .bodyFat, .leanMass: return Theme.text
+        case .vo2Max: return Theme.blueLight
         }
     }
 

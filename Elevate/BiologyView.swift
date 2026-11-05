@@ -7,11 +7,11 @@ struct BiologyView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     link("Sonno", "Fasi, durata, orari e regolarità", "bed.double.fill", Theme.sleep) { SleepView() }
-                    link("Cuore", "Frequenza nel giorno, a riposo e HRV", "heart.fill", .red) { HeartView() }
+                    link("Cuore", "Frequenza nel giorno, a riposo e HRV", "heart.fill", Theme.blueLight) { HeartView() }
                     link("Attività", "Passi, calorie, distanza, allenamenti", "figure.walk", Theme.strain) { ActivityView() }
                     link("Recupero", "Temperatura, respirazione, SpO₂", "waveform.path.ecg", Theme.recovery) { RecoveryView() }
-                    link("Allenamenti", "Ogni allenamento: battito, zone, calorie, serie", "figure.strengthtraining.traditional", .green) { WorkoutsListView() }
-                    link("Bilancio energetico", "Calorie assunte contro calorie bruciate", "flame.fill", Color(hex: 0x4D7BFF)) { EnergyBalanceView() }
+                    link("Allenamenti", "Ogni allenamento: battito, zone, calorie, serie", "figure.strengthtraining.traditional", Theme.brand) { WorkoutsListView() }
+                    link("Bilancio energetico", "Calorie assunte contro calorie bruciate", "flame.fill", Theme.text) { EnergyBalanceView() }
                 }
                 .padding()
             }

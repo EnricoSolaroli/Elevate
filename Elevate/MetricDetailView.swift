@@ -50,12 +50,12 @@ struct MetricDetailView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Ultimo valore").font(.caption).foregroundStyle(Theme.textSecondary)
-                                Text(metric.format(b.latest.value)).font(.title3.weight(.semibold)).monospacedDigit()
+                                Text(metric.format(b.latest.value)).font(.title3.weight(.semibold)).fontDesign(.monospaced)
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text("Media del periodo").font(.caption).foregroundStyle(Theme.textSecondary)
-                                Text(metric.format(b.mean)).font(.title3.weight(.semibold)).monospacedDigit()
+                                Text(metric.format(b.mean)).font(.title3.weight(.semibold)).fontDesign(.monospaced)
                             }
                         }
                         DeltaLabel(metric: metric, baseline: b)
@@ -68,7 +68,7 @@ struct MetricDetailView: View {
                                 Text(v.date.formatted(.dateTime.weekday(.abbreviated).day().month()))
                                     .foregroundStyle(Theme.textSecondary)
                                 Spacer()
-                                Text(metric.format(v.value)).monospacedDigit()
+                                Text(metric.format(v.value)).fontDesign(.monospaced)
                             }
                             .font(.subheadline)
                         }
