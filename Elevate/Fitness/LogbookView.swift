@@ -302,9 +302,9 @@ enum PointKind: String, CaseIterable {
 
     var color: Color {
         switch self {
-        case .normal: return FitnessColors.accent
-        case .reordered: return Theme.warning
-        case .substitute: return Theme.sleep
+        case .normal: return Theme.blueLight
+        case .reordered: return Theme.text
+        case .substitute: return Theme.azure
         }
     }
 }
@@ -376,8 +376,18 @@ struct ExerciseProgressView: View {
         let picked = selected.flatMap { nearest(to: $0, in: data) }
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("PROGRESSI").font(.numeric(12, weight: .regular)).foregroundStyle(Theme.textSecondary)
+                    Text(name).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
+                }
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("1RM stimato").font(.headline)
+                    HStack {
+                        Text("MASSIMALE STIMATO · KG")
+                        Spacer()
+                        Text("EPLEY")
+                    }
+                    .font(.numeric(11, weight: .regular))
+                    .foregroundStyle(Theme.textSecondary)
                     Text("Serie migliore di ogni sessione (formula di Epley). Tocca il grafico per i dettagli.")
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
@@ -389,7 +399,8 @@ struct ExerciseProgressView: View {
                         Chart {
                             ForEach(data) { p in
                                 LineMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
-                                    .foregroundStyle(FitnessColors.accent.opacity(0.6))
+                                    .foregroundStyle(Theme.blueLight.opacity(0.6))
+                                    .lineStyle(StrokeStyle(lineWidth: 2.5))
                                 PointMark(x: .value("Data", p.date), y: .value("kg", p.estimated1RM))
                                     .foregroundStyle(by: .value("Tipo", p.kind.rawValue))
                                     .symbol(by: .value("Tipo", p.kind.rawValue))
@@ -424,7 +435,7 @@ struct ExerciseProgressView: View {
                 .card()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Carico massimo").font(.headline)
+                    Text("CARICO MASSIMO · KG").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.textSecondary)
                     Chart(data) { p in
                         BarMark(x: .value("Data", p.date, unit: .day), y: .value("kg", p.topWeight))
                             .foregroundStyle(by: .value("Tipo", p.kind.rawValue))
@@ -436,32 +447,37 @@ struct ExerciseProgressView: View {
                 }
                 .card()
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Storico").font(.headline)
+                SectionLabel(text: "Storico")
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(timeline) { row in
                         VStack(alignment: .leading, spacing: 3) {
                             HStack {
-                                Text(row.date.formatted(.dateTime.weekday(.abbreviated).day().month().year()))
-                                    .font(.subheadline)
+                                Text(row.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year(.twoDigits)))
                                     .foregroundStyle(Theme.textSecondary)
                                 Spacer()
-                                Text(row.value).font(.subheadline).monospacedDigit()
+                                Text(row.value).foregroundStyle(Theme.text)
                             }
+                            .font(.numeric(13, weight: .regular))
                             if let note = row.note {
                                 Label(note, systemImage: row.icon)
                                     .font(.caption)
                                     .foregroundStyle(row.color)
                             }
                         }
-                        Divider().overlay(Theme.separator)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        if row.id != timeline.last?.id {
+                            Rectangle().fill(Theme.border).frame(height: 1)
+                        }
                     }
                 }
-                .card()
+                .panel(padding: 0)
             }
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle(name)
+        // il nome è già in testa alla schermata
+        .navigationTitle("")
         .toolbar {
             if let ex = library.first(where: { $0.key == key }) {
                 ToolbarItem(placement: .primaryAction) {
@@ -479,7 +495,7 @@ struct ExerciseProgressView: View {
             HStack {
                 Text(p.date.formatted(.dateTime.weekday(.wide).day().month())).font(.subheadline.weight(.semibold))
                 Spacer()
-                Text("1RM ~\(formatKg(p.estimated1RM.rounded()))").font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text("1RM ~\(formatKg(p.estimated1RM.rounded()))").font(.numeric(14))
             }
             Text(p.sets.joined(separator: "  ·  ")).font(.caption).foregroundStyle(Theme.textSecondary)
             if let detail = p.detail {
@@ -487,7 +503,7 @@ struct ExerciseProgressView: View {
             }
         }
         .padding(10)
-        .background(Theme.cardRaised, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
     }
 
     struct TimelineRowData: Identifiable {
