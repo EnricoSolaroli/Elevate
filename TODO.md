@@ -45,6 +45,12 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   Lo storico (bug 3) ora registra gli errori e tiene i dati precedenti; la Home no. Trovato correggendo il bug 3,
   non corretto: da decidere se applicare la stessa regola.
 
+- **Segnaposto del peso arrotondato a un decimale.** Nella sessione il segnaposto del campo KG (`kgPlaceholder` in
+  `WorkoutSetRow.swift`, da `formatKg` con `%.1f`) mostra "41.2" se la volta scorsa erano 41,25 kg, e col punto
+  invece della virgola. Il valore usato spuntando la serie senza scrivere il peso è quello giusto (41,25): è solo
+  il testo. `formatKg` arrotonda a un decimale anche nel riepilogo e nel Logbook. Visto rifacendo la colonna
+  PRECEDENTE (che ora mostra "41,25"), non cambiato.
+
 ## Per la fase UX
 
 - **Righe dei Form e delle List con il grigio di sistema.** Impostazioni, obiettivi, editor e fogli usano

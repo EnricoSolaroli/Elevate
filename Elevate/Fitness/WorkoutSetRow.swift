@@ -22,14 +22,14 @@ struct SetRow: View {
                 if unilateral {
                     VStack(spacing: 4) {
                         sideRow(tag: "SX",
-                                previous: previous.map { formatSide($0.weight, $0.reps, $0.halfRep) },
+                                previous: previous?.previousText(),
                                 weight: $set.weight, reps: $set.reps, half: set.halfRep,
                                 weightField: .weight(set.id), repsField: .reps(set.id),
                                 weightPlaceholder: kgPlaceholder(previous?.weight),
                                 repsPlaceholder: repsPlaceholder(previous?.reps),
                                 side: false)
                         sideRow(tag: "DX",
-                                previous: previous.map { formatSide($0.weightRight ?? $0.weight, $0.repsRight, $0.halfRepRight) },
+                                previous: previous?.previousText(right: true),
                                 weight: $set.weightRight, reps: $set.repsRight, half: set.halfRepRight,
                                 weightField: .weightRight(set.id), repsField: .repsRight(set.id),
                                 weightPlaceholder: set.weight.map { kgText($0) } ?? kgPlaceholder(previous?.weightRight ?? previous?.weight),
@@ -38,7 +38,7 @@ struct SetRow: View {
                     }
                 } else {
                     sideRow(tag: nil,
-                            previous: previous?.label,
+                            previous: previous?.previousText(),
                             weight: $set.weight, reps: $set.reps, half: set.halfRep,
                             weightField: .weight(set.id), repsField: .reps(set.id),
                             weightPlaceholder: kgPlaceholder(previous?.weight),
@@ -111,22 +111,11 @@ struct SetRow: View {
         .accessibilityLabel("Opzioni serie \(set.index + 1)")
     }
 
-    private func sideRow(tag: String?, previous: String?, weight: Binding<Double?>, reps: Binding<Int?>, half: Bool,
+    private func sideRow(tag: String?, previous: PreviousSetText?, weight: Binding<Double?>, reps: Binding<Int?>, half: Bool,
                          weightField: SetField, repsField: SetField,
                          weightPlaceholder: String, repsPlaceholder: String, side: Bool? = nil) -> some View {
         HStack(spacing: 6) {
-            if let tag {
-                Text(tag)
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 18)
-            }
-            Text(previous ?? "-")
-                .font(.numeric(13, weight: .regular))
-                .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            previousColumn(previous, tag: tag)
             TextField(weightPlaceholder, value: weight, format: .number)
                 .keyboardType(.decimalPad)
                 .focused(focus, equals: weightField)
@@ -265,8 +254,32 @@ struct SetRow: View {
         kg.map { kgText($0) } ?? "0"
     }
 
-    private func formatSide(_ w: Double?, _ r: Int?, _ half: Bool) -> String {
-        "\(w.map { kgText($0) } ?? "–") × \(formatReps(r, half: half))"
+    /// Colonna PREC: "80 × 12" e sotto, più piccolo, "RIR 1" / "Ced." / tecnica (se c'erano).
+    /// Negli unilaterali il lato (SX/DX) sta sulla seconda riga, così il peso ha tutta la larghezza.
+    private func previousColumn(_ previous: PreviousSetText?, tag: String?) -> some View {
+        let main = previous?.main ?? "-"
+        return VStack(alignment: .leading, spacing: 1) {
+            // senza spazi attorno a × solo se non ci sta, poi rimpicciolisce
+            ViewThatFits(in: .horizontal) {
+                Text(main)
+                Text(main.replacingOccurrences(of: " × ", with: "×"))
+                    .minimumScaleFactor(0.6)
+            }
+            .font(.numeric(13, weight: .regular))
+            if tag != nil || previous?.effort != nil {
+                HStack(spacing: 4) {
+                    if let tag {
+                        Text(tag).font(.system(size: 9, weight: .bold))
+                    }
+                    if let effort = previous?.effort {
+                        Text(effort).font(.numeric(10, weight: .regular))
+                    }
+                }
+            }
+        }
+        .foregroundStyle(Theme.textSecondary)
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Segnaposto ripetizioni: obiettivo della scheda (es. "8–10"), altrimenti la volta scorsa.
