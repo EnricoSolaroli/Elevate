@@ -65,34 +65,25 @@ struct SetRow: View {
         }
     }
 
-    // numero serie: tocca per mezza ripetizione e nota
+    // numero serie: rep dopo una pausa e nota (la mezza ripetizione è sopra la tastiera, la tecnica nel foglio del RIR)
     private var setNumber: some View {
         Menu {
-            if unilateral {
-                Button { set.halfRep.toggle() } label: {
-                    Label(set.halfRep ? "Togli ½ ripetizione (Sx)" : "Aggiungi ½ ripetizione (Sx)", systemImage: "circle.lefthalf.filled")
-                }
-                Button { set.halfRepRight.toggle() } label: {
-                    Label(set.halfRepRight ? "Togli ½ ripetizione (Dx)" : "Aggiungi ½ ripetizione (Dx)", systemImage: "circle.righthalf.filled")
-                }
-            } else {
-                Button { set.halfRep.toggle() } label: {
-                    Label(set.halfRep ? "Togli ½ ripetizione" : "Aggiungi ½ ripetizione", systemImage: "circle.lefthalf.filled")
-                }
-            }
             Button {
                 if set.breathReps.isEmpty { set.breathReps = [1] } else { set.breathReps = [] }
             } label: {
                 Label(set.breathReps.isEmpty ? "Rep dopo una pausa breve" : "Togli rep dopo pausa", systemImage: "wind")
             }
-            Picker(selection: Binding(get: { set.technique }, set: { applyTechnique($0) })) {
-                ForEach(IntensityTechnique.allCases) { t in
-                    Text(t.title).tag(t)
+            // senza la colonna RIR non c'è il foglio del RIR: la tecnica si sceglie da qui
+            if !showRIR {
+                Picker(selection: Binding(get: { set.technique }, set: { applyTechnique($0) })) {
+                    ForEach(IntensityTechnique.allCases) { t in
+                        Text(t.title).tag(t)
+                    }
+                } label: {
+                    Label("Tecnica di intensità", systemImage: "bolt.fill")
                 }
-            } label: {
-                Label("Tecnica di intensità", systemImage: "bolt.fill")
+                .pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
             Button(action: onNote) {
                 Label(set.note.isEmpty ? "Aggiungi nota alla serie" : "Modifica nota della serie", systemImage: "text.bubble")
             }
