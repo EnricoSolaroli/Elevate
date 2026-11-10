@@ -29,6 +29,17 @@ enum Progression {
         return result
     }
 
+    /// La serie della volta precedente che corrisponde a quella di oggi: stesso indice (come la colonna PRECEDENTE).
+    static func previousSet(for index: Int, in previous: [LoggedSet]) -> LoggedSet? {
+        previous.first { $0.index == index }
+    }
+
+    /// Nota che la serie corrispondente aveva la volta precedente; nil se mancava o era vuota.
+    static func previousNote(for index: Int, in previous: [LoggedSet]) -> String? {
+        let note = previousSet(for: index, in: previous)?.note.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return note.isEmpty ? nil : note
+    }
+
     // MARK: Regressione ripetuta
 
     // Le tre regole della regressione, in un posto solo:

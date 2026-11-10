@@ -5,6 +5,8 @@ import SwiftUI
 struct SetRow: View {
     @Bindable var set: LoggedSet
     let previous: LoggedSet?
+    /// Nota della stessa serie la volta precedente: solo da leggere, non viene copiata.
+    let previousNote: String?
     let defaultReps: Int
     let showRIR: Bool
     /// Sinistro e destro registrati separatamente (conta comunque come una serie).
@@ -61,6 +63,16 @@ struct SetRow: View {
                     .padding(.leading, 44)
                 }
                 .buttonStyle(.plain)
+            }
+            if let previousNote {
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "clock.arrow.circlepath").font(.caption2)
+                    Text("Volta scorsa: ").font(.caption.weight(.semibold)) + Text(previousNote).font(.caption)
+                }
+                .foregroundStyle(Theme.textSecondary)
+                .multilineTextAlignment(.leading)
+                .padding(.leading, 44)
+                .accessibilityElement(children: .combine)
             }
         }
     }

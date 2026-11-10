@@ -177,7 +177,8 @@ struct WorkoutExerciseSection: View {
         let prev = previous
         ForEach(logged.sortedSets) { set in
             SetRow(set: set,
-                       previous: prev.first { $0.index == set.index },
+                       previous: Progression.previousSet(for: set.index, in: prev),
+                       previousNote: Progression.previousNote(for: set.index, in: prev),
                        defaultReps: set.targetMax ?? logged.repsMax,
                        showRIR: showRIR,
                        unilateral: logged.unilateral,
