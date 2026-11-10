@@ -241,8 +241,10 @@ struct RIRSheet: View {
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
-            Stepper("Pausa tra le parti: \(pause == 0 ? "nessuna" : "\(pause) s")", value: $pause, in: 0...120, step: 5)
-                .padding(.horizontal)
+            if technique.hasPause {
+                Stepper("Pausa tra le parti: \(pause == 0 ? "nessuna" : "\(pause) s")", value: $pause, in: 0...120, step: 5)
+                    .padding(.horizontal)
+            }
             Text("Le ripetizioni delle mini-serie\(technique == .dropSet ? " e i pesi delle scalate" : "") li scrivi nella riga della serie. Una serie con tecnica pesa nel recupero muscolare più di una serie a cedimento.")
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
@@ -251,7 +253,8 @@ struct RIRSheet: View {
             Spacer(minLength: 0)
             Button {
                 set.technique = technique
-                set.pauseSeconds = pause == 0 ? nil : pause
+                // drop set e parziali non hanno pausa: il valore eventualmente salvato resta com'è
+                if technique.hasPause { set.pauseSeconds = pause == 0 ? nil : pause }
                 set.rir = nil; set.failure = false; set.rirRight = nil; set.failureRight = false
                 if set.extraReps.isEmpty {
                     set.extraReps = [0]

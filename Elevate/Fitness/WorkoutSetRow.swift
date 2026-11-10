@@ -155,7 +155,7 @@ struct SetRow: View {
                 set.extraReps = [0]
                 if t == .dropSet { set.dropWeights = [((set.weight ?? 0) * 0.8 / 2.5).rounded() * 2.5] }
             }
-            if set.pauseSeconds == nil && t != .dropSet && t != .partials { set.pauseSeconds = t == .myoReps ? 5 : 15 }
+            if set.pauseSeconds == nil && t.hasPause { set.pauseSeconds = t == .myoReps ? 5 : 15 }
         } else {
             set.extraReps = []; set.dropWeights = []
         }
@@ -337,10 +337,7 @@ struct SetExtrasEditor: View {
                 EmptyView()
             case .dropSet:
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        badge
-                        pauseMenu
-                    }
+                    badge
                     ForEach(set.extraReps.indices, id: \.self) { i in
                         HStack(spacing: 6) {
                             Image(systemName: "arrow.down.right").font(.caption2).foregroundStyle(IntensityTechnique.dropSet.color)
@@ -388,7 +385,7 @@ struct SetExtrasEditor: View {
                         smallButton("plus") { set.extraReps.append(0) }
                     }
                     if set.extraReps.count > 1 { smallButton("minus") { set.extraReps.removeLast() } }
-                    if set.technique != .partials { pauseMenu }
+                    if set.technique.hasPause { pauseMenu }
                 }
             }
         }

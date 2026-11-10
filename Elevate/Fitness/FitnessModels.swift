@@ -605,7 +605,8 @@ final class LoggedSet {
     /// Parti della tecnica, es. " + 3 + 2 · RP (15'')", " ↓ 60 kg × 6 · DS".
     var techniqueSuffix: String {
         guard technique != .none else { return "" }
-        let pause = pauseSeconds.map { " (\($0)'')" } ?? ""
+        // una pausa salvata per drop set o parziali resta nei dati ma non si mostra
+        let pause = technique.hasPause ? (pauseSeconds.map { " (\($0)'')" } ?? "") : ""
         let parts: String
         switch technique {
         case .dropSet:
@@ -689,6 +690,9 @@ enum IntensityTechnique: String, CaseIterable, Identifiable {
 
     /// Le mini-serie usano lo stesso peso (tutte tranne il drop set).
     var sameWeight: Bool { self != .dropSet }
+
+    /// Solo rest-pause e myo-reps hanno una pausa tra le parti: drop set e parziali continuano subito.
+    var hasPause: Bool { self == .restPause || self == .myoReps }
 }
 
 // MARK: - Formattazione
