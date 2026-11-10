@@ -29,7 +29,7 @@ struct NewStationSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .fittedFormSheet()
+            // foglio alto (niente fittedFormSheet): quattro campi e la tastiera hanno bisogno di spazio
             .navigationTitle("Nuova postazione")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

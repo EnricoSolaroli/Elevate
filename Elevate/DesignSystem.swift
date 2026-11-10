@@ -371,6 +371,7 @@ private struct FittedSheet: ViewModifier {
 }
 
 private struct FittedFormSheet: ViewModifier {
+    static let minimumHeight: CGFloat = 100
     @State private var height: CGFloat = 300
 
     func body(content: Content) -> some View {
@@ -380,7 +381,9 @@ private struct FittedFormSheet: ViewModifier {
                 .onScrollGeometryChange(for: CGFloat.self) { geo in
                     geo.contentSize.height + geo.contentInsets.top
                 } action: { _, h in
-                    height = h
+                    // una misura quasi nulla (es. a metà presentazione) renderebbe il foglio invisibile ma
+                    // bloccante, e con altezza zero la Form non ricalcola più: si tiene l'ultima buona
+                    if h >= Self.minimumHeight { height = h }
                 }
                 .presentationDetents([.height(height)])
                 .presentationBackground(Theme.background)
