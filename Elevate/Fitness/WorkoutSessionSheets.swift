@@ -285,7 +285,7 @@ struct RIRSheet: View {
                         .foregroundStyle(FitnessColors.accent)
                 }
             }
-            Text(value < 0 ? "F" : (value == 5 ? "5+" : "\(value)"))
+            Text(value < 0 ? "Ced." : (value == 5 ? "5+" : "\(value)"))
                 .font(.system(size: 56, weight: .bold, design: .monospaced))
                 .foregroundStyle(value < 0 ? Theme.coral : Theme.text)
             VStack(spacing: 4) {

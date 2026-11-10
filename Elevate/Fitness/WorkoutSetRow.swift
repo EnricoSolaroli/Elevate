@@ -162,27 +162,28 @@ struct SetRow: View {
     }
 
     private func rirButton(right: Bool) -> some View {
-        let failure = right ? set.failureRight : set.failure
-        let value = right ? set.rirRight : set.rir
-        let technique = set.technique == .none ? (IntensityTechnique(rawValue: set.targetTechniqueRaw) ?? .none) : set.technique
+        let mark = set.rirMark(right: right)
         return Button { onRIR(right) } label: {
             Group {
-                if technique != .none {
-                    Text(technique.short)
+                switch mark {
+                case .technique(let t, let planned):
+                    Text(mark.text)
                         .font(.caption.weight(.heavy))
-                        .foregroundStyle(set.technique == .none ? technique.color.opacity(0.5) : technique.color)
-                } else if failure {
-                    Text("F").font(.numeric(15)).foregroundStyle(Theme.coral)
-                } else if let rir = value {
-                    Text("\(rir)").font(.numeric(15, weight: .regular)).foregroundStyle(Theme.text)
-                } else if let target = set.targetRIR {
-                    Text(target < 0 ? "F" : "\(target)")
+                        .foregroundStyle(planned ? t.color.opacity(0.5) : t.color)
+                case .failure(let planned):
+                    Text(mark.text)
+                        .font(.numeric(13))
+                        .foregroundStyle(planned ? Theme.textSecondary.opacity(0.6) : Theme.coral)
+                case .rir(_, let planned):
+                    Text(mark.text)
                         .font(.numeric(15, weight: .regular))
-                        .foregroundStyle(Theme.textSecondary.opacity(0.6))
-                } else {
-                    Text("–").foregroundStyle(Theme.textSecondary)
+                        .foregroundStyle(planned ? Theme.textSecondary.opacity(0.6) : Theme.text)
+                case .empty:
+                    Text(mark.text).foregroundStyle(Theme.textSecondary)
                 }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .frame(width: 40, height: 34)
             .contentShape(Rectangle())
         }

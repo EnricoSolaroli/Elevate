@@ -288,6 +288,9 @@ struct WorkoutExerciseSection: View {
             set.targetMin = last.targetMin
             set.targetMax = last.targetMax
             set.targetRIR = last.targetRIR
+            // anche la tecnica prevista, già impostata come quando la serie arriva dalla scheda
+            set.targetTechniqueRaw = last.targetTechniqueRaw
+            set.techniqueRaw = last.targetTechniqueRaw
         }
         logged.sets.append(set)
         try? context.save()
