@@ -4,6 +4,16 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Aperti
 
+- **Test di interfaccia: primo avvio a volte senza argomenti.** Dopo la reinstallazione, in circa metà dei
+  giri `XCUIApplication.launch()` si agganciava a un processo dell'app partito senza `-uiTesting` né
+  variabili d'ambiente (app normale, quindi database vero del simulatore). Causa non trovata (sospetti:
+  l'app o la Live Activity rimaste dal giro precedente). Rimedio in `StationFlowUITests.setUp`: avvio,
+  chiusura e nuovo avvio (8 giri su 8 riusciti), più un controllo che ferma il test se compare un
+  allenamento in corso. Il telefono non è coinvolto: i test girano solo sul simulatore.
+- **Avviso di XCTest "Invalid frame dimension (negative or non-finite)".** Compare nel test di interfaccia
+  subito dopo aver scelto l'esercizio (chiusura dell'elenco esercizi / riga nuova della sessione). Non è
+  un avviso di compilazione e il test passa; da capire quale vista ha per un attimo una cornice non valida.
+
 - **Etichetta della fascia di stress incoerente.** `StressResult.level` dice "Medio" per 25–50, mentre la
   spiegazione dello stress (`ScoreKind.explanation`) e `stressCoaching` dicono "moderato". Da uniformare,
   probabilmente con la localizzazione (fase 7). Fotografato da `CharacterizationTests/typicalStress`.

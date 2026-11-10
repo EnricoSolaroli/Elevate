@@ -39,6 +39,17 @@
                ReferencedContainer = "container:Elevate.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "E94B6DA5309803570091BBC3"
+               BuildableName = "ElevateUITests.xctest"
+               BlueprintName = "ElevateUITests"
+               ReferencedContainer = "container:Elevate.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

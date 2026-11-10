@@ -5,7 +5,7 @@ Sono uno studente di ingegneria informatica: oltre al codice voglio capire cosa 
 Leggi anche README.md (funzioni e algoritmi) e design/DESIGN.md (stile "Strumento blu", con i mockup in design/).
 
 ## Struttura
-- Target: **Elevate** (app iPhone), **ElevateWidgetsExtension** (widget + Live Activity), **ElevateWatch Watch App**, **ElevateTests** (Swift Testing).
+- Target: **Elevate** (app iPhone), **ElevateWidgetsExtension** (widget + Live Activity), **ElevateWatch Watch App**, **ElevateTests** (Swift Testing), **ElevateUITests** (XCUITest).
 - `Shared/` è compilata sia nell'app sia nei widget. Contiene `AppSettings.swift`, l'unico punto in cui sono definite chiavi, default e archivio delle impostazioni.
 - `Elevate/Data/`: `HealthDataSource` (protocolli del livello dati), iniettato con `@Environment(\.health)` nelle viste e con parametri o init con default altrove. `MockHealth` (solo DEBUG) serve per le Preview. `HealthService.shared` compare solo nella composition root (`ElevateApp`) e nei default: non aggiungerne altri usi.
 - Logica pura e testabile: `Scores.swift`, `ScoreHistory.swift`, `Fitness/TrainingLoad.swift`, `Fitness/Progression.swift` (serie confrontabili, regressione), `Fitness/Stations.swift`.
@@ -16,10 +16,11 @@ Leggi anche README.md (funzioni e algoritmi) e design/DESIGN.md (stile "Strument
 ## Compilare e testare
 - Simulatori disponibili: `xcrun simctl list devices available` (scegli un iPhone recente e usa lo stesso per tutta la sessione).
 - Build: `xcodebuild -project Elevate.xcodeproj -scheme Elevate -destination 'platform=iOS Simulator,name=<iPhone>' build`
-- Test: stesso comando con `-collect-test-diagnostics never test` al posto di `build` (senza il flag, se un test fallisce xcodebuild resta fermo fino a 10 minuti a raccogliere la diagnostica del simulatore). Per un solo test: `-only-testing:ElevateTests/<Suite>/<test>`
+- Test: stesso comando con `-collect-test-diagnostics never test` al posto di `build` (senza il flag, se un test fallisce xcodebuild resta fermo fino a 10 minuti a raccogliere la diagnostica del simulatore). Per un solo test: `-only-testing:ElevateTests/<Suite>/<test>`. Solo i test unitari (veloci): `-only-testing:ElevateTests`; solo quelli di interfaccia: `-only-testing:ElevateUITests`.
+- Test di interfaccia: l'app parte con `-uiTesting` (solo DEBUG, `Elevate/Data/UITesting.swift`): database in memoria (un controllo ferma l'app se finisse nell'App Group), MockHealth, niente Watch. Ci sono due iPhone 17 (iOS 26.5 e 27): usa `-destination 'id=<UDID>'` per non cambiare simulatore.
 - Widget: `-scheme ElevateWidgetsExtension`. Release: aggiungi `-configuration Release`.
 - Per non intasare il contesto, filtra l'output (es. `2>&1 | grep -E "error:|warning:|Test.*(passed|failed)|\*\* (BUILD|TEST)" | head -80`).
-- I test girano su **cloni del simulatore** (test in parallelo) e reinstallano l'app: i dati creati da un test non arrivano mai nel simulatore vero. Per provare una migrazione si installa la build vecchia, si creano i dati, si installa sopra quella nuova e si controlla il database.
+- I test unitari girano su **cloni del simulatore** (test in parallelo) e reinstallano l'app: i dati creati da un test non arrivano mai nel simulatore vero. I test di interfaccia invece girano sul simulatore scelto (non in parallelo), con il database in memoria. Per provare una migrazione si installa la build vecchia, si creano i dati, si installa sopra quella nuova e si controlla il database.
 - La build deve restare senza avvisi: un avviso nuovo si corregge o si annota in TODO.md con il motivo.
 - Dopo ogni modifica compila da solo e correggi gli errori di compilazione senza chiedermelo. Quando dici "compila" o "i test passano", deve essere perché li hai eseguiti, non perché lo supponi.
 

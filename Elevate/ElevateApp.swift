@@ -6,6 +6,13 @@ struct ElevateApp: App {
     private let container: ModelContainer
 
     init() {
+        #if DEBUG
+        if UITesting.isActive {
+            container = UITesting.makeContainer()
+            DesignAppearance.apply()
+            return
+        }
+        #endif
         let container: ModelContainer
         do {
             container = try ModelContainer(for: Food.self, FoodEntry.self, Exercise.self, Program.self, ProgramDay.self,
@@ -23,9 +30,16 @@ struct ElevateApp: App {
         WindowGroup {
             RootView()
                 // unico punto in cui si sceglie l'implementazione vera dei dati di Salute
-                .environment(\.health, HealthService.shared)
+                .environment(\.health, Self.health)
         }
         .modelContainer(container)
+    }
+
+    private static var health: any HealthDataSource {
+        #if DEBUG
+        if UITesting.isActive { return MockHealth() }
+        #endif
+        return HealthService.shared
     }
 }
 
