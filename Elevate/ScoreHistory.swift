@@ -56,7 +56,7 @@ final class ScoreHistory {
     /// la dipendenza arriva dall'init (constructor injection). Il default è il servizio vero.
     private let health: any HealthDataSource
 
-    init(health: any HealthDataSource = HealthService.shared) {
+    init(health: any HealthDataSource = LiveHealth.source) {
         self.health = health
     }
 

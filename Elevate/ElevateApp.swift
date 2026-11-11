@@ -29,7 +29,7 @@ struct ElevateApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                // unico punto in cui si sceglie l'implementazione vera dei dati di Salute
+                // unico punto in cui si sceglie la fonte vera dei dati (Salute, con Google se attivo)
                 .environment(\.health, Self.health)
         }
         .modelContainer(container)
@@ -39,7 +39,7 @@ struct ElevateApp: App {
         #if DEBUG
         if UITesting.isActive { return MockHealth() }
         #endif
-        return HealthService.shared
+        return LiveHealth.source
     }
 }
 

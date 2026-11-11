@@ -7,6 +7,7 @@ struct HomeView: View {
     @AppStorage(AppSettings.sleepNeedHours) private var sleepNeedHours: Double
     @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
     @AppStorage(AppSettings.maxHeartRate) private var maxHeartRate: Double
+    @AppStorage(AppSettings.googleHealthEnabled) private var googleHealthEnabled: Bool
 
     @State private var nights: [SleepNight] = []
     @State private var restingHR: [DailyValue] = []
@@ -139,6 +140,10 @@ struct HomeView: View {
             .task { await load() }
             .onChange(of: sleepNeedHours) { _, _ in Task { await history.load() } }
             .onChange(of: maxHeartRate) { _, _ in Task { await history.load() } }
+            .onChange(of: googleHealthEnabled) { _, _ in
+                // cambia la fonte di sonno e VFC: si ricarica tutto, senza aspettare il prossimo aggiornamento
+                Task { await history.load(); await load() }
+            }
             .sheet(item: $openScore) { kind in
                 ScoreDetailView(kind: kind, selected: selectedDay)
                     .presentationDetents([.large])

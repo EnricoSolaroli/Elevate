@@ -1,9 +1,10 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Impostazioni → Google Health: per ora solo la prova di accesso (i dati arrivano ancora da Salute).
+/// Impostazioni → Google Health: collegamento, interruttore della fonte e letture di prova.
 struct GoogleHealthSettingsSection: View {
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    @AppStorage(AppSettings.googleHealthEnabled) private var enabled: Bool
     @State private var connected = GoogleHealthKeychain.load() != nil
     @State private var message: String?
     @State private var busy = false
@@ -15,6 +16,7 @@ struct GoogleHealthSettingsSection: View {
             }
             .disabled(busy)
             if connected {
+                Toggle("Usa Google Health per sonno e VFC", isOn: $enabled)
                 Button("Verifica il collegamento") { Task { await verify() } }
                     .disabled(busy)
                 Button("Leggi gli ultimi 14 giorni") { Task { await readSample() } }
@@ -22,6 +24,7 @@ struct GoogleHealthSettingsSection: View {
                 Button("Scollega", role: .destructive) {
                     GoogleHealthKeychain.delete()
                     connected = false
+                    enabled = false
                     message = "Scollegato."
                 }
             }
@@ -29,9 +32,9 @@ struct GoogleHealthSettingsSection: View {
                 Text(message).font(.caption).foregroundStyle(Theme.textSecondary)
             }
         } header: {
-            Text("Google Health (prova di accesso)")
+            Text("Google Health")
         } footer: {
-            Text("Per ora verifica l'accesso e la lettura da Google: i dati dell'app arrivano ancora da Salute. Finché il progetto Google è in prova, l'accesso scade dopo 7 giorni.")
+            Text("Con l'interruttore acceso il sonno delle ultime notti arriva da Google senza aspettare Salute, e la VFC è solo quella notturna del tuo dispositivo: quella diurna dell'Apple Watch non viene più usata. Senza rete o con l'accesso scaduto il sonno torna quello di Salute e la VFC resta ferma all'ultimo valore letto. Finché il progetto Google è in prova, l'accesso scade dopo 7 giorni.")
         }
     }
 

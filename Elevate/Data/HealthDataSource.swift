@@ -61,12 +61,12 @@ extension HealthService: HealthDataSource {}
 // MARK: - Environment
 
 private struct HealthDataSourceKey: EnvironmentKey {
-    /// Il default è il servizio vero: se una vista non riceve nulla, si comporta come prima.
-    static let defaultValue: any HealthDataSource = HealthService.shared
+    /// Il default è la fonte vera: se una vista non riceve nulla, si comporta come l'app.
+    static let defaultValue: any HealthDataSource = LiveHealth.source
 }
 
 extension EnvironmentValues {
-    /// Fonte dei dati di Salute. In ElevateApp è HealthService; nelle Preview MockHealth.
+    /// Fonte dei dati di Salute. In ElevateApp è LiveHealth.source; nelle Preview MockHealth.
     var health: any HealthDataSource {
         get { self[HealthDataSourceKey.self] }
         set { self[HealthDataSourceKey.self] = newValue }

@@ -48,6 +48,8 @@ enum AppSettings {
     static let stepSource = Setting(key: "stepSourceBundle", defaultValue: "")
     /// Frequenza cardiaca massima scelta a mano, in bpm (0 = automatica: 220 − età).
     static let maxHeartRate = Setting(key: "maxHeartRate", defaultValue: 0.0)
+    /// Sonno recente e VFC notturna letti dalla Google Health API invece che da Salute.
+    static let googleHealthEnabled = Setting(key: "googleHealthEnabled", defaultValue: false)
 
     // MARK: Obiettivi di nutrizione
     // Default generici: 2000 kcal ripartite 50/20/30 (i grammi corrispondono alle percentuali).
