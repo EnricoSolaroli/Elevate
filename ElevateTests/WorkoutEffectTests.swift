@@ -3,80 +3,73 @@ import HealthKit
 import Testing
 @testable import Elevate
 
+private func close(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 1e-9 }
+
 /// Gli allenamenti di Salute nei punteggi: sforzo, stress, focus cardio e carico cardio.
 /// Possibili da quando il protocollo dati usa `HealthWorkout` al posto di `HKWorkout`.
-
-/// Minuti per zona letti dai fattori dello sforzo ("15 min · ×2").
-private func zoneMinutes(_ score: Score) -> [Int] {
-    score.factors.prefix(5).map { Int($0.detail.split(separator: " ").first ?? "") ?? -1 }
-}
 
 @Suite("Sforzo e stress con allenamenti")
 struct WorkoutStrainStressTests {
     private let morning = Fixtures.date(2026, 3, 10, 8)
     private let evening = Fixtures.date(2026, 3, 10, 18)
 
-    private func strain(_ workouts: [HealthWorkout], heartRate: [IntradayPoint] = []) throws -> Score {
-        try #require(ScoreEngine.strain(heartRate: heartRate, restingHR: 60, maxHR: 190, activeEnergy: nil, workouts: workouts))
+    private func load(_ workouts: [HealthWorkout], heartRate: [IntradayPoint] = []) -> ScoreEngine.StrainLoad {
+        ScoreEngine.strainLoad(heartRate: heartRate, maxHR: 190, activeEnergy: nil, workouts: workouts)
     }
 
     // MARK: sforzo
 
-    @Test func workoutsAloneGiveAStrain() {
+    @Test func workoutsAloneGiveAStrain() throws {
         let w = Fixtures.workout(at: evening, minutes: 40)
-        #expect(ScoreEngine.strain(heartRate: [], restingHR: 60, maxHR: 190, activeEnergy: nil, workouts: [w]) != nil)
+        let score = try #require(ScoreEngine.strain(heartRate: [], maxHR: 190, activeEnergy: nil, workouts: [w]))
+        #expect(score.value > 0)
     }
 
-    @Test func manualGameCountsWarmupInZoneTwoAndPlayedInZoneFour() throws {
+    @Test func manualGameCountsWarmupAndPlayedMinutes() {
+        // riscaldamento al 65% della massima, minuti in campo all'85%; il resto dei 90 minuti non conta
         let game = Fixtures.workout(.basketball, at: evening, minutes: 90, averageBPM: 170, warmup: 15, played: 30)
-        #expect(zoneMinutes(try strain([game])) == [0, 15, 0, 30, 0])
+        let l = load([game])
+        #expect(l.estimatedMinutes == 45)
+        #expect(close(l.estimated, 15 * ScoreEngine.strainWeight(0.65) + 30 * ScoreEngine.strainWeight(0.85)))
     }
 
-    @Test func manualGameNeedsBothKeys() throws {
-        // solo il riscaldamento: non è una partita, vale la stima dalla durata (senza battito: zona 1)
+    @Test func manualGameNeedsBothKeys() {
+        // solo il riscaldamento: non è una partita, vale la stima dalla durata
         let w = Fixtures.workout(.basketball, at: evening, minutes: 40, warmup: 15)
-        #expect(zoneMinutes(try strain([w])) == [40, 0, 0, 0, 0])
+        #expect(load([w]) == load([Fixtures.workout(at: evening, minutes: 40)]))
     }
 
-    @Test func workoutWithoutAverageCountsInZoneOne() throws {
-        #expect(zoneMinutes(try strain([Fixtures.workout(at: evening, minutes: 40)])) == [40, 0, 0, 0, 0])
+    @Test func workoutWithoutBeatsOrAverageCountsOnePointPerMinute() {
+        let l = load([Fixtures.workout(at: evening, minutes: 40)])
+        #expect(l.estimatedMinutes == 40)
+        #expect(l.estimated == 40)
     }
 
-    @Test func workoutBelowHalfTheReserveCountsNothing() throws {
-        // riposo 60, massima 190: 80 bpm è il 15% della riserva
-        let w = Fixtures.workout(at: evening, minutes: 40, averageBPM: 80)
-        let s = try strain([w])
-        #expect(zoneMinutes(s) == [0, 0, 0, 0, 0])
-        #expect(s.value == 0)
-    }
-
-    @Test func higherAverageNeverLowersStrain() throws {
-        let values = try stride(from: 60.0, through: 200, by: 5).map {
-            try strain([Fixtures.workout(at: evening, minutes: 40, averageBPM: $0)]).value
+    @Test func higherAverageNeverLowersStrain() {
+        let values = stride(from: 60.0, through: 200, by: 5).map {
+            load([Fixtures.workout(at: evening, minutes: 40, averageBPM: $0)]).total
         }
         #expect(zip(values, values.dropFirst()).allSatisfy { $0 <= $1 })
         #expect(values.last! > values.first!)
     }
 
-    @Test func zoneFromAverageStaysInOneToFive() throws {
-        for bpm in stride(from: 125.0, through: 260, by: 5) {
-            let m = zoneMinutes(try strain([Fixtures.workout(at: evening, minutes: 40, averageBPM: bpm)]))
-            #expect(m.reduce(0, +) == 40)
-        }
-    }
-
-    @Test func workoutWithRecordedBeatsIsNotEstimated() throws {
-        // battito calmo registrato durante l'allenamento: niente stima dalla durata
+    @Test func workoutWithRecordedBeatsIsMeasuredNotEstimated() {
         let hr = Fixtures.constantHR(70, count: 60, from: morning)
-        let during = Fixtures.workout(at: morning, minutes: 40)
-        let later = Fixtures.workout(at: evening, minutes: 40)
-        #expect(try strain([during], heartRate: hr).value == 0)
-        #expect(try strain([later], heartRate: hr).value > 0)
+        let during = load([Fixtures.workout(at: morning, minutes: 40)], heartRate: hr)
+        #expect(during.estimated == 0)
+        #expect(during.workoutMinutes == 40)
+        // un allenamento in un'ora senza battito resta stimato
+        let later = load([Fixtures.workout(at: evening, minutes: 40)], heartRate: hr)
+        #expect(later.estimatedMinutes == 40)
+        #expect(later.workoutMinutes == 0)
     }
 
-    @Test func fewerThanThreeBeatsStillEstimates() throws {
-        let hr = Fixtures.constantHR(70, count: 2, from: morning)
-        #expect(zoneMinutes(try strain([Fixtures.workout(at: morning, minutes: 40)], heartRate: hr)) == [40, 0, 0, 0, 0])
+    @Test func beatsForLessThanHalfTheWorkoutStillEstimate() {
+        // battito solo nei primi 10 minuti di 40: troppo poco per misurarlo
+        let hr = Fixtures.constantHR(70, count: 10, from: morning)
+        let l = load([Fixtures.workout(at: morning, minutes: 40)], heartRate: hr)
+        #expect(l.estimatedMinutes == 40)
+        #expect(l.workoutMinutes == 0)
     }
 
     // MARK: stress

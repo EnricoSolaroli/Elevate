@@ -92,9 +92,9 @@ struct TrainingLoadCharacterizationTests {
             Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: i - 59, to: today)!, strain: s)
         }
         let l = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar)
-        #expect(close(l.acute, 80.47189562170503))
-        #expect(close(l.chronic, 29.89942332052665))
-        #expect(l.optimal() == 24...39)
+        #expect(close(l.acute, 67.05991301808753))
+        #expect(close(l.chronic, 24.91618610043888))
+        #expect(l.optimal() == 20...32)
         // senza allenamenti in Salute le sessioni sono 0: lo stato è sempre "Calibrazione"
         #expect(l.state() == .calibration)
         // con un allenamento di 40 minuti un giorno sì e uno no, lo stato vero

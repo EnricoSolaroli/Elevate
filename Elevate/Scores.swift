@@ -46,10 +46,12 @@ enum ScoreKind: String, Identifiable, CaseIterable {
         switch self {
         case .strain:
             return """
-            Lo sforzo misura quanto hai caricato il corpo oggi, da 0 a 100%. Si accumula durante la giornata: \
-            ogni minuto con il cuore sopra il 50% della tua riserva cardiaca (tra frequenza a riposo e massima) \
-            aggiunge punti, e più la zona è alta più pesa (zona 1 ×1 … zona 5 ×10). Anche le calorie attive \
-            contribuiscono, poco. La scala è logaritmica: passare da 70 a 80% è molto più faticoso che da 20 a 30%.
+            Lo sforzo misura quanto hai caricato il corpo oggi, da 0 a 100%. Si accumula durante la giornata dal \
+            battito, rispetto alla tua frequenza massima. Durante gli allenamenti ogni minuto conta, e conta di più \
+            quanto più il cuore è vicino alla massima: un minuto all'80% vale circa sei minuti al 50%. Fuori dagli \
+            allenamenti contano, poco, solo i minuti con il cuore sopra il 54% della massima. Gli allenamenti senza \
+            battito sono stimati dalla durata. La scala è logaritmica: passare da 70 a 80% è molto più faticoso che \
+            da 20 a 30%.
 
             L'intervallo di sforzo ottimale dipende dal recupero di oggi: con un recupero alto puoi permetterti \
             più carico, con un recupero basso conviene restare bassi. Superarlo di molto peggiora il recupero di domani.
@@ -299,73 +301,120 @@ enum ScoreEngine {
 
     // MARK: Sforzo
 
-    static let zoneWeights: [Double] = [1, 2, 4, 7, 10]
-    static let zoneLabels = ["50–60%", "60–70%", "70–80%", "80–90%", "90–100%"]
+    // Lo sforzo conta ogni minuto in base alla frequenza cardiaca rispetto alla massima:
+    // - durante gli allenamenti il peso è continuo, exp(6 × (FC/FCmax − 0,5)): 1 punto al minuto al 50%,
+    //   circa 1,8 al 60%, 3,3 al 70%, 6 all'80%, 11 al 90%; conta anche sotto il 50% (una camminata pesa poco, non zero);
+    // - fuori dagli allenamenti contano solo i minuti con il cuore sopra il 54% della massima, 3 punti l'uno;
+    // - il punteggio è 100 × (1 − e^(−carico/250)): logaritmico, salire costa sempre di più.
+    // Parametri tarati su 33 giorni dei miei dati (4/10–10/11/2026) contro lo sforzo di Bevel: errore medio
+    // 6,8 punti, 5,7–9,3 su giorni non usati per la taratura. Vanno cambiati insieme, rifacendo la taratura.
+    static let strainBucket: TimeInterval = 600
+    static let strainIntensity = 6.0
+    static let strainScale = 250.0
+    static let strainActiveThreshold = 0.54
+    static let strainActiveWeight = 3.0
 
-    /// Minuti per zona (1…5) dai battiti; `step` = minuti tra un punto e l'altro.
-    static func zoneMinutes(heartRate: [IntradayPoint], restingHR: Double, maxHR: Double) -> [Int] {
-        var minutes = [0, 0, 0, 0, 0]
-        let step = minutesBetween(heartRate)
-        let reserve = max(maxHR - restingHR, 1)
-        for p in heartRate {
-            let pct = (p.avg - restingHR) / reserve
-            let zone: Int
-            switch pct {
-            case ..<0.5: continue
-            case ..<0.6: zone = 0
-            case ..<0.7: zone = 1
-            case ..<0.8: zone = 2
-            case ..<0.9: zone = 3
-            default: zone = 4
-            }
-            minutes[zone] += step
-        }
-        return minutes
+    /// Punti di un minuto di allenamento alla frazione `p` della frequenza massima.
+    static func strainWeight(_ p: Double) -> Double { exp(strainIntensity * (p - 0.5)) }
+
+    static func strainValue(load: Double) -> Double { 100 * (1 - exp(-load / strainScale)) }
+
+    /// Carico interno (punti) che corrisponde a un punteggio di sforzo: l'inverso di `strainValue`.
+    static func strainLoad(value: Double) -> Double {
+        value >= 99.9 ? 5 * strainScale : -strainScale * log(1 - value / 100)
     }
-
-    static func strainValue(load: Double) -> Double { 100 * (1 - exp(-load / 300)) }
 
     /// Frequenza massima: quella scelta nelle Impostazioni, altrimenti 220 − età (30 anni se l'età manca).
     static func maxHeartRate(age: Int?, custom: Double) -> Double {
         custom > 0 ? custom : Double(220 - (age ?? 30))
     }
 
-    static func strain(heartRate: [IntradayPoint], restingHR: Double?, maxHR: Double,
-                       activeEnergy: Double?, workouts: [HealthWorkout] = []) -> Score? {
-        let rest = restingHR ?? 60
-        guard !heartRate.isEmpty || activeEnergy != nil || !workouts.isEmpty else { return nil }
+    /// Da dove viene il carico di una giornata (punti interni, prima della curva logaritmica).
+    struct StrainLoad: Equatable {
+        /// Battito durante gli allenamenti.
+        var workout = 0.0, workoutMinutes = 0.0
+        /// Minuti con il cuore sopra la soglia fuori dagli allenamenti.
+        var active = 0.0, activeMinutes = 0.0
+        /// Allenamenti senza battito, stimati dalla durata.
+        var estimated = 0.0, estimatedMinutes = 0.0
+        /// Calorie attive: solo nei giorni senza nessun battito.
+        var energy = 0.0
+        var total: Double { workout + active + estimated + energy }
+    }
 
-        var minutes = zoneMinutes(heartRate: heartRate, restingHR: rest, maxHR: maxHR)
-        // allenamenti senza battito registrato (es. segnati a mano): stima dalla durata
-        for w in workouts where heartRate.filter({ $0.date >= w.startDate && $0.date <= w.endDate }).count < 3 {
-            // partita inserita a mano: riscaldamento in zona 2, minuti in campo in zona 4
-            if let warm = w.warmupMinutes, let played = w.playedMinutes {
-                minutes[1] += Int(warm)
-                minutes[3] += Int(played)
-                continue
+    static func strainLoad(heartRate: [IntradayPoint], maxHR: Double, activeEnergy: Double?,
+                           workouts: [HealthWorkout] = []) -> StrainLoad {
+        // Blocchi da 10 minuti: i giorni passati arrivano già così, quello di oggi (un punto al minuto) si
+        // raggruppa. Così lo stesso giorno dà lo stesso sforzo oggi e quando diventa ieri.
+        var sums: [Int: (total: Double, count: Int)] = [:]
+        for p in heartRate {
+            let key = Int((p.date.timeIntervalSinceReferenceDate / strainBucket).rounded(.down))
+            let old = sums[key] ?? (0, 0)
+            sums[key] = (old.total + p.avg, old.count + 1)
+        }
+        let buckets = sums.map { key, sum in
+            (start: Date(timeIntervalSinceReferenceDate: Double(key) * strainBucket), bpm: sum.total / Double(sum.count))
+        }
+        func overlap(_ w: HealthWorkout, _ start: Date) -> TimeInterval {
+            max(0, min(w.endDate, start.addingTimeInterval(strainBucket)).timeIntervalSince(max(w.startDate, start)))
+        }
+        let top = max(maxHR, 1)
+        var load = StrainLoad()
+        var measured: [HealthWorkout] = []
+        for w in workouts {
+            // con il battito per almeno metà della durata l'allenamento si misura, altrimenti si stima
+            let covered = buckets.reduce(0.0) { $0 + overlap(w, $1.start) }
+            if w.duration > 0, covered >= w.duration / 2 {
+                measured.append(w)
+            } else if let warm = w.warmupMinutes, let played = w.playedMinutes {
+                // partita inserita a mano: riscaldamento al 65% della massima, minuti in campo all'85%
+                load.estimated += warm * strainWeight(0.65) + played * strainWeight(0.85)
+                load.estimatedMinutes += warm + played
+            } else {
+                // battito medio dell'allenamento se c'è, altrimenti il 50% (come una seduta di pesi)
+                let p = w.averageBPM.map { $0 / top } ?? 0.5
+                load.estimated += w.duration / 60 * strainWeight(p)
+                load.estimatedMinutes += w.duration / 60
             }
-            let avg = w.averageBPM
-            let pct = avg.map { ($0 - rest) / max(maxHR - rest, 1) } ?? 0.55
-            let zone = max(0, min(4, Int((pct - 0.5) / 0.1)))
-            if pct >= 0.5 || avg == nil { minutes[zone] += Int(w.duration / 60) }
         }
-        var load = minutes.enumerated().reduce(0.0) { $0 + Double($1.element) * zoneWeights[$1.offset] }
-        let kcalPoints = (activeEnergy ?? 0) / 40
-        load += kcalPoints
-        let value = strainValue(load: load)
+        for b in buckets {
+            let p = b.bpm / top
+            let inWorkout = min(strainBucket, measured.reduce(0.0) { $0 + overlap($1, b.start) }) / 60
+            let outside = strainBucket / 60 - inWorkout
+            load.workout += inWorkout * strainWeight(p)
+            load.workoutMinutes += inWorkout
+            if p >= strainActiveThreshold {
+                load.active += outside * strainActiveWeight
+                load.activeMinutes += outside
+            }
+        }
+        // senza battito in tutto il giorno restano le calorie attive (48 kcal = 1 punto)
+        if buckets.isEmpty, let activeEnergy { load.energy = activeEnergy / 48 }
+        return load
+    }
 
-        var factors = minutes.enumerated().map { i, m in
-            ScoreFactor(name: "Zona \(i + 1) · \(zoneLabels[i])",
-                        detail: "\(m) min · ×\(Int(zoneWeights[i]))",
-                        score: min(100, Double(m) / 60 * 100),
-                        weight: 0)
+    static func strain(heartRate: [IntradayPoint], maxHR: Double,
+                       activeEnergy: Double?, workouts: [HealthWorkout] = []) -> Score? {
+        guard !heartRate.isEmpty || activeEnergy != nil || !workouts.isEmpty else { return nil }
+        let load = strainLoad(heartRate: heartRate, maxHR: maxHR, activeEnergy: activeEnergy, workouts: workouts)
+        func factor(_ name: String, _ detail: String, _ points: Double) -> ScoreFactor {
+            ScoreFactor(name: name, detail: "\(detail) · \(Int(points.rounded())) punti",
+                        score: load.total > 0 ? points / load.total * 100 : 0, weight: 0)
         }
-        if let activeEnergy {
-            factors.append(ScoreFactor(name: "Calorie attive", detail: "\(Int(activeEnergy)) kcal",
-                                       score: min(100, activeEnergy / 800 * 100), weight: 0))
+        func minutes(_ m: Double) -> String { "\(Int(m.rounded())) min" }
+        var factors = [
+            factor("Allenamenti", minutes(load.workoutMinutes), load.workout),
+            factor("Resto della giornata",
+                   "\(minutes(load.activeMinutes)) sopra \(Int((strainActiveThreshold * maxHR).rounded())) bpm", load.active),
+        ]
+        if load.estimatedMinutes > 0 {
+            factors.append(factor("Allenamenti senza battito", "\(minutes(load.estimatedMinutes)) stimati", load.estimated))
         }
-        return Score(value: value, factors: factors,
-                     note: "Carico \(Int(load.rounded())) punti · frequenza a riposo \(Int(rest)) bpm, massima stimata \(Int(maxHR)) bpm.")
+        if let activeEnergy, load.energy > 0 {
+            factors.append(factor("Calorie attive", "\(Int(activeEnergy)) kcal", load.energy))
+        }
+        return Score(value: strainValue(load: load.total), factors: factors,
+                     note: "Carico \(Int(load.total.rounded())) punti · frequenza massima \(Int(maxHR)) bpm.")
     }
 
     static func minutesBetween(_ points: [IntradayPoint]) -> Int {

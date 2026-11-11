@@ -315,12 +315,6 @@ struct ScoreInfoSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Label(kind.title, systemImage: kind.icon).font(.headline)
             Text(kind.explanation).font(.subheadline).foregroundStyle(Theme.textSecondary)
-            if kind == .strain {
-                Divider().overlay(Theme.separator)
-                Text("Zone di frequenza cardiaca").font(.subheadline.weight(.semibold))
-                Text("Le zone sono calcolate sulla tua riserva cardiaca: zona 1 = 50–60%, zona 2 = 60–70%, zona 3 = 70–80%, zona 4 = 80–90%, zona 5 = oltre il 90%. Zona 1–2 allenano la base aerobica e bruciano più grassi, zona 3 migliora la forma, zona 4–5 sono sforzi intensi e brevi.")
-                    .font(.caption).foregroundStyle(Theme.textSecondary)
-            }
         }
         .card()
     }
@@ -328,7 +322,7 @@ struct ScoreInfoSheet: View {
     @ViewBuilder private var factors: some View {
         if let score, !score.factors.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                Text(score.factors.contains { $0.weight > 0 } ? "Fattori di oggi" : "Minuti per zona").font(.headline)
+                Text(score.factors.contains { $0.weight > 0 } ? "Fattori di oggi" : "Da dove viene il carico").font(.headline)
                 ForEach(score.factors) { f in FactorRow(factor: f, color: kind.color) }
                 if let note = score.note { Text(note).font(.caption).foregroundStyle(Theme.textSecondary) }
             }

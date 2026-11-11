@@ -2,6 +2,8 @@ import Foundation
 import Testing
 @testable import Elevate
 
+private func close(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 1e-9 }
+
 /// Test di proprietà di `ScoreEngine`: range, monotonia, casi limite.
 /// I valori esatti (caratterizzazione) stanno in un file a parte.
 
@@ -243,31 +245,64 @@ struct RecoveryStrainStressEnergyTests {
         #expect(isMonotonic(values, increasing: false))
     }
 
-    // MARK: zoneMinutes (FC a riposo 60, massima 190: riserva 130, il 50% è 125 bpm)
+    // MARK: sforzo (FC massima 190: il 54% è 102,6 bpm)
 
-    @Test func heartRateBelowHalfReserveHasNoZoneMinutes() {
-        let hr = Fixtures.steppedHR([(60, 30), (100, 30), (124, 30)])
-        #expect(ScoreEngine.zoneMinutes(heartRate: hr, restingHR: 60, maxHR: 190) == [0, 0, 0, 0, 0])
+    private func load(_ hr: [IntradayPoint], _ workouts: [HealthWorkout] = [], energy: Double? = nil) -> ScoreEngine.StrainLoad {
+        ScoreEngine.strainLoad(heartRate: hr, maxHR: 190, activeEnergy: energy, workouts: workouts)
     }
-
-    @Test(arguments: [1, 2, 5])
-    func zoneMinutesTotalIsPointsAboveThresholdTimesStep(step: Int) {
-        let hr = Fixtures.steppedHR([(100, 10), (130, 4), (145, 5), (160, 6), (175, 7), (189, 8)], step: step)
-        let minutes = ScoreEngine.zoneMinutes(heartRate: hr, restingHR: 60, maxHR: 190)
-        #expect(minutes.reduce(0, +) == (4 + 5 + 6 + 7 + 8) * step)
-        #expect(minutes.allSatisfy { $0 > 0 })
-    }
-
-    // MARK: strain
+    private let eight = Fixtures.date(2026, 3, 10, 8)
 
     @Test func strainIsNilWithoutData() {
-        #expect(ScoreEngine.strain(heartRate: [], restingHR: 60, maxHR: 190, activeEnergy: nil) == nil)
+        #expect(ScoreEngine.strain(heartRate: [], maxHR: 190, activeEnergy: nil) == nil)
     }
 
-    @Test func noZoneMinutesAndNoCaloriesIsZeroStrain() throws {
+    @Test func calmDayWithoutWorkoutsIsZeroStrain() throws {
         let calm = Fixtures.constantHR(70, count: 600)
-        #expect(try #require(ScoreEngine.strain(heartRate: calm, restingHR: 60, maxHR: 190, activeEnergy: 0)).value == 0)
-        #expect(try #require(ScoreEngine.strain(heartRate: [], restingHR: 60, maxHR: 190, activeEnergy: 0)).value == 0)
+        #expect(try #require(ScoreEngine.strain(heartRate: calm, maxHR: 190, activeEnergy: 0)).value == 0)
+        #expect(try #require(ScoreEngine.strain(heartRate: [], maxHR: 190, activeEnergy: 0)).value == 0)
+    }
+
+    @Test func outsideWorkoutsOnlyMinutesAboveTheThresholdCount() {
+        // 30 minuti a 100 bpm (sotto il 54%) e 30 a 110 (sopra): contano solo i secondi, 3 punti al minuto
+        let l = load(Fixtures.steppedHR([(100, 30), (110, 30)]))
+        #expect(l.activeMinutes == 30)
+        #expect(l.active == 90)
+        #expect(l.workout == 0 && l.estimated == 0 && l.energy == 0)
+    }
+
+    @Test func workoutMinutesCountEvenBelowHalfTheMax() {
+        // camminata a 80 bpm registrata come allenamento: pesa poco, ma non zero
+        let l = load(Fixtures.constantHR(80, count: 40), [Fixtures.workout(at: eight, minutes: 40)])
+        #expect(l.workoutMinutes == 40)
+        #expect(l.workout > 0 && l.workout < 40)
+        #expect(l.active == 0)
+    }
+
+    @Test func weightIsOneAtHalfTheMaxAndGrows() {
+        #expect(ScoreEngine.strainWeight(0.5) == 1)
+        let weights = stride(from: 0.3, through: 1.0, by: 0.05).map(ScoreEngine.strainWeight)
+        #expect(isMonotonic(weights, increasing: true))
+    }
+
+    @Test func higherHeartRateInAWorkoutNeverLowersStrain() {
+        let w = Fixtures.workout(at: eight, minutes: 40)
+        let values = stride(from: 60.0, through: 200, by: 10).map { load(Fixtures.constantHR($0, count: 40), [w]).total }
+        #expect(isMonotonic(values, increasing: true))
+    }
+
+    @Test(arguments: [1, 2, 5, 10])
+    func sameDayGivesTheSameLoadAtAnyResolution(step: Int) {
+        // oggi il battito arriva a 1 minuto, i giorni passati a 10: il carico non deve dipendere da questo
+        let w = Fixtures.workout(at: eight, minutes: 60)
+        let fine = load(Fixtures.steppedHR([(150, 60), (115, 60)], step: 1), [w])
+        let coarse = load(Fixtures.steppedHR([(150, 60 / step), (115, 60 / step)], step: step), [w])
+        #expect(close(fine.total, coarse.total))
+        #expect(close(fine.workoutMinutes, 60) && close(fine.activeMinutes, 60))
+    }
+
+    @Test func caloriesCountOnlyWithoutAnyHeartRate() {
+        #expect(load([], energy: 480).energy == 10)
+        #expect(load(Fixtures.constantHR(70, count: 30), energy: 480).energy == 0)
     }
 
     @Test func maxHeartRateFromSettingOrAge() {
@@ -278,19 +313,26 @@ struct RecoveryStrainStressEnergyTests {
         #expect(ScoreEngine.maxHeartRate(age: 21, custom: 194) == 194)
     }
 
+    @Test func aLowerMaxHeartRateRaisesStrain() throws {
+        let hr = Fixtures.constantHR(140, count: 40)
+        let w = Fixtures.workout(at: eight, minutes: 40)
+        let low = try #require(ScoreEngine.strain(heartRate: hr, maxHR: 180, activeEnergy: nil, workouts: [w])).value
+        let high = try #require(ScoreEngine.strain(heartRate: hr, maxHR: 200, activeEnergy: nil, workouts: [w])).value
+        #expect(low > high)
+    }
+
     @Test func strainValueIsMonotonicAndBelowHundred() {
-        let values = stride(from: 0.0, through: 10_000, by: 10).map(ScoreEngine.strainValue)
+        // oltre ~9.000 punti (36 volte la scala) il valore arrotonda a 100 esatto: nessuna giornata ci arriva
+        let values = stride(from: 0.0, through: 8_000, by: 10).map(ScoreEngine.strainValue)
         #expect(values.first == 0)
         #expect(values.allSatisfy { $0 >= 0 && $0 < 100 })
         #expect(isMonotonic(values, increasing: true))
     }
 
-    @Test func moreCaloriesNeverLowerStrain() throws {
-        let hr = Fixtures.steppedHR([(70, 60), (150, 30), (175, 10)])
-        let values = try stride(from: 0.0, through: 3000, by: 100).map {
-            try #require(ScoreEngine.strain(heartRate: hr, restingHR: 60, maxHR: 190, activeEnergy: $0)).value
+    @Test func strainLoadIsTheInverseOfStrainValue() {
+        for load in [0.0, 10, 100, 250, 600] {
+            #expect(close(ScoreEngine.strainLoad(value: ScoreEngine.strainValue(load: load)), load))
         }
-        #expect(isMonotonic(values, increasing: true))
     }
 
     // MARK: stress

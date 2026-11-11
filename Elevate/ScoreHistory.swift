@@ -291,7 +291,7 @@ final class ScoreHistory {
                                               temperature: d.temperature, tempHistory: history(tempMap, before: day),
                                               sleep: d.sleep)
             let rest = d.restingHR ?? meanRHR
-            d.strain = ScoreEngine.strain(heartRate: d.heartRate, restingHR: rest, maxHR: x.maxHR,
+            d.strain = ScoreEngine.strain(heartRate: d.heartRate, maxHR: x.maxHR,
                                           activeEnergy: d.activeEnergy, workouts: d.workouts)
             d.stress = ScoreEngine.stress(heartRate: d.heartRate, restingHR: rest, hrvToday: d.hrv,
                                           hrvHistory: hist(fromNight: d.hrvFromNight, night: nightHRV, daily: hrvMap, before: day),

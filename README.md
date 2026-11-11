@@ -22,7 +22,7 @@ Tutto è toccabile: tessere e biomarcatori della Home aprono il grafico della me
 ### Come sono calcolati i punteggi
 - **Sonno**: durata vs fabbisogno (50%), efficienza (20%), profondo+REM (20%), regolarità dell'orario (10%).
 - **Recupero**: HRV vs tua media 30 gg (50%), frequenza a riposo vs media (30%), punteggio sonno (20%).
-- **Sforzo**: minuti nelle 5 zone di frequenza (riserva cardiaca, età da Salute) pesati ×1…×5; senza frequenza usa le calorie attive.
+- **Sforzo**: dal battito rispetto alla frequenza massima (automatica 220 − età, oppure scelta in Impostazioni → Frequenza cardiaca). Durante gli allenamenti ogni minuto pesa exp(6 × (FC/FCmax − 0,5)) punti; fuori dagli allenamenti contano 3 punti i minuti sopra il 54% della massima; gli allenamenti senza battito sono stimati dalla durata; senza nessun battito nel giorno restano le calorie attive. Punteggio = 100 × (1 − e^(−carico/250)). Parametri tarati su 33 giorni contro Bevel (errore medio ~7 punti).
 
 ## Apple Watch e Live Activity
 - **Apple Watch** (target *ElevateWatch Watch App*): quando avvii una routine sull'iPhone compare la serie da fare; carico e ripetizioni con la Digital Crown, RIR/Cedimento, ✓ Fatto; recupero a schermo intero con vibrazione; lista esercizi ("Fai questo ora"); frequenza cardiaca, calorie e Termina. A fine allenamento è il Watch a salvarlo in Salute con il battito.
@@ -57,7 +57,7 @@ aggiungi la capability HealthKit e in Info la chiave *Privacy – Health Share U
 
 
 ## Punteggi (modello Bevel) — 30 ottobre 2026
-- `Scores.swift`: motore riscritto. Sonno = 60% durata su fabbisogno dinamico (base + ¼ debito 7 gg + extra sforzo) + profondo/REM vs tuo normale, efficienza, calo FC notturno, regolarità. Recupero = posizione nella tua storia (percentile+z) di HRV 45%, FC riposo 30%, respirazione 10%, temperatura 5%, sonno 10%. Sforzo = carico logaritmico da minuti per zona (pesi 1/2/4/7/10) + kcal attive, con intervallo ottimale 0,466–0,886 × recupero. Stress = (FC−FCriposo)/FCriposo×68 corretto con HRV, allenamenti esclusi; fasce <25/25–50/>50. Energia stimata.
+- `Scores.swift`: motore riscritto. Sonno = 60% durata su fabbisogno dinamico (base + ¼ debito 7 gg + extra sforzo) + profondo/REM vs tuo normale, efficienza, calo FC notturno, regolarità. Recupero = posizione nella tua storia (percentile+z) di HRV 45%, FC riposo 30%, respirazione 10%, temperatura 5%, sonno 10%. Sforzo = carico logaritmico dal battito rispetto alla FC massima (peso continuo negli allenamenti, minuti attivi nel resto della giornata, blocchi da 10 minuti così oggi e i giorni passati danno lo stesso valore), con intervallo ottimale 0,466–0,886 × recupero. Stress = (FC−FCriposo)/FCriposo×68 corretto con HRV, allenamenti esclusi; fasce <25/25–50/>50. Energia stimata.
 - `ScoreHistory.swift`: calcola gli ultimi 370 giorni → Home, calendari, trend. Il battito a 10 min si legge a blocchi di 30 giorni (su un anno intero la query falliva): un blocco che fallisce non svuota gli altri, gli errori vanno in Console.app (sottosistema it.solaroli.elevate) e restano i dati del caricamento precedente; i giorni rimasti senza battito lo dicono in Home e nel dettaglio di sforzo e stress.
 - `ScoreViews.swift`: dettaglio punteggio stile Bevel (anello, 2 stat, coaching, "da cosa dipende", cronologia, (i) spiegazione).
 - `TrendViews.swift`: schede e dettaglio dei trend con fascia normale.

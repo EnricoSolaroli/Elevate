@@ -115,10 +115,8 @@ enum TrainingLoadEngine {
     static func cardioLoad(from history: [DayScores], now: Date = .now, calendar: Calendar = .current) -> TrainingLoad {
         // i giorni prima del primo sforzo calcolato mancano (non sono carico zero)
         let first = history.filter { $0.strain != nil }.map(\.date).min()
-        let daily = history.filter { d in first.map { d.date >= $0 } ?? false }.map { d -> DailyValue in
-            let value = d.strain?.value ?? 0
-            let load = value >= 99.9 ? 1500 : -300 * log(1 - value / 100)
-            return DailyValue(date: d.date, value: load / 6)
+        let daily = history.filter { d in first.map { d.date >= $0 } ?? false }.map { d in
+            DailyValue(date: d.date, value: ScoreEngine.strainLoad(value: d.strain?.value ?? 0) / 6)
         }
         let d42 = calendar.date(byAdding: .day, value: -42, to: now) ?? now
         let d28 = calendar.date(byAdding: .day, value: -28, to: now) ?? now

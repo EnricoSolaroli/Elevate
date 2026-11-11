@@ -52,14 +52,12 @@ struct CharacterizationTests {
         #expect(ScoreEngine.optimalStrain(recovery: score.value) == 35...67)
     }
 
-    /// Giornata a gradini: riposo, camminata, corsa, ripetute, defaticamento (un punto al minuto).
+    /// Giornata a gradini: riposo, camminata, corsa, ripetute, defaticamento (un punto al minuto), senza allenamenti registrati.
     @Test func steppedDayStrain() throws {
         let hr = Fixtures.steppedHR([(58, 300), (95, 60), (140, 40), (165, 25), (182, 10), (110, 20), (65, 300)])
-        let zones = ScoreEngine.zoneMinutes(heartRate: hr, restingHR: 55, maxHR: 185)
-        let score = try #require(ScoreEngine.strain(heartRate: hr, restingHR: 55, maxHR: 185, activeEnergy: 650))
-        #expect(zones == [0, 40, 0, 25, 10])
-        #expect(close(score.value, 70.98914164363448))
-        #expect(score.note == "Carico 371 punti · frequenza a riposo 55 bpm, massima stimata 185 bpm.")
+        let score = try #require(ScoreEngine.strain(heartRate: hr, maxHR: 185, activeEnergy: 650))
+        #expect(close(score.value, 66.0404474355061))
+        #expect(score.note == "Carico 270 punti · frequenza massima 185 bpm.")
     }
 
     /// Notte a 50 bpm, mattina tranquilla, riunione a 85, pomeriggio a 72; HRV sotto il solito.

@@ -227,7 +227,9 @@ struct TrainingLoadTests {
         // i due giorni senza sforzo prima del primo dato mancano; quello dopo vale 0 (fase 5, vedi TODO)
         try #require(values.count == 6)
         #expect(values[0] == 0 && values[2] == 0)
-        #expect(values[4] == 250 && values[5] == 250)
+        // da 99,9% in su il carico è fisso a 5 volte la scala dello sforzo
+        let cap = 5 * ScoreEngine.strainScale / 6
+        #expect(values[4] == cap && values[5] == cap)
         #expect(values[1] > 0 && values[3] > values[1] && values[4] > values[3])
     }
 

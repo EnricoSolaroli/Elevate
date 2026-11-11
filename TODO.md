@@ -13,13 +13,12 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   dato che non arriva. Regola proposta (da decidere, non applicata): nel recupero usare solo VFC misurata nel
   sonno; senza, segnalare il recupero come parziale (FC a riposo + sonno) invece di usare il ripiego diurno.
   La VFC notturna del Fitbit si può avere solo dalla Google Health API.
-- **Sforzo molto più basso di Bevel (6–10/11/2026: Elevate ricalcolato 0–15%, Bevel 18–68%).** Cause misurate
-  sull'esportazione: (1) le zone di Elevate sono sulla riserva cardiaca con la FC a riposo notturna (43–49
-  bpm): la zona 1 parte da ~122 bpm, mentre Bevel usa la % della FC massima (194) e parte da 97 bpm, contando
-  anche il tempo sotto; (2) nei giorni senza Apple Watch in Salute non c'è energia attiva (Google Health non
-  la scrive), quindi il termine kcal/40 vale zero; (3) media a 10 minuti nei giorni passati contro 1 minuto
-  oggi: effetto piccolo (12,5% contro 15,1% il 10/11). Il battito del Fitbit in Salute è fitto (~30 s): non è
-  un problema di dati. Formula da rifare con Enrico, tarata su più giorni di Bevel.
+- **Zone cardiache definite in due modi.** Il dettaglio dell'allenamento (`WorkoutDetailView`) usa la % della
+  FC massima, il focus cardio (`CardioFocus.compute`) la % della riserva cardiaca; ora anche lo sforzo usa la
+  FC massima. Da uniformare (e aggiornare il testo "Le zone sono calcolate sulla tua riserva cardiaca").
+- **Sforzo: l'attività intensa non registrata come allenamento pesa poco.** Fuori dagli allenamenti ogni minuto
+  sopra il 54% della massima vale 3 punti fissi, anche a battito alto: una corsa non registrata conta meno
+  della stessa corsa registrata. Scelta della taratura su Bevel; da rivedere se dà fastidio.
 
 - **Test di interfaccia: primo avvio a volte senza argomenti.** Dopo la reinstallazione, in circa metà dei
   giri `XCUIApplication.launch()` si agganciava a un processo dell'app partito senza `-uiTesting` né
@@ -107,6 +106,10 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   nome o orario del cibo (l'associazione non si ritrova più e si torna all'orario).
 
 ## Risolti
+
+- **Sforzo molto più basso di Bevel (6–10/11/2026: Elevate ricalcolato 0–15%, Bevel 18–68%).** Risolto l'11/11/2026
+  con la formula nuova (FC massima al posto della riserva, peso continuo negli allenamenti, minuti attivi nel
+  resto della giornata), tarata su 33 giorni: errore medio 6,8 punti con FC massima 194.
 
 - ~~**Dividere il corpo di `WorkoutSessionView`.**~~ `exerciseSection` è ora la sotto-vista
   `WorkoutExerciseSection` (file suo): stesse righe della `List`, fogli ancora nella vista madre (la
