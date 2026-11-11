@@ -623,6 +623,7 @@ struct SettingsView: View {
                         NutritionGoalsView()
                     }
                 }
+                GoogleHealthSettingsSection()
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
