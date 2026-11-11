@@ -18,7 +18,7 @@ struct FitnessOverviewView: View {
     private var cardio: TrainingLoad { TrainingLoadEngine.cardioLoad(from: history.days) }
     private var muscular: TrainingLoad { TrainingLoadEngine.muscularLoad(sessions: sessions, days: max(history.days.count, 60)) }
     private var recovery: [MuscleRecovery] { MuscleRecoveryEngine.compute(sessions: sessions, library: library) }
-    private var focus: CardioFocus { CardioFocus.compute(days: history.days, range: range, age: history.age) }
+    private var focus: CardioFocus { CardioFocus.compute(days: history.days, range: range, maxHR: history.maxHeartRate) }
 
     var body: some View {
         ScrollView {
@@ -648,7 +648,7 @@ struct BodyMapView: View {
 struct CardioFocusView: View {
     @State var range: RangeOption
     private var history: ScoreHistory { ScoreHistory.shared }
-    private var focus: CardioFocus { CardioFocus.compute(days: history.days, range: range, age: history.age) }
+    private var focus: CardioFocus { CardioFocus.compute(days: history.days, range: range, maxHR: history.maxHeartRate) }
 
     var body: some View {
         ScrollView {

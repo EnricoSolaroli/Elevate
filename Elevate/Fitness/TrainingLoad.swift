@@ -341,9 +341,8 @@ struct CardioFocus {
     static let zoneColors: [Color] = [Theme.tick, Theme.textSecondary, Theme.brand, Theme.blueLight, Theme.azure, Theme.text]
 
     /// Minuti per zona durante gli allenamenti del periodo.
-    static func compute(days: [DayScores], range: RangeOption, age: Int?) -> CardioFocus {
+    static func compute(days: [DayScores], range: RangeOption, maxHR: Double) -> CardioFocus {
         var minutes = [0, 0, 0, 0, 0, 0]
-        let maxHR = Double(220 - (age ?? 30))
         for d in days where range.contains(d.date) {
             let rest = d.restingHR ?? 60
             let reserve = max(maxHR - rest, 1)

@@ -261,13 +261,21 @@ struct RecoveryStrainStressEnergyTests {
     // MARK: strain
 
     @Test func strainIsNilWithoutData() {
-        #expect(ScoreEngine.strain(heartRate: [], restingHR: 60, age: 30, activeEnergy: nil) == nil)
+        #expect(ScoreEngine.strain(heartRate: [], restingHR: 60, maxHR: 190, activeEnergy: nil) == nil)
     }
 
     @Test func noZoneMinutesAndNoCaloriesIsZeroStrain() throws {
         let calm = Fixtures.constantHR(70, count: 600)
-        #expect(try #require(ScoreEngine.strain(heartRate: calm, restingHR: 60, age: 30, activeEnergy: 0)).value == 0)
-        #expect(try #require(ScoreEngine.strain(heartRate: [], restingHR: 60, age: 30, activeEnergy: 0)).value == 0)
+        #expect(try #require(ScoreEngine.strain(heartRate: calm, restingHR: 60, maxHR: 190, activeEnergy: 0)).value == 0)
+        #expect(try #require(ScoreEngine.strain(heartRate: [], restingHR: 60, maxHR: 190, activeEnergy: 0)).value == 0)
+    }
+
+    @Test func maxHeartRateFromSettingOrAge() {
+        #expect(ScoreEngine.maxHeartRate(age: 21, custom: 0) == 199)
+        // senza età in Salute si assume 30 anni
+        #expect(ScoreEngine.maxHeartRate(age: nil, custom: 0) == 190)
+        // il valore scelto a mano vince sull'età
+        #expect(ScoreEngine.maxHeartRate(age: 21, custom: 194) == 194)
     }
 
     @Test func strainValueIsMonotonicAndBelowHundred() {
@@ -280,7 +288,7 @@ struct RecoveryStrainStressEnergyTests {
     @Test func moreCaloriesNeverLowerStrain() throws {
         let hr = Fixtures.steppedHR([(70, 60), (150, 30), (175, 10)])
         let values = try stride(from: 0.0, through: 3000, by: 100).map {
-            try #require(ScoreEngine.strain(heartRate: hr, restingHR: 60, age: 30, activeEnergy: $0)).value
+            try #require(ScoreEngine.strain(heartRate: hr, restingHR: 60, maxHR: 190, activeEnergy: $0)).value
         }
         #expect(isMonotonic(values, increasing: true))
     }

@@ -17,14 +17,14 @@ struct WorkoutStrainStressTests {
     private let evening = Fixtures.date(2026, 3, 10, 18)
 
     private func strain(_ workouts: [HealthWorkout], heartRate: [IntradayPoint] = []) throws -> Score {
-        try #require(ScoreEngine.strain(heartRate: heartRate, restingHR: 60, age: 30, activeEnergy: nil, workouts: workouts))
+        try #require(ScoreEngine.strain(heartRate: heartRate, restingHR: 60, maxHR: 190, activeEnergy: nil, workouts: workouts))
     }
 
     // MARK: sforzo
 
     @Test func workoutsAloneGiveAStrain() {
         let w = Fixtures.workout(at: evening, minutes: 40)
-        #expect(ScoreEngine.strain(heartRate: [], restingHR: 60, age: 30, activeEnergy: nil, workouts: [w]) != nil)
+        #expect(ScoreEngine.strain(heartRate: [], restingHR: 60, maxHR: 190, activeEnergy: nil, workouts: [w]) != nil)
     }
 
     @Test func manualGameCountsWarmupInZoneTwoAndPlayedInZoneFour() throws {
@@ -152,8 +152,8 @@ struct WorkoutCardioTests {
         RangeOption(kind: .custom, start: Fixtures.calendar.date(byAdding: .day, value: -6, to: today)!, end: today)
     }
 
-    private func focus(_ days: [DayScores], age: Int? = 30) -> [Int] {
-        CardioFocus.compute(days: days, range: range, age: age).zoneMinutes
+    private func focus(_ days: [DayScores], maxHR: Double = 190) -> [Int] {
+        CardioFocus.compute(days: days, range: range, maxHR: maxHR).zoneMinutes
     }
 
     @Test func focusCountsOnlyBeatsDuringWorkouts() {
@@ -179,10 +179,9 @@ struct WorkoutCardioTests {
         #expect(focus([day(10, workouts: [Fixtures.workout(at: Fixtures.daysAgo(10), minutes: 40)])]) == [0, 0, 0, 0, 0, 0])
     }
 
-    @Test func focusWithoutAgeUsesThirty() {
+    @Test func focusDependsOnTheMaxHeartRate() {
         var d = day(1, workouts: [Fixtures.workout(at: Fixtures.daysAgo(1, hour: 9), minutes: 59)])
         d.heartRate = Fixtures.steppedHR([(120, 20), (150, 20), (175, 20)], from: Fixtures.daysAgo(1, hour: 9))
-        #expect(focus([d], age: nil) == focus([d], age: 30))
-        #expect(focus([d], age: nil) != focus([d], age: 60))
+        #expect(focus([d], maxHR: 190) != focus([d], maxHR: 160))
     }
 }

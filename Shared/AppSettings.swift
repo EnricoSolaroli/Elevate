@@ -46,6 +46,8 @@ enum AppSettings {
     static let sleepNeedHours = Setting(key: "sleepNeedHours", defaultValue: 8.0)
     /// Bundle id della fonte dei passi scelta ("" = tutte, come Salute).
     static let stepSource = Setting(key: "stepSourceBundle", defaultValue: "")
+    /// Frequenza cardiaca massima scelta a mano, in bpm (0 = automatica: 220 − età).
+    static let maxHeartRate = Setting(key: "maxHeartRate", defaultValue: 0.0)
 
     // MARK: Obiettivi di nutrizione
     // Default generici: 2000 kcal ripartite 50/20/30 (i grammi corrispondono alle percentuali).

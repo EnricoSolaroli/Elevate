@@ -56,7 +56,7 @@ struct CharacterizationTests {
     @Test func steppedDayStrain() throws {
         let hr = Fixtures.steppedHR([(58, 300), (95, 60), (140, 40), (165, 25), (182, 10), (110, 20), (65, 300)])
         let zones = ScoreEngine.zoneMinutes(heartRate: hr, restingHR: 55, maxHR: 185)
-        let score = try #require(ScoreEngine.strain(heartRate: hr, restingHR: 55, age: 35, activeEnergy: 650))
+        let score = try #require(ScoreEngine.strain(heartRate: hr, restingHR: 55, maxHR: 185, activeEnergy: 650))
         #expect(zones == [0, 40, 0, 25, 10])
         #expect(close(score.value, 70.98914164363448))
         #expect(score.note == "Carico 371 punti · frequenza a riposo 55 bpm, massima stimata 185 bpm.")

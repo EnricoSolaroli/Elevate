@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(\.health) private var health
     @AppStorage(AppSettings.sleepNeedHours) private var sleepNeedHours: Double
     @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
+    @AppStorage(AppSettings.maxHeartRate) private var maxHeartRate: Double
 
     @State private var nights: [SleepNight] = []
     @State private var restingHR: [DailyValue] = []
@@ -137,6 +138,7 @@ struct HomeView: View {
             }
             .task { await load() }
             .onChange(of: sleepNeedHours) { _, _ in Task { await history.load() } }
+            .onChange(of: maxHeartRate) { _, _ in Task { await history.load() } }
             .sheet(item: $openScore) { kind in
                 ScoreDetailView(kind: kind, selected: selectedDay)
                     .presentationDetents([.large])
@@ -574,9 +576,13 @@ struct SettingsView: View {
     @AppStorage(AppSettings.sleepNeedHours) private var sleepNeedHours: Double
     @AppStorage(AppSettings.stepGoal) private var stepGoal: Double
     @AppStorage(AppSettings.stepSource) private var stepSource: String
+    @AppStorage(AppSettings.maxHeartRate) private var maxHeartRate: Double
+    @State private var age: Int?
     @State private var sources: [StepSource] = []
     @Environment(\.dismiss) private var dismiss
     @Environment(\.health) private var health
+
+    private var automaticMaxHR: Double { ScoreEngine.maxHeartRate(age: age, custom: 0) }
 
     var body: some View {
         NavigationStack {
@@ -586,8 +592,18 @@ struct SettingsView: View {
                             value: $sleepNeedHours, in: 5...11, step: 0.25)
                     Stepper("Obiettivo passi: \(Int(stepGoal).formatted())",
                             value: $stepGoal, in: 2000...30000, step: 500)
+                }
+                Section {
+                    Toggle("FC massima automatica", isOn: Binding(
+                        get: { maxHeartRate == 0 },
+                        set: { maxHeartRate = $0 ? 0 : automaticMaxHR }))
+                    if maxHeartRate > 0 {
+                        Stepper("FC massima: \(Int(maxHeartRate)) bpm", value: $maxHeartRate, in: 140...220, step: 1)
+                    }
+                } header: {
+                    Text("Frequenza cardiaca")
                 } footer: {
-                    Text("L'età per la frequenza massima viene letta da Salute (data di nascita).")
+                    Text("Serve per lo sforzo e per le zone cardiache. Automatica: 220 − età = \(Int(automaticMaxHR)) bpm, con l'età letta da Salute (data di nascita). Se conosci la tua frequenza massima reale, impostala.")
                 }
                 Section {
                     Picker("Fonte dei passi", selection: $stepSource) {
@@ -611,6 +627,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .task {
+                age = health.age()
                 var seen = Set<String>()
                 sources = await health.stepSources().filter { seen.insert($0.bundleIdentifier).inserted }
             }

@@ -24,7 +24,7 @@ struct ScoreHistoryTests {
 
     private func input(hr: [IntradayPoint], hrToday: [IntradayPoint]) -> ScoreHistory.ScoreInput {
         ScoreHistory.ScoreInput(
-            n: n, today: today, base: 8 * 3600, age: 30, nights: [],
+            n: n, today: today, base: 8 * 3600, maxHR: 190, nights: [],
             hrv: [], rhr: days(0...40).map { DailyValue(date: $0, value: 55) }, resp: [], temp: [],
             energy: [], steps: [], workouts: [], hr: hr, hrToday: hrToday, hrvRaw: [])
     }

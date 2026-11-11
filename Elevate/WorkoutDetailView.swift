@@ -75,9 +75,10 @@ struct WorkoutDetailView: View {
     @Query private var library: [Exercise]
     @State private var heart: [IntradayPoint] = []
     @State private var loaded = false
+    @AppStorage(AppSettings.maxHeartRate) private var customMaxHR: Double
 
     private var maxHR: Double {
-        Double(220 - (health.age() ?? 30))
+        ScoreEngine.maxHeartRate(age: health.age(), custom: customMaxHR)
     }
 
     /// Sessione di Elevate che si sovrappone a questo allenamento.
@@ -191,7 +192,7 @@ struct WorkoutDetailView: View {
     private var zonesPanel: some View {
         let list = zones
         let top = max(list.map(\.minutes).max() ?? 1, 1)
-        return Panel(title: "Zone cardiache", subtitle: "Minuti in ogni zona · FC massima stimata \(Int(maxHR)) bpm (220 − età)") {
+        return Panel(title: "Zone cardiache", subtitle: "Minuti in ogni zona · FC massima \(Int(maxHR)) bpm (\(customMaxHR > 0 ? "impostata da te" : "220 − età"))") {
             ForEach(list) { z in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {

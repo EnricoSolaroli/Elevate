@@ -325,10 +325,14 @@ enum ScoreEngine {
 
     static func strainValue(load: Double) -> Double { 100 * (1 - exp(-load / 300)) }
 
-    static func strain(heartRate: [IntradayPoint], restingHR: Double?, age: Int?,
+    /// Frequenza massima: quella scelta nelle Impostazioni, altrimenti 220 − età (30 anni se l'età manca).
+    static func maxHeartRate(age: Int?, custom: Double) -> Double {
+        custom > 0 ? custom : Double(220 - (age ?? 30))
+    }
+
+    static func strain(heartRate: [IntradayPoint], restingHR: Double?, maxHR: Double,
                        activeEnergy: Double?, workouts: [HealthWorkout] = []) -> Score? {
         let rest = restingHR ?? 60
-        let maxHR = Double(220 - (age ?? 30))
         guard !heartRate.isEmpty || activeEnergy != nil || !workouts.isEmpty else { return nil }
 
         var minutes = zoneMinutes(heartRate: heartRate, restingHR: rest, maxHR: maxHR)
