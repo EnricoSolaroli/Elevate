@@ -4,11 +4,6 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Aperti
 
-- **Google Health acceso: una notte con l'Apple Watch al posto del Fitbit dà un recupero parziale.** Con
-  l'interruttore acceso la VFC è solo quella di Google, quindi una notte dormita con l'Apple Watch ha il sonno
-  (da Salute) ma non la VFC. Possibile regola: in quei giorni usare i campioni dell'Apple Watch presi dentro
-  la finestra del sonno. Attenzione: sono SDNN, la storia di Google è RMSSD, quindi non sono confrontabili
-  alla pari. Da decidere con Enrico.
 - **Google Health: a freddo senza rete la VFC manca.** Se Google non risponde, `ScoreHistory` tiene la VFC del
   caricamento precedente solo finché l'app resta in memoria: riaperta senza rete (o con l'accesso scaduto,
   ogni 7 giorni in modalità Testing) il recupero è parziale e le altre schermate mostrano la VFC come
@@ -107,6 +102,9 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Risolti
 
+- **Google Health acceso: notte con l'Apple Watch al posto del Fitbit.** Deciso il 12/11/2026: il recupero di
+  quel giorno resta "parziale" (sonno da Salute, niente VFC). Non si usa la VFC dell'Apple Watch perché è
+  SDNN e la storia di Google è RMSSD. Per più notti di fila con il Watch si spegne l'interruttore.
 - **Fase 5: VFC diurna dell'Apple Watch con Google Health spento.** Deciso il 12/11/2026: resta com'è. Con
   l'interruttore spento il recupero usa la VFC di Salute (ripiego `hrvMap` compreso), così funziona anche per
   chi dorme con l'Apple Watch; senza VFC è segnato "parziale".
