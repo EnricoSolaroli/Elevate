@@ -245,6 +245,17 @@ struct RecoveryStrainStressEnergyTests {
         #expect(isMonotonic(values, increasing: false))
     }
 
+    @Test func recoveryWithoutHRVIsMarkedPartial() throws {
+        let partial = try #require(ScoreEngine.recovery(hrv: nil, hrvHistory: hrvHistory, restingHR: 52, rhrHistory: rhrHistory, sleep: nil))
+        #expect(partial.isPartial)
+        #expect(partial.note?.hasPrefix("Parziale") == true)
+        // con la VFC ma senza abbastanza storia per confrontarla vale lo stesso
+        #expect(try #require(ScoreEngine.recovery(hrv: 55, hrvHistory: [50, 60], restingHR: 52, rhrHistory: rhrHistory, sleep: nil)).isPartial)
+        let full = try #require(ScoreEngine.recovery(hrv: 55, hrvHistory: hrvHistory, restingHR: 52, rhrHistory: rhrHistory, sleep: nil))
+        #expect(!full.isPartial)
+        #expect(full.note == nil)
+    }
+
     // MARK: sforzo (FC massima 190: il 54% è 102,6 bpm)
 
     private func load(_ hr: [IntradayPoint], _ workouts: [HealthWorkout] = [], energy: Double? = nil) -> ScoreEngine.StrainLoad {

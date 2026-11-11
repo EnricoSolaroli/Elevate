@@ -16,6 +16,8 @@ struct Score {
     let value: Double
     let factors: [ScoreFactor]
     var note: String? = nil
+    /// Calcolato senza uno dei dati principali (per il recupero: senza la VFC della notte).
+    var isPartial = false
     var percent: Int { Int(value.rounded()) }
 }
 
@@ -290,7 +292,13 @@ enum ScoreEngine {
                 score: clamp(40 + sleep.value * 0.6),
                 weight: 0.10))
         }
-        return weighted(factors)
+        guard var score = weighted(factors) else { return nil }
+        // senza la VFC (il 45% del punteggio) il recupero poggia su frequenza a riposo e sonno: si dice
+        if !factors.contains(where: { $0.name == "HRV" }) {
+            score.isPartial = true
+            score.note = "Parziale: manca la VFC della notte, quindi il recupero si basa su frequenza a riposo e sonno."
+        }
+        return score
     }
 
     /// Intervallo di sforzo consigliato oggi, dal recupero (es. recupero 88 → 41–78%).

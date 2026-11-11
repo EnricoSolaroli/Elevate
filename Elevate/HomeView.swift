@@ -217,7 +217,11 @@ struct HomeView: View {
     private var ringsGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             scoreButton(.recovery) {
-                ringLine("VFC", todayScores?.hrv, trend: nightlyTrend(\.hrv, metric: .hrv))
+                if recoveryScore?.isPartial == true {
+                    Text("VFC — parziale").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.warning)
+                } else {
+                    ringLine("VFC", todayScores?.hrv, trend: nightlyTrend(\.hrv, metric: .hrv))
+                }
                 ringLine("FC", todayScores?.restingHR, trend: nightlyTrend(\.restingHR, metric: .restingHR))
             }
             scoreButton(.sleep) {

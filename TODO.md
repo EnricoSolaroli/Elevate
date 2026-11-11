@@ -4,15 +4,15 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Aperti
 
-- **Fase 5: la VFC in Salute arriva solo dall'Apple Watch, mai dal Fitbit.** Dall'esportazione di Salute
-  dell'11/11/2026: tutti i 7.824 campioni di VFC sono dell'Apple Watch; Google Health scrive sonno, battito e
-  FC a riposo ma non la VFC. Negli ultimi 120 giorni `hrvFromNight` è vero 2 volte; in 46 giorni il recupero
-  usa il ripiego (`hrvMap`: media dei campioni diurni del Watch, presi quando lo indosso per allenarmi, nessuno
-  durante l'allenamento); in 72 giorni non c'è VFC. Quindi il peso della VFC nel recupero (45%) poggia su
-  misure diurne sparse, non confrontabili con una VFC notturna, e l'avviso "mancano ancora… HRV" aspetta un
-  dato che non arriva. Regola proposta (da decidere, non applicata): nel recupero usare solo VFC misurata nel
-  sonno; senza, segnalare il recupero come parziale (FC a riposo + sonno) invece di usare il ripiego diurno.
-  La VFC notturna del Fitbit si può avere solo dalla Google Health API.
+- **Fase 5: senza Google Health il recupero usa ancora la VFC diurna dell'Apple Watch.** In Salute la VFC
+  arriva solo dall'Apple Watch (esportazione dell'11/11/2026: 7.824 campioni su 7.824). Con l'interruttore
+  "Usa Google Health per sonno e VFC" acceso il recupero usa solo la VFC notturna del dispositivo, e senza VFC
+  è segnato "parziale". Con l'interruttore spento resta il ripiego `hrvMap` (media dei campioni del giorno):
+  da decidere se toglierlo per tutti o tenerlo per chi dorme con l'Apple Watch.
+- **Google Health: a freddo senza rete la VFC manca.** Se Google non risponde, `ScoreHistory` tiene la VFC del
+  caricamento precedente solo finché l'app resta in memoria: riaperta senza rete (o con l'accesso scaduto,
+  ogni 7 giorni in modalità Testing) il recupero è parziale e le altre schermate mostrano la VFC come
+  mancante. Servirebbe salvare l'ultima VFC letta; dove salvarla va deciso (regola 5).
 - **Zone cardiache definite in due modi.** Il dettaglio dell'allenamento (`WorkoutDetailView`) usa la % della
   FC massima, il focus cardio (`CardioFocus.compute`) la % della riserva cardiaca; ora anche lo sforzo usa la
   FC massima. Da uniformare (e aggiornare il testo "Le zone sono calcolate sulla tua riserva cardiaca").
