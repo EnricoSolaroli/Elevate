@@ -25,7 +25,7 @@ struct JournalDay: Identifiable {
     var planned: String?
 
     var id: Date { date }
-    var kcal: Double? { (eaten ?? 0) > 0 ? eaten : manualKcal }
+    var kcal: Double? { DayCalories.total(eaten: eaten, manual: manualKcal) }
     var trained: Bool { !workouts.isEmpty || !otherWorkouts.isEmpty }
     var isFuture: Bool { date > Calendar.current.startOfDay(for: .now) }
 }
@@ -458,7 +458,7 @@ struct DayEditSheet: View {
                             .frame(width: 90)
                     }
                 } footer: {
-                    Text("Le calorie a mano servono per i giorni in cui non hai registrato gli alimenti in Elevate. Gli sgarri non entrano nella media delle calorie.")
+                    Text("Le calorie a mano sono il totale del giorno: prendono il posto degli alimenti registrati ed entrano nella media. Gli sgarri non entrano nella media delle calorie.")
                 }
                 if !dayTypes.isEmpty {
                     Section("Tipo di giornata") {
@@ -563,8 +563,10 @@ struct WeekSummaryCard: View {
         var kcalByDay: [Date: Double] = [:]
         for e in entries where e.day >= monday && e.day <= .now { kcalByDay[e.day, default: 0] += e.nutrients.kcal }
         for (d, k) in externalKcal where d >= monday { kcalByDay[d, default: 0] += k }
+        var manual: [Date: Double] = [:]
+        for log in dayLogs where log.day >= monday && log.day <= .now { manual[log.day] = log.manualKcal }
         let cheatDays = Set(dayLogs.filter { $0.day >= monday && $0.isCheat }.map(\.day))
-        let kcal = kcalByDay.filter { !cheatDays.contains($0.key) }.map(\.value).mean
+        let kcal = DayCalories.average(DayCalories.byDay(eaten: kcalByDay, manual: manual), cheatDays: cheatDays)
         let trained = sessions.filter { $0.startedAt >= monday }.count
 
         return VStack(alignment: .leading, spacing: 6) {
