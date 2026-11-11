@@ -4,6 +4,23 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Aperti
 
+- **Fase 5: la VFC in Salute arriva solo dall'Apple Watch, mai dal Fitbit.** Dall'esportazione di Salute
+  dell'11/11/2026: tutti i 7.824 campioni di VFC sono dell'Apple Watch; Google Health scrive sonno, battito e
+  FC a riposo ma non la VFC. Negli ultimi 120 giorni `hrvFromNight` è vero 2 volte; in 46 giorni il recupero
+  usa il ripiego (`hrvMap`: media dei campioni diurni del Watch, presi quando lo indosso per allenarmi, nessuno
+  durante l'allenamento); in 72 giorni non c'è VFC. Quindi il peso della VFC nel recupero (45%) poggia su
+  misure diurne sparse, non confrontabili con una VFC notturna, e l'avviso "mancano ancora… HRV" aspetta un
+  dato che non arriva. Regola proposta (da decidere, non applicata): nel recupero usare solo VFC misurata nel
+  sonno; senza, segnalare il recupero come parziale (FC a riposo + sonno) invece di usare il ripiego diurno.
+  La VFC notturna del Fitbit si può avere solo dalla Google Health API.
+- **Sforzo molto più basso di Bevel (6–10/11/2026: Elevate ricalcolato 0–15%, Bevel 18–68%).** Cause misurate
+  sull'esportazione: (1) le zone di Elevate sono sulla riserva cardiaca con la FC a riposo notturna (43–49
+  bpm): la zona 1 parte da ~122 bpm, mentre Bevel usa la % della FC massima (194) e parte da 97 bpm, contando
+  anche il tempo sotto; (2) nei giorni senza Apple Watch in Salute non c'è energia attiva (Google Health non
+  la scrive), quindi il termine kcal/40 vale zero; (3) media a 10 minuti nei giorni passati contro 1 minuto
+  oggi: effetto piccolo (12,5% contro 15,1% il 10/11). Il battito del Fitbit in Salute è fitto (~30 s): non è
+  un problema di dati. Formula da rifare con Enrico, tarata su più giorni di Bevel.
+
 - **Test di interfaccia: primo avvio a volte senza argomenti.** Dopo la reinstallazione, in circa metà dei
   giri `XCUIApplication.launch()` si agganciava a un processo dell'app partito senza `-uiTesting` né
   variabili d'ambiente (app normale, quindi database vero del simulatore). Causa non trovata (sospetti:
