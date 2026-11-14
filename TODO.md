@@ -8,6 +8,9 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   caricamento precedente solo finché l'app resta in memoria: riaperta senza rete (o con l'accesso scaduto,
   ogni 7 giorni in modalità Testing) il recupero è parziale e le altre schermate mostrano la VFC come
   mancante. Servirebbe salvare l'ultima VFC letta; dove salvarla va deciso (regola 5).
+- **Testo delle impostazioni di Google Health più ottimista del vero.** `GoogleHealthSettings.swift:37` dice che
+  senza rete "la VFC resta ferma all'ultimo valore letto", ma vale solo finché l'app resta in memoria (vedi la
+  voce sopra): a freddo la VFC manca. Da correggere insieme alla decisione su dove salvare l'ultima VFC.
 - **Zone cardiache definite in due modi.** Il dettaglio dell'allenamento (`WorkoutDetailView`) usa la % della
   FC massima, il focus cardio (`CardioFocus.compute`) la % della riserva cardiaca; ora anche lo sforzo usa la
   FC massima. Da uniformare (e aggiornare il testo "Le zone sono calcolate sulla tua riserva cardiaca").
