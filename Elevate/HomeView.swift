@@ -62,7 +62,7 @@ struct HomeView: View {
     private var coachingText: String {
         if history.loading && todayScores == nil { return "Sto calcolando i punteggi…" }
         if let d = todayScores, (sleepScore == nil || recoveryScore == nil), !d.missingInputs.isEmpty {
-            return "In attesa dei dati della notte: in Salute mancano ancora \(d.missingInputs.joined(separator: ", ")). Apri Google Health per sincronizzare e poi trascina giù questa schermata."
+            return "In attesa dei dati della notte: mancano ancora \(d.missingInputs.joined(separator: ", ")). Apri l'app del tuo orologio o braccialetto per sincronizzare, poi trascina giù questa schermata."
         }
         if let d = todayScores, d.heartRateUnavailable {
             return "Salute non ha restituito il battito di questo giorno, quindi sforzo e stress non si possono calcolare. Trascina giù questa schermata per riprovare."
@@ -625,7 +625,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Passi")
                 } footer: {
-                    Text("Salute unisce iPhone, Apple Watch e le altre app e conta ogni momento una sola volta, usando la fonte più in alto nel suo elenco. Per avere lo stesso numero di Google Health scegli Google Health.")
+                    Text("Salute unisce iPhone, Apple Watch e le altre app e conta ogni momento una sola volta, usando la fonte più in alto nel suo elenco. Per avere lo stesso numero dell'app del tuo dispositivo, scegli quella.")
                 }
                 Section("Nutrizione") {
                     NavigationLink("Obiettivi calorie e macro") {

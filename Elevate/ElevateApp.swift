@@ -115,7 +115,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Theme.accent)
             Text("Elevate")
                 .font(.largeTitle.bold())
-            Text("Legge i dati da Salute (Fitbit tramite Google Health e Apple) e te li mostra in un posto solo. Niente server: i dati restano sul telefono.")
+            Text("Legge i dati da Salute (iPhone, Apple Watch e gli altri dispositivi che ci scrivono) e te li mostra in un posto solo. Niente server: i dati restano sul telefono.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.textSecondary)
             if let errorMessage {

@@ -511,7 +511,7 @@ enum ScoreEngine {
                     ? "Hai dormito bene. Mancano HRV o frequenza a riposo di oggi per stimare il recupero."
                     : "Notte sotto il tuo fabbisogno. Mancano HRV o frequenza a riposo per stimare il recupero."
             }
-            return "Non ci sono ancora abbastanza dati per oggi. Indossa il Fitbit anche di notte e sincronizza Google Health."
+            return "Non ci sono ancora abbastanza dati per oggi. Indossa il tuo orologio o braccialetto anche di notte e controlla che sincronizzi con Salute."
         }
         var text: String
         let poorSleep = (sleep?.value ?? 100) < 70

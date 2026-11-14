@@ -80,10 +80,10 @@ struct MissingDataTests {
 
     // MARK: Testi
 
-    /// Nessun punteggio: il messaggio cita Fitbit e Google Health (da rendere neutro, passo 2).
+    /// Nessun punteggio: il messaggio non cita marchi (passo 2).
     @Test func coachingWithoutAnyScore() {
         #expect(ScoreEngine.coaching(strain: nil, recovery: nil, sleep: nil)
-                == "Non ci sono ancora abbastanza dati per oggi. Indossa il Fitbit anche di notte e sincronizza Google Health.")
+                == "Non ci sono ancora abbastanza dati per oggi. Indossa il tuo orologio o braccialetto anche di notte e controlla che sincronizzi con Salute.")
     }
 
     @Test func coachingWithSleepButNoRecovery() {
