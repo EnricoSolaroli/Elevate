@@ -28,6 +28,20 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   subito dopo aver scelto l'esercizio (chiusura dell'elenco esercizi / riga nuova della sessione). Non è
   un avviso di compilazione e il test passa; da capire quale vista ha per un attimo una cornice non valida.
 
+Trovati durante la fase 5 (dati mancanti), non corretti:
+- **Notti senza fasi più generose.** Con un dispositivo che scrive solo "addormentato" il sonno usa solo durata
+  ed efficienza e i pesi si ridistribuiscono: in `MissingDataTests` una notte così vale ~94, una notte con fasi
+  e senza battito ~76. Chi non ha le fasi può avere punteggi più alti di chi le ha; da decidere se va bene.
+- **HRV e VFC mescolati nei testi.** Alcuni testi dicono "VFC" (note del recupero, Home), altri "HRV" (nome del
+  fattore, coaching: "Mancano HRV o frequenza a riposo…"). Da scegliere un termine, magari con la
+  localizzazione (fase 7).
+- **Testi "presunto" per un attimo.** Nelle Impostazioni (età) e nella partita di basket (peso) compare il testo
+  del valore presunto finché Salute non risponde, poi cambia. Innocuo ma si vede; servirebbe uno stato
+  "in caricamento".
+- **MockHealth: sonno nel Monitor ma anello vuoto.** In `-uiTesting` il Monitor della salute mostra
+  "Sonno 6h 42m" mentre l'anello del sonno in Home è vuoto. Probabilmente le date della notte finta non
+  cadono su "stanotte"; non indagato. Riguarda solo Preview e test di interfaccia.
+
 - **Etichetta della fascia di stress incoerente.** `StressResult.level` dice "Medio" per 25–50, mentre la
   spiegazione dello stress (`ScoreKind.explanation`) e `stressCoaching` dicono "moderato". Da uniformare,
   probabilmente con la localizzazione (fase 7). Fotografato da `CharacterizationTests/typicalStress`.
