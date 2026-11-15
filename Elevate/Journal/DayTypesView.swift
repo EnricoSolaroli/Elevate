@@ -7,6 +7,7 @@ struct DayTypesView: View {
     @Query(sort: \CalorieDayType.order) private var types: [CalorieDayType]
     @State private var editing: CalorieDayType?
     private var splitReader = MealSplitReader()
+    private var goalsReader = GoalsReader()
 
     var body: some View {
         List {
@@ -56,8 +57,8 @@ struct DayTypesView: View {
                     splitReader.save(general: splitReader.general, byType: byType)
                 }
                 Button {
-                    let t = CalorieDayType(name: "Nuovo tipo", kcal: 2200, proteinG: 150, fatG: 70,
-                                           order: (types.map(\.order).max() ?? -1) + 1)
+                    let t = CalorieDayType.starting(from: goalsReader.goals, name: "Nuovo tipo",
+                                                    order: (types.map(\.order).max() ?? -1) + 1)
                     context.insert(t)
                     try? context.save()
                     editing = t
@@ -76,10 +77,11 @@ struct DayTypesView: View {
     }
 
     private func createExamples() {
-        let examples: [(String, Double, Bool)] = [("Allenamento", 2300, true), ("Cardio", 2000, false),
-                                                  ("Riposo", 2000, false), ("Refeed", 2800, false)]
+        // calorie in proporzione all'obiettivo fisso (nome, fattore, predefinito)
+        let examples: [(String, Double, Bool)] = [("Allenamento", 1, true), ("Cardio", 0.9, false),
+                                                  ("Riposo", 0.9, false), ("Refeed", 1.2, false)]
         for (i, e) in examples.enumerated() {
-            let t = CalorieDayType(name: e.0, kcal: e.1, proteinG: 160, fatG: 70, order: i)
+            let t = CalorieDayType.starting(from: goalsReader.goals, kcalFactor: e.1, name: e.0, order: i)
             t.isDefault = e.2
             context.insert(t)
         }

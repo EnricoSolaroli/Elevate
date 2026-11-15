@@ -26,6 +26,15 @@ final class CalorieDayType {
         self.order = order
     }
 
+    /// Tipo nuovo che parte dall'obiettivo fisso: calorie × `kcalFactor` arrotondate a 50, proteine e grassi
+    /// dell'obiettivo arrotondati a 5 (gli stessi passi dell'editor). I carboidrati riempiono il resto.
+    static func starting(from goals: NutritionGoals, kcalFactor: Double = 1, name: String, order: Int) -> CalorieDayType {
+        func rounded(_ x: Double, to step: Double) -> Double { (max(0, x) / step).rounded() * step }
+        return CalorieDayType(name: name, kcal: rounded(goals.kcal * kcalFactor, to: 50),
+                              proteinG: rounded(goals.proteinGrams, to: 5), fatG: rounded(goals.fatGrams, to: 5),
+                              order: order)
+    }
+
     var carbsG: Double { max(0, (kcal - proteinG * 4 - fatG * 9) / 4) }
 
     var goals: NutritionGoals {
