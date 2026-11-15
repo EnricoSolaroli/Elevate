@@ -13,6 +13,8 @@ struct BasketballGameView: View {
 
     @State private var start = Calendar.current.date(byAdding: .hour, value: -2, to: .now) ?? .now
     @State private var weight: Double = BasketballGameView.assumedWeight
+    /// Falso finché Salute non dà un peso: allora si usa quello presunto e il testo lo dice.
+    @State private var weightFromHealth = false
     @State private var saving = false
     @State private var error: String?
 
@@ -33,6 +35,13 @@ struct BasketballGameView: View {
     private var gameKcal: Double { kcal(metGame, onCourt) }
     private var benchKcal: Double { kcal(metBench, bench) }
     private var total: Double { warmupKcal + gameKcal + benchKcal }
+
+    private var weightText: String {
+        let kg = String(format: "%.1f", weight).replacingOccurrences(of: ".", with: ",")
+        return weightFromHealth
+            ? "il tuo peso da Salute (\(kg) kg)"
+            : "un peso presunto di \(kg) kg, perché Salute non ha il tuo peso degli ultimi 30 giorni: aggiungilo in Salute per una stima giusta"
+    }
 
     private var end: Date { start.addingTimeInterval((warmup + realMinutes) * 60) }
 
@@ -70,7 +79,7 @@ struct BasketballGameView: View {
                 } header: {
                     Text("Stima")
                 } footer: {
-                    Text("Calcolo con i MET standard (riscaldamento 6, basket in partita 8, panchina 1,5) e il tuo peso da Salute (\(String(format: "%.1f", weight).replacingOccurrences(of: ".", with: ",")) kg). Nello sforzo il riscaldamento conta come zona 2 e i minuti in campo come zona 4.")
+                    Text("Calcolo con i MET standard (riscaldamento 6, basket in partita 8, panchina 1,5) e \(weightText). Nello sforzo il riscaldamento conta come zona 2 e i minuti in campo come zona 4.")
                 }
 
                 if let error {
@@ -89,7 +98,7 @@ struct BasketballGameView: View {
                 }
             }
             .task {
-                if let w = try? await health.daily(.bodyMass, days: 30).last?.value { weight = w }
+                if let w = try? await health.daily(.bodyMass, days: 30).last?.value { weight = w; weightFromHealth = true }
             }
         }
     }
