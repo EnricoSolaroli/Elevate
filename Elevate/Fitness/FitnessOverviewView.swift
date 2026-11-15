@@ -99,12 +99,9 @@ struct FitnessOverviewView: View {
         .refreshable { await history.load() }
     }
 
+    /// Solo l'unità: niente giudizio ("Buono", "Eccellente"…), che dipenderebbe da età e sesso (fase 5).
     private var vo2Label: String {
-        guard let v = vo2.last?.value else { return "Nessun dato" }
-        let age = history.age ?? 30
-        // soglie indicative per uomo adulto
-        let good: Double = age < 30 ? 45 : (age < 40 ? 42 : (age < 50 ? 39 : 36))
-        return v >= good + 6 ? "Eccellente" : (v >= good ? "Buono" : (v >= good - 6 ? "Adeguato" : "Da migliorare"))
+        vo2.last == nil ? "Nessun dato" : Metric.vo2Max.axisUnit
     }
 
     /// Striscia della settimana con l'icona di quello che hai fatto ogni giorno.
