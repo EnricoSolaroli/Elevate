@@ -304,6 +304,8 @@ final class PlannedExercise {
     var setRIR: [Int] = []
     /// Tecnica di intensità prevista per ogni serie ("" = nessuna).
     var setTechnique: [String] = []
+    /// Superset: gli esercizi consecutivi con lo stesso valore si fanno a giro ("" = nessuno).
+    var supersetGroup: String = ""
 
     func technique(for index: Int) -> IntensityTechnique {
         guard setTechnique.indices.contains(index) else { return .none }
@@ -429,6 +431,8 @@ final class LoggedExercise {
     var stationID: String = ""
     /// "Non confrontare": esclusa da serie precedenti, frecce, regressione e grafico.
     var excludeFromComparison: Bool = false
+    /// Superset (copiato dalla scheda o scelto durante l'allenamento; "" = nessuno).
+    var supersetGroup: String = ""
 
     init(exercise: Exercise, order: Int, plan: PlannedExercise?) {
         self.id = UUID()
@@ -447,6 +451,7 @@ final class LoggedExercise {
             self.originalName = exercise.fullName
             self.plannedPosition = order
             self.plannedExerciseID = plan.id.uuidString
+            self.supersetGroup = plan.supersetGroup
         }
     }
 
