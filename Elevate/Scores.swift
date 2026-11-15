@@ -340,9 +340,12 @@ enum ScoreEngine {
         value >= 99.9 ? 5 * strainScale : -strainScale * log(1 - value / 100)
     }
 
-    /// Frequenza massima: quella scelta nelle Impostazioni, altrimenti 220 − età (30 anni se l'età manca).
+    /// Età usata quando Salute non ci dà la data di nascita.
+    static let assumedAge = 30
+
+    /// Frequenza massima: quella scelta nelle Impostazioni, altrimenti 220 − età (`assumedAge` se l'età manca).
     static func maxHeartRate(age: Int?, custom: Double) -> Double {
-        custom > 0 ? custom : Double(220 - (age ?? 30))
+        custom > 0 ? custom : Double(220 - (age ?? assumedAge))
     }
 
     /// Da dove viene il carico di una giornata (punti interni, prima della curva logaritmica).
