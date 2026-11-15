@@ -78,7 +78,8 @@ struct TrainingLoadCharacterizationTests {
         #expect(l.distribution(days: 30).map(\.1) == [0, 0, 7, 15, 8, 0, 0])
     }
 
-    /// Sforzo che sale per 3 settimane (20 → 60) e poi una settimana dura (80).
+    /// Sforzo che sale per 3 settimane (20 → 60) e poi una settimana dura (80). I 4 giorni senza sforzo mancano
+    /// (fase 5): non abbassano il carico cronico.
     @Test func risingStrainCardioLoad() {
         let today = Fixtures.calendar.startOfDay(for: Fixtures.now)
         let strains: [Double?] = (0..<60).map { i in
@@ -93,8 +94,8 @@ struct TrainingLoadCharacterizationTests {
         }
         let l = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar)
         #expect(close(l.acute, 67.05991301808753))
-        #expect(close(l.chronic, 24.91618610043888))
-        #expect(l.optimal() == 20...32)
+        #expect(close(l.chronic, 26.16199540546082))
+        #expect(l.optimal() == 21...34)
         // senza allenamenti in Salute le sessioni sono 0: lo stato è sempre "Calibrazione"
         #expect(l.state() == .calibration)
         // con un allenamento di 40 minuti un giorno sì e uno no, lo stato vero
@@ -106,6 +107,6 @@ struct TrainingLoadCharacterizationTests {
         let withSessions = TrainingLoadEngine.cardioLoad(from: withWorkouts, now: Fixtures.now, calendar: Fixtures.calendar)
         #expect(withSessions.sessions42 >= 10 && withSessions.sessions28 > 0)
         #expect(withSessions.state() == .excessive)
-        #expect(withSessions.distribution(days: 30).map(\.1) == [0, 0, 0, 4, 3, 2, 21])
+        #expect(withSessions.distribution(days: 30).map(\.1) == [1, 0, 0, 4, 4, 2, 19])
     }
 }

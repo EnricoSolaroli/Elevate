@@ -66,6 +66,6 @@ aggiungi la capability HealthKit e in Info la chiave *Privacy – Health Share U
 - `StressEnergyViews.swift`: grafico stress giornaliero.
 
 ## Fitness → Panoramica (stile Bevel) — 30 ottobre 2026
-- `Fitness/TrainingLoad.swift`: carico cardiaco (dal carico interno di sforzo ÷ 6) e muscolare (4 punti/serie × intensità RIR), acuto 7 gg vs cronico 42 gg, stati Calibrazione/Insufficiente/Vicino al picco/Mantenimento/Produttivo/Affaticato/Eccessivo, ottimale 0,8–1,3 × cronico; recupero per gruppo muscolare (fatica esponenziale τ 60/45/34 h, capacità settimanale); focus cardio e zone 0–5 sugli allenamenti del periodo.
+- `Fitness/TrainingLoad.swift`: carico cardiaco (dal carico interno di sforzo ÷ 6; contano solo i giorni con il battito o con un allenamento, gli altri mancano invece di valere zero) e muscolare (4 punti/serie × intensità RIR), acuto 7 gg vs cronico 42 gg, stati Calibrazione/Insufficiente/Vicino al picco/Mantenimento/Produttivo/Affaticato/Eccessivo, ottimale 0,8–1,3 × cronico; recupero per gruppo muscolare (fatica esponenziale τ 60/45/34 h, capacità settimanale); focus cardio e zone 0–5 sugli allenamenti del periodo.
 - `Fitness/FitnessOverviewView.swift`: striscia settimana, due quadranti del carico, card cardio (attività, kcal, VO₂max, focus, zone), card forza (set, volume, recupero muscolare), dettagli con grafico carico/fascia ottimale, figura fronte/retro colorata, lista muscoli.
 - Dettaglio allenamento: distribuzione del carico muscolare della sessione.

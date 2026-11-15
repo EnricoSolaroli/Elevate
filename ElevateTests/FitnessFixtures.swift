@@ -69,8 +69,14 @@ final class FitnessStore {
 
 extension Fixtures {
     /// Giornata di `DayScores` con il solo punteggio di sforzo (nil = nessuno sforzo calcolato).
-    static func day(_ date: Date, strain: Double?) -> DayScores {
-        DayScores(date: date, strain: strain.map { Score(value: $0, factors: []) }, sleepNeed: 0, sleepDebt: 0)
+    /// `heartRate`: con uno sforzo, il giorno ha un punto di battito (sforzo misurato, conta nel carico cardio);
+    /// false = sforzo dalle sole calorie (orologio non indossato).
+    static func day(_ date: Date, strain: Double?, heartRate: Bool = true) -> DayScores {
+        var d = DayScores(date: date, strain: strain.map { Score(value: $0, factors: []) }, sleepNeed: 0, sleepDebt: 0)
+        if strain != nil, heartRate {
+            d.heartRate = [IntradayPoint(date: date.addingTimeInterval(12 * 3600), avg: 70, low: 70, high: 70)]
+        }
+        return d
     }
 
     /// Carico giornaliero: un valore per giorno, l'ultimo è il giorno di `now`.

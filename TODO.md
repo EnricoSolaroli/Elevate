@@ -36,9 +36,6 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   recupero né in `sets`/`volume` (fotografato da `MuscleRecoveryTests/unknownExerciseCountsNothing`).
   Soluzione possibile: salvare i muscoli anche in `LoggedExercise`, ma è una modifica dello schema
   SwiftData: da decidere esplicitamente (regola 5).
-- **Fase 5: giorni senza sforzo dopo il primo dato nel carico cardio.** Un giorno senza punteggio di sforzo
-  (es. Watch dimenticato) vale carico 0 nelle medie acuta e cronica. Per lo stesso principio dei giorni prima
-  del primo dato dovrebbe essere mancante, ma va deciso insieme agli altri dati mancanti (fase 5).
 
 - **Verifica: `removeDuplicateWorkouts` e gli allenamenti del Watch.** Dubbio: il confronto `==` con il
   bundle dell'iPhone (`it.solaroli.elevate`) ignora per sbaglio quelli del Watch (`it.solaroli.elevate.watchkitapp`)?
@@ -105,6 +102,11 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
 
 ## Risolti
 
+- **Giorni senza sforzo nel carico cardio.** Deciso il 15/11/2026 (fase 5, variante C2): nel carico cardio
+  mancano, invece di valere 0 o quasi, i giorni senza sforzo e quelli con lo sforzo dalle sole calorie
+  (nessun battito e nessun allenamento: orologio non indossato). Un giorno con un allenamento senza battito
+  conta (sforzo stimato dalla durata). Conseguenza: chi usa solo l'iPhone non ha carico cardio e resta in
+  "Calibrazione"; il messaggio adatto va pensato con l'onboarding (fase 6).
 - **Google Health acceso: notte con l'Apple Watch al posto del Fitbit.** Deciso il 12/11/2026: il recupero di
   quel giorno resta "parziale" (sonno da Salute, niente VFC). Non si usa la VFC dell'Apple Watch perché è
   SDNN e la storia di Google è RMSSD. Per più notti di fila con il Watch si spegne l'interruttore.

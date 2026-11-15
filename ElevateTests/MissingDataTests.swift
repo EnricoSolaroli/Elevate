@@ -11,7 +11,7 @@ import Testing
 /// - FC massima senza età → 190, cioè 30 anni presunti (`maxHeartRateFromSettingOrAge`)
 /// - sforzo senza battito → calorie attive; senza niente → nessuno sforzo (`caloriesCountOnlyWithoutAnyHeartRate`)
 /// - stress senza battito o FC a riposo → nessuno stress (`stressIsNilWithoutBeatsOrRestingHR`)
-/// - carico cardio: giorno senza sforzo dopo il primo dato → 0 (`cardioLoadFromStrain`)
+/// - carico cardio: giorni senza sforzo o con lo sforzo dalle sole calorie → mancanti (`TrainingLoadTests`)
 /// - punteggio mancante → "In attesa dei dati" (`ScoreTextTests`)
 private func close(_ a: Double?, _ b: Double) -> Bool {
     guard let a else { return false }

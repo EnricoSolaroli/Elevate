@@ -224,13 +224,30 @@ struct TrainingLoadTests {
             Fixtures.day(Fixtures.calendar.date(byAdding: .day, value: i - 7, to: today)!, strain: strain)
         }
         let values = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar).daily.map(\.value)
-        // i due giorni senza sforzo prima del primo dato mancano; quello dopo vale 0 (fase 5, vedi TODO)
-        try #require(values.count == 6)
-        #expect(values[0] == 0 && values[2] == 0)
+        // i giorni senza sforzo mancano, prima e dopo il primo dato; sforzo 0 misurato vale 0
+        try #require(values.count == 5)
+        #expect(values[0] == 0)
         // da 99,9% in su il carico è fisso a 5 volte la scala dello sforzo
         let cap = 5 * ScoreEngine.strainScale / 6
-        #expect(values[4] == cap && values[5] == cap)
-        #expect(values[1] > 0 && values[3] > values[1] && values[4] > values[3])
+        #expect(values[3] == cap && values[4] == cap)
+        #expect(values[1] > 0 && values[2] > values[1] && values[3] > values[2])
+    }
+
+    /// Giorno con lo sforzo dalle sole calorie (orologio non indossato): manca, non abbassa le medie.
+    @Test func dayWithoutHeartRateIsMissing() {
+        let days = [Fixtures.day(today.addingTimeInterval(-86400), strain: 40),
+                    Fixtures.day(today, strain: 5, heartRate: false)]
+        let daily = TrainingLoadEngine.cardioLoad(from: days, now: Fixtures.now, calendar: Fixtures.calendar).daily
+        #expect(daily.map(\.date) == [today.addingTimeInterval(-86400)])
+    }
+
+    /// Allenamento senza battito: lo sforzo è stimato dalla durata, il giorno conta.
+    @Test func dayWithWorkoutButNoHeartRateCounts() {
+        var day = Fixtures.day(today, strain: 30, heartRate: false)
+        day.workouts = [Fixtures.workout(at: Fixtures.now, minutes: 40)]
+        let daily = TrainingLoadEngine.cardioLoad(from: [day], now: Fixtures.now, calendar: Fixtures.calendar).daily
+        #expect(daily.count == 1)
+        #expect(daily.first.map { $0.value > 0 } == true)
     }
 
     @Test func cardioLoadWithoutAnyStrainIsEmpty() {

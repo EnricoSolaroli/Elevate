@@ -113,10 +113,13 @@ struct TrainingLoad {
 enum TrainingLoadEngine {
     /// Carico cardio di un giorno dai punteggi di sforzo (il carico interno in punti, diviso 6).
     static func cardioLoad(from history: [DayScores], now: Date = .now, calendar: Calendar = .current) -> TrainingLoad {
-        // i giorni prima del primo sforzo calcolato mancano (non sono carico zero)
-        let first = history.filter { $0.strain != nil }.map(\.date).min()
-        let daily = history.filter { d in first.map { d.date >= $0 } ?? false }.map { d in
-            DailyValue(date: d.date, value: ScoreEngine.strainLoad(value: d.strain?.value ?? 0) / 6)
+        // Contano solo i giorni con lo sforzo misurato: dal battito, o con un allenamento (stimato dalla durata
+        // se manca il battito). Gli altri mancano, non valgono zero: prima del primo dato, i giorni senza
+        // nessun dato e quelli con lo sforzo dalle sole calorie (orologio non indossato), che nelle medie
+        // peserebbero quasi come uno zero.
+        let daily = history.compactMap { d -> DailyValue? in
+            guard let strain = d.strain, !d.heartRate.isEmpty || !d.workouts.isEmpty else { return nil }
+            return DailyValue(date: d.date, value: ScoreEngine.strainLoad(value: strain.value) / 6)
         }
         let d42 = calendar.date(byAdding: .day, value: -42, to: now) ?? now
         let d28 = calendar.date(byAdding: .day, value: -28, to: now) ?? now
