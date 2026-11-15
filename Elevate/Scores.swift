@@ -244,6 +244,10 @@ enum ScoreEngine {
 
     // MARK: Recupero
 
+    /// Nomi dei due fattori principali del recupero: servono anche per sapere quale dei due manca.
+    static let hrvFactor = "HRV"
+    static let restingHRFactor = "Frequenza a riposo"
+
     /// `*History` = valori dei giorni precedenti (fino a 30), `*Today` = valore di oggi.
     static func recovery(hrv: Double?, hrvHistory: [Double],
                          restingHR: Double?, rhrHistory: [Double],
@@ -254,14 +258,14 @@ enum ScoreEngine {
 
         if let hrv, hrvHistory.count >= 3 {
             factors.append(ScoreFactor(
-                name: "HRV",
+                name: hrvFactor,
                 detail: "\(Metric.hrv.format(hrv)) · tuo normale \(Metric.hrv.format(hrvHistory.mean ?? hrv))",
                 score: rank(hrv, in: hrvHistory, higherIsBetter: true),
                 weight: 0.45))
         }
         if let restingHR, rhrHistory.count >= 3 {
             factors.append(ScoreFactor(
-                name: "Frequenza a riposo",
+                name: restingHRFactor,
                 detail: "\(Metric.restingHR.format(restingHR)) · tuo normale \(Metric.restingHR.format(rhrHistory.mean ?? restingHR))",
                 score: rank(restingHR, in: rhrHistory, higherIsBetter: false),
                 weight: 0.30))
@@ -294,7 +298,7 @@ enum ScoreEngine {
         }
         guard var score = weighted(factors) else { return nil }
         // senza la VFC (il 45% del punteggio) il recupero poggia su frequenza a riposo e sonno: si dice
-        if !factors.contains(where: { $0.name == "HRV" }) {
+        if !factors.contains(where: { $0.name == hrvFactor }) {
             score.isPartial = true
             score.note = "Parziale: manca la VFC della notte, quindi il recupero si basa su frequenza a riposo e sonno."
         }
