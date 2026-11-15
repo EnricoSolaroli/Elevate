@@ -49,7 +49,7 @@ Leggi anche README.md (funzioni e algoritmi) e design/DESIGN.md (stile "Strument
 - [x] 4 Dividere i file troppo grandi (WorkoutSessionView ~1.700 righe, ScoreViews ~1.000), comportamento invariato
 - [x] Postazioni (cavi e macchine non confrontabili): modello, confronti per postazione, regressione ripetuta, grafico per postazione, "non confrontare"
 - [x] Design "Strumento blu" in tutte le schermate, widget e Watch; issue #1 (grafici) e #2 (selettore del periodo)
-- [ ] 5 Dati mancanti: cosa succede a ogni punteggio senza wearable, senza Watch di notte, senza VFC o data di nascita; messaggi non legati a Fitbit/Google Health; valori iniziali scritti a mano (es. "Nuovo tipo" in DayTypesView: 2200 kcal / 150 g / 70 g); il recupero si calcola anche con una sola tra VFC e FC a riposo: decidere se mostrarlo, segnalarlo come parziale o nasconderlo
+- [x] 5 Dati mancanti: cosa succede a ogni punteggio senza wearable, senza Watch di notte, senza VFC o data di nascita; messaggi non legati a Fitbit/Google Health; valori iniziali scritti a mano (es. "Nuovo tipo" in DayTypesView: 2200 kcal / 150 g / 70 g); il recupero si calcola anche con una sola tra VFC e FC a riposo: decidere se mostrarlo, segnalarlo come parziale o nasconderlo
 - [ ] 6 Onboarding per utenti nuovi (saltabile per me); idea: importare lo storico degli allenamenti da Hevy/Strong (CSV), così il carico muscolare di un utente nuovo parte già calibrato
 - [ ] 7 Localizzazione: testi separati dalla logica, String Catalog, inglese
 - [x] (opzionale, dopo la 3) Tipi nostri al posto di HKWorkout/HKSource nel protocollo dati
