@@ -12,9 +12,12 @@ struct BasketballGameView: View {
     @AppStorage(AppSettings.basketPlayedPercent) private var playedPercent: Double
 
     @State private var start = Calendar.current.date(byAdding: .hour, value: -2, to: .now) ?? .now
-    @State private var weight: Double = 80
+    @State private var weight: Double = BasketballGameView.assumedWeight
     @State private var saving = false
     @State private var error: String?
+
+    /// Peso usato se Salute non ne ha uno negli ultimi 30 giorni.
+    static let assumedWeight = 80.0
 
     // MET (Compendium of Physical Activities): riscaldamento 6, basket in partita 8, panchina 1,5
     private let metWarmup = 6.0, metGame = 8.0, metBench = 1.5
