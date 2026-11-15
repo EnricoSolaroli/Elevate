@@ -297,10 +297,14 @@ enum ScoreEngine {
                 weight: 0.10))
         }
         guard var score = weighted(factors) else { return nil }
-        // senza la VFC (il 45% del punteggio) il recupero poggia su frequenza a riposo e sonno: si dice
+        // senza uno dei due fattori principali (VFC 45%, FC a riposo 30%) il punteggio poggia sull'altro: si dice
+        // (qui almeno uno dei due c'è, altrimenti il guard sopra ha già restituito nil)
         if !factors.contains(where: { $0.name == hrvFactor }) {
             score.isPartial = true
             score.note = "Parziale: manca la VFC della notte, quindi il recupero si basa su frequenza a riposo e sonno."
+        } else if !factors.contains(where: { $0.name == restingHRFactor }) {
+            score.isPartial = true
+            score.note = "Parziale: manca la frequenza a riposo, quindi il recupero si basa su VFC e sonno."
         }
         return score
     }

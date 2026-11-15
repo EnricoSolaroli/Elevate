@@ -27,14 +27,23 @@ struct MissingDataTests {
 
     // MARK: Recupero
 
-    /// Solo la VFC, senza FC a riposo: oggi il recupero NON è segnato parziale (asimmetria, decisione A).
-    @Test func recoveryWithOnlyHRVIsNotPartial() throws {
+    /// Solo la VFC, senza FC a riposo: parziale come il caso opposto (decisione A); il valore non cambia.
+    @Test func recoveryWithOnlyHRVIsPartial() throws {
         let score = try #require(ScoreEngine.recovery(hrv: 62, hrvHistory: hrvHistory, restingHR: nil, rhrHistory: [],
                                                       sleep: Score(value: 85, factors: [])))
-        #expect(!score.isPartial)
-        #expect(score.note == nil)
+        #expect(score.isPartial)
+        #expect(score.note == "Parziale: manca la frequenza a riposo, quindi il recupero si basa su VFC e sonno.")
         #expect(score.factors.map(\.name) == ["HRV", "Sonno"])
         #expect(close(score.value, 80.37710927579155))
+    }
+
+    /// FC a riposo presente ma con meno di 3 giorni di storia: non si può confrontare, quindi parziale
+    /// (come la VFC con storia corta).
+    @Test func restingHRWithShortHistoryIsPartial() throws {
+        let score = try #require(ScoreEngine.recovery(hrv: 62, hrvHistory: hrvHistory, restingHR: 50, rhrHistory: [52, 53],
+                                                      sleep: nil))
+        #expect(score.isPartial)
+        #expect(score.factors.map(\.name) == ["HRV"])
     }
 
     /// Solo la FC a riposo: parziale, con la nota attuale.

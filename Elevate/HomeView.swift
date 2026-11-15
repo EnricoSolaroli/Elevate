@@ -217,12 +217,16 @@ struct HomeView: View {
     private var ringsGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             scoreButton(.recovery) {
-                if recoveryScore?.isPartial == true {
+                if recoveryLacks(ScoreEngine.hrvFactor) {
                     Text("VFC — parziale").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.warning)
                 } else {
                     ringLine("VFC", todayScores?.hrv, trend: nightlyTrend(\.hrv, metric: .hrv))
                 }
-                ringLine("FC", todayScores?.restingHR, trend: nightlyTrend(\.restingHR, metric: .restingHR))
+                if recoveryLacks(ScoreEngine.restingHRFactor) {
+                    Text("FC — parziale").font(.numeric(11, weight: .regular)).foregroundStyle(Theme.warning)
+                } else {
+                    ringLine("FC", todayScores?.restingHR, trend: nightlyTrend(\.restingHR, metric: .restingHR))
+                }
             }
             scoreButton(.sleep) {
                 Text(sleepLine).font(.numeric(11, weight: .regular)).foregroundStyle(Theme.text)
@@ -260,6 +264,12 @@ struct HomeView: View {
     private var sleepLine: String {
         guard let night = todayScores?.night else { return "—" }
         return "\(night.asleep.hoursMinutes) / \((todayScores?.sleepNeed ?? 0).hoursMinutes)"
+    }
+
+    /// Il recupero è parziale perché manca questo fattore (VFC o FC a riposo): la sua riga lo dice al posto del valore.
+    private func recoveryLacks(_ factor: String) -> Bool {
+        guard let score = recoveryScore, score.isPartial else { return false }
+        return !score.factors.contains { $0.name == factor }
     }
 
     private func scoreButton<Lines: View>(_ kind: ScoreKind, @ViewBuilder lines: () -> Lines) -> some View {
