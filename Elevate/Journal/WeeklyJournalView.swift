@@ -423,6 +423,20 @@ struct DateRef: Identifiable {
 
 // MARK: - Modifica di un giorno
 
+/// Pesata scritta a mano nel diario.
+enum ManualWeight {
+    /// Valori accettati (kg): fuori da qui è un errore di battitura.
+    static let range = 20.0...400.0
+
+    /// Ora della pesata: adesso se è oggi, le 8:00 se è un giorno passato, nil per i giorni futuri.
+    static func date(for day: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        let start = calendar.startOfDay(for: day)
+        if calendar.isDate(start, inSameDayAs: now) { return now }
+        guard start < now else { return nil }
+        return calendar.date(byAdding: .hour, value: 8, to: start)
+    }
+}
+
 struct DayEditSheet: View {
     let date: Date
     let currentWeight: Double?
@@ -431,7 +445,10 @@ struct DayEditSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.health) private var health
     @State private var cheat = false
+    @State private var manualWeight: Double?
+    @State private var weightError: String?
     @State private var note = ""
     @State private var manualKcal: Double?
     @State private var dayTypeID = ""
@@ -440,12 +457,30 @@ struct DayEditSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Peso") {
-                        Text(currentWeight.map { "\(italianNumber($0)) kg" } ?? "nessuna pesata")
-                            .fontDesign(.monospaced)
+                    if currentWeight == nil, ManualWeight.date(for: date) != nil {
+                        HStack {
+                            Text("Peso")
+                            Spacer()
+                            TextField("nessuna pesata", value: $manualWeight, format: .number.precision(.fractionLength(0...1)))
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .fontDesign(.monospaced)
+                                .frame(width: 130)
+                            Text("kg").foregroundStyle(Theme.textSecondary)
+                        }
+                    } else {
+                        LabeledContent("Peso") {
+                            Text(currentWeight.map { "\(italianNumber($0)) kg" } ?? "nessuna pesata")
+                                .fontDesign(.monospaced)
+                        }
+                    }
+                    if let weightError {
+                        Text(weightError).font(.caption).foregroundStyle(Theme.coral)
                     }
                 } footer: {
-                    Text("Letto da Salute (la tua bilancia).")
+                    Text(currentWeight == nil
+                         ? "Letto da Salute (la tua bilancia). Senza pesata puoi scriverlo qui: viene salvato in Salute."
+                         : "Letto da Salute (la tua bilancia). Per correggerlo usa l'app Salute.")
                 }
                 Section {
                     Toggle("Sgarro", isOn: $cheat)
@@ -503,8 +538,26 @@ struct DayEditSheet: View {
         log.manualKcal = manualKcal
         log.dayTypeID = dayTypeID
         try? context.save()
-        onSaved()
-        dismiss()
+        guard let kg = manualWeight, currentWeight == nil, let when = ManualWeight.date(for: date) else {
+            onSaved()
+            dismiss()
+            return
+        }
+        guard ManualWeight.range.contains(kg) else {
+            weightError = "Scrivi un peso tra 20 e 400 kg."
+            return
+        }
+        Task {
+            do {
+                try await health.saveBodyMass(kg, date: when)
+                onSaved()
+                dismiss()
+            } catch {
+                // il resto del giorno è già salvato: manca solo il peso
+                weightError = "Peso non salvato in Salute: controlla il permesso in Impostazioni → Salute → Elevate."
+                onSaved()
+            }
+        }
     }
 }
 

@@ -28,7 +28,8 @@ final class HealthService {
     func requestAuthorization() async throws {
         guard HKHealthStore.isHealthDataAvailable() else { throw HealthError.unavailable }
         try await store.requestAuthorization(toShare: Self.nutritionShareTypes.union([HKObjectType.workoutType() as HKSampleType,
-                                                                                      HKQuantityType(.activeEnergyBurned) as HKSampleType]),
+                                                                                      HKQuantityType(.activeEnergyBurned) as HKSampleType,
+                                                                                      HKQuantityType(.bodyMass) as HKSampleType]),
                                              read: readTypes)
     }
 
@@ -121,6 +122,16 @@ final class HealthService {
         try await builder.addMetadata(metadata.merging([HKMetadataKeyWasUserEntered: true]) { a, _ in a })
         try await builder.endCollection(at: end)
         _ = try await builder.finishWorkout()
+    }
+
+    // MARK: - Peso inserito a mano
+
+    /// Salva in Salute una pesata scritta a mano (es. nel diario, per un giorno senza bilancia).
+    func saveBodyMass(_ kg: Double, date: Date) async throws {
+        let sample = HKQuantitySample(type: HKQuantityType(.bodyMass),
+                                      quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kg),
+                                      start: date, end: date, metadata: [HKMetadataKeyWasUserEntered: true])
+        try await store.save(sample)
     }
 
     // MARK: - HRV grezza

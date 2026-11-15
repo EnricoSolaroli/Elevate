@@ -208,6 +208,7 @@ struct MockHealth: HealthDataSource {
     func saveManualWorkout(_ type: HKWorkoutActivityType, start: Date, end: Date,
                            activeKcal: Double, metadata: [String: Any]) async throws {}
     func saveStrengthWorkout(start: Date, end: Date) async {}
+    func saveBodyMass(_ kg: Double, date: Date) async throws {}
     func removeDuplicateWorkouts(days: Int) async {}
 
     // MARK: Nutrizione

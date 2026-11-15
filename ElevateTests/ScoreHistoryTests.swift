@@ -76,6 +76,7 @@ final class FlakyHealth: HealthDataSource, @unchecked Sendable {
     func workouts(days: Int) async throws -> [HealthWorkout] { try check(); return try await base.workouts(days: days) }
     func saveManualWorkout(_ type: HKWorkoutActivityType, start: Date, end: Date, activeKcal: Double, metadata: [String: Any]) async throws {}
     func saveStrengthWorkout(start: Date, end: Date) async {}
+    func saveBodyMass(_ kg: Double, date: Date) async throws {}
     func removeDuplicateWorkouts(days: Int) async {}
     func externalFoods(from start: Date, to end: Date) async -> [ExternalFood] { [] }
     func externalFoods(on day: Date) async -> [ExternalFood] { [] }

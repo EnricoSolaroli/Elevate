@@ -21,6 +21,8 @@ protocol BodyMetricsSource {
     func temperature(days: Int) async throws -> (Metric, [DailyValue])
     func total(_ metric: Metric, on day: Date) async -> Double?
     func age() -> Int?
+    /// Pesata inserita a mano (kg), salvata in Salute.
+    func saveBodyMass(_ kg: Double, date: Date) async throws
 }
 
 /// Battito durante il giorno e VFC grezza.

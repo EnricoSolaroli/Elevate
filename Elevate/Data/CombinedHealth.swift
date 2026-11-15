@@ -61,6 +61,7 @@ struct CombinedHealth: HealthDataSource {
     func temperature(days: Int) async throws -> (Metric, [DailyValue]) { try await base.temperature(days: days) }
     func total(_ metric: Metric, on day: Date) async -> Double? { await base.total(metric, on: day) }
     func age() -> Int? { base.age() }
+    func saveBodyMass(_ kg: Double, date: Date) async throws { try await base.saveBodyMass(kg, date: date) }
     func intradayHeartRate(on day: Date, minutes: Int) async throws -> [IntradayPoint] {
         try await base.intradayHeartRate(on: day, minutes: minutes)
     }
