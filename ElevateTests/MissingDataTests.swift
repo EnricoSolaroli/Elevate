@@ -110,11 +110,18 @@ struct MissingDataTests {
         #expect(ScoreEngine.stressCoaching(nil, baseline: []) == "Servono i battiti della giornata per stimare lo stress.")
     }
 
-    /// Sforzo con la FC massima presunta (età mancante): la nota non lo dice (passo 4).
+    /// Sforzo con la FC massima presunta (età mancante): la nota lo dice (passo 4).
     @Test func strainNoteWithAssumedMaxHeartRate() throws {
         let maxHR = ScoreEngine.maxHeartRate(age: nil, custom: 0)
         let score = try #require(ScoreEngine.strain(heartRate: Fixtures.constantHR(120, count: 30), maxHR: maxHR,
-                                                    activeEnergy: nil))
-        #expect(score.note == "Carico 90 punti · frequenza massima 190 bpm.")
+                                                    activeEnergy: nil,
+                                                    maxHRAssumed: ScoreEngine.maxHeartRateIsAssumed(age: nil, custom: 0)))
+        #expect(score.note == "Carico 90 punti · frequenza massima 190 bpm, stimata con un'età di 30 anni.")
+    }
+
+    /// Presunta solo senza valore a mano e senza età.
+    @Test(arguments: [(nil, 0.0, true), (nil, 194, false), (25, 0, false), (25, 194, false)] as [(Int?, Double, Bool)])
+    func maxHeartRateIsAssumedOnlyWithoutAgeAndSetting(age: Int?, custom: Double, expected: Bool) {
+        #expect(ScoreEngine.maxHeartRateIsAssumed(age: age, custom: custom) == expected)
     }
 }

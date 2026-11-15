@@ -348,6 +348,11 @@ enum ScoreEngine {
         custom > 0 ? custom : Double(220 - (age ?? assumedAge))
     }
 
+    /// La frequenza massima è stimata con `assumedAge`: nessun valore a mano e nessuna età da Salute.
+    static func maxHeartRateIsAssumed(age: Int?, custom: Double) -> Bool {
+        custom <= 0 && age == nil
+    }
+
     /// Da dove viene il carico di una giornata (punti interni, prima della curva logaritmica).
     struct StrainLoad: Equatable {
         /// Battito durante gli allenamenti.
@@ -412,8 +417,9 @@ enum ScoreEngine {
         return load
     }
 
+    /// `maxHRAssumed`: la frequenza massima è stimata con l'età presunta, e la nota lo dice.
     static func strain(heartRate: [IntradayPoint], maxHR: Double,
-                       activeEnergy: Double?, workouts: [HealthWorkout] = []) -> Score? {
+                       activeEnergy: Double?, workouts: [HealthWorkout] = [], maxHRAssumed: Bool = false) -> Score? {
         guard !heartRate.isEmpty || activeEnergy != nil || !workouts.isEmpty else { return nil }
         let load = strainLoad(heartRate: heartRate, maxHR: maxHR, activeEnergy: activeEnergy, workouts: workouts)
         func factor(_ name: String, _ detail: String, _ points: Double) -> ScoreFactor {
@@ -432,8 +438,9 @@ enum ScoreEngine {
         if let activeEnergy, load.energy > 0 {
             factors.append(factor("Calorie attive", "\(Int(activeEnergy)) kcal", load.energy))
         }
+        let assumed = maxHRAssumed ? ", stimata con un'età di \(assumedAge) anni" : ""
         return Score(value: strainValue(load: load.total), factors: factors,
-                     note: "Carico \(Int(load.total.rounded())) punti · frequenza massima \(Int(maxHR)) bpm.")
+                     note: "Carico \(Int(load.total.rounded())) punti · frequenza massima \(Int(maxHR)) bpm\(assumed).")
     }
 
     static func minutesBetween(_ points: [IntradayPoint]) -> Int {

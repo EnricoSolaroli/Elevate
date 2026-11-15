@@ -81,6 +81,12 @@ struct WorkoutDetailView: View {
         ScoreEngine.maxHeartRate(age: health.age(), custom: customMaxHR)
     }
 
+    /// Da dove viene la frequenza massima, tra parentesi accanto al valore.
+    private var maxHROrigin: String {
+        if customMaxHR > 0 { return "impostata da te" }
+        return health.age() == nil ? "età presunta \(ScoreEngine.assumedAge) anni" : "220 − età"
+    }
+
     /// Sessione di Elevate che si sovrappone a questo allenamento.
     private var elevateSession: WorkoutSession? {
         sessions.first { s in
@@ -192,7 +198,7 @@ struct WorkoutDetailView: View {
     private var zonesPanel: some View {
         let list = zones
         let top = max(list.map(\.minutes).max() ?? 1, 1)
-        return Panel(title: "Zone cardiache", subtitle: "Minuti in ogni zona · FC massima \(Int(maxHR)) bpm (\(customMaxHR > 0 ? "impostata da te" : "220 − età"))") {
+        return Panel(title: "Zone cardiache", subtitle: "Minuti in ogni zona · FC massima \(Int(maxHR)) bpm (\(maxHROrigin))") {
             ForEach(list) { z in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {

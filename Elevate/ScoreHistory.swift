@@ -66,6 +66,8 @@ final class ScoreHistory {
     var age: Int?
     /// Frequenza massima usata per sforzo e zone: impostazione, altrimenti 220 − età.
     var maxHeartRate: Double { ScoreEngine.maxHeartRate(age: age, custom: AppSettings.maxHeartRate.value) }
+    /// La frequenza massima è stimata con l'età presunta (niente data di nascita né valore a mano).
+    var maxHeartRateIsAssumed: Bool { ScoreEngine.maxHeartRateIsAssumed(age: age, custom: AppSettings.maxHeartRate.value) }
 
     /// Dati dell'ultimo caricamento: se una query fallisce si tengono questi invece di [].
     private var lastInput: ScoreInput?
@@ -145,7 +147,7 @@ final class ScoreHistory {
         let hr = Self.mergeHeartRate(blocks.points, failed: blocks.failures.map(\.interval), previous: previous?.hr ?? [])
 
         let input = ScoreInput(
-            n: n, today: today, base: base, maxHR: maxHR,
+            n: n, today: today, base: base, maxHR: maxHR, maxHRAssumed: maxHeartRateIsAssumed,
             nights: nights, hrv: hrv, rhr: rhr, resp: resp, temp: temp,
             energy: energy, steps: steps, workouts: workouts,
             hr: hr.points, hrToday: hrToday,
@@ -160,6 +162,7 @@ final class ScoreHistory {
 
     struct ScoreInput {
         let n: Int, today: Date, base: TimeInterval, maxHR: Double
+        var maxHRAssumed = false
         let nights: [SleepNight]
         let hrv: [DailyValue], rhr: [DailyValue], resp: [DailyValue], temp: [DailyValue]
         let energy: [DailyValue], steps: [DailyValue]
@@ -292,7 +295,7 @@ final class ScoreHistory {
                                               sleep: d.sleep)
             let rest = d.restingHR ?? meanRHR
             d.strain = ScoreEngine.strain(heartRate: d.heartRate, maxHR: x.maxHR,
-                                          activeEnergy: d.activeEnergy, workouts: d.workouts)
+                                          activeEnergy: d.activeEnergy, workouts: d.workouts, maxHRAssumed: x.maxHRAssumed)
             d.stress = ScoreEngine.stress(heartRate: d.heartRate, restingHR: rest, hrvToday: d.hrv,
                                           hrvHistory: hist(fromNight: d.hrvFromNight, night: nightHRV, daily: hrvMap, before: day),
                                           workouts: d.workouts, night: d.night)

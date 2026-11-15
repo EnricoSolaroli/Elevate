@@ -622,7 +622,11 @@ struct SettingsView: View {
                 } header: {
                     Text("Frequenza cardiaca")
                 } footer: {
-                    Text("Serve per lo sforzo e per le zone cardiache. Automatica: 220 − età = \(Int(automaticMaxHR)) bpm, con l'età letta da Salute (data di nascita). Se conosci la tua frequenza massima reale, impostala.")
+                    if age == nil {
+                        Text("Serve per lo sforzo e per le zone cardiache. Salute non ci dà la tua data di nascita, quindi si usa \(Int(automaticMaxHR)) bpm (età presunta \(ScoreEngine.assumedAge) anni). Aggiungila in Salute (profilo → Dettagli sanitari) oppure imposta qui la tua frequenza massima reale.")
+                    } else {
+                        Text("Serve per lo sforzo e per le zone cardiache. Automatica: 220 − età = \(Int(automaticMaxHR)) bpm, con l'età letta da Salute (data di nascita). Se conosci la tua frequenza massima reale, impostala.")
+                    }
                 }
                 Section {
                     Picker("Fonte dei passi", selection: $stepSource) {
