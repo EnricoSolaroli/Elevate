@@ -38,9 +38,12 @@ Trovati durante la fase 5 (dati mancanti), non corretti:
 - **Testi "presunto" per un attimo.** Nelle Impostazioni (età) e nella partita di basket (peso) compare il testo
   del valore presunto finché Salute non risponde, poi cambia. Innocuo ma si vede; servirebbe uno stato
   "in caricamento".
-- **MockHealth: sonno nel Monitor ma anello vuoto.** In `-uiTesting` il Monitor della salute mostra
-  "Sonno 6h 42m" mentre l'anello del sonno in Home è vuoto. Probabilmente le date della notte finta non
-  cadono su "stanotte"; non indagato. Riguarda solo Preview e test di interfaccia.
+- **`-uiTesting`: lo storico dei punteggi legge la Salute vera, non quella finta.** `ScoreHistory.shared` nasce
+  con `LiveHealth.source` (HealthService), mentre le viste ricevono `MockHealth` dall'Environment. Nei test di
+  interfaccia quindi anelli, carico, Panoramica e calendario degli allenamenti leggono la Salute del simulatore
+  (vuota), e il Monitor (MockHealth) no: è la causa di "sonno nel Monitor ma anello vuoto". Trovato il
+  06/12/2026 scrivendo il test del calendario, che per ora non controlla il numero di allenamenti. Correzione
+  probabile: in DEBUG con `UITesting.isActive` creare lo storico con `MockHealth()`; da decidere insieme.
 - **Codice morto: `ZoneMinutes` in `Scores.swift`.** Struttura delle zone cardiache che nessuno usa più (le zone
   si calcolano in `CardioFocus.compute` e in `WorkoutDetailView`, solo dentro gli allenamenti). Da togliere.
 

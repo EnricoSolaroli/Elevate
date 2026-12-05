@@ -23,7 +23,9 @@ struct FitnessOverviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                weekStrip
+                NavigationLink { TrainingCalendarView() } label: { weekStrip }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Settimana di allenamenti: apri il calendario")
 
                 Text("Carico di allenamento").sectionTitle()
                 HStack(spacing: 12) {
@@ -104,7 +106,7 @@ struct FitnessOverviewView: View {
         vo2.last == nil ? "Nessun dato" : Metric.vo2Max.axisUnit
     }
 
-    /// Striscia della settimana con l'icona di quello che hai fatto ogni giorno.
+    /// Striscia della settimana con l'icona di quello che hai fatto ogni giorno; toccandola si apre il calendario.
     private var weekStrip: some View {
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
@@ -122,6 +124,7 @@ struct FitnessOverviewView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.textSecondary)
         }
         .card(padding: 12)
     }
