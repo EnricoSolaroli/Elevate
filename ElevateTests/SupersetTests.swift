@@ -124,6 +124,28 @@ struct SupersetTests {
         #expect(Workouts.restsAfterSet(of: ordered[2], in: session))
     }
 
+    // MARK: Prossima serie
+
+    @Test func nextExerciseGoesRoundTheSuperset() {
+        let groups = ["A", "A", ""]
+        let total = [3, 3, 3]
+        #expect(Supersets.nextExercise(groups: groups, done: [0, 0, 0], total: total) == 0)
+        #expect(Supersets.nextExercise(groups: groups, done: [1, 0, 0], total: total) == 1)
+        #expect(Supersets.nextExercise(groups: groups, done: [1, 1, 0], total: total) == 0)
+        #expect(Supersets.nextExercise(groups: groups, done: [3, 3, 0], total: total) == 2)
+    }
+
+    /// Il secondo ha meno serie: finite le sue si continua col primo.
+    @Test func nextExerciseWithUnevenSets() {
+        #expect(Supersets.nextExercise(groups: ["A", "A"], done: [2, 2], total: [3, 2]) == 0)
+    }
+
+    @Test func nextExerciseWithoutSupersetIsTheFirstOpen() {
+        #expect(Supersets.nextExercise(groups: ["", "", ""], done: [3, 1, 0], total: [3, 3, 3]) == 1)
+        #expect(Supersets.nextExercise(groups: ["", ""], done: [3, 3], total: [3, 3]) == nil)
+        #expect(Supersets.nextExercise(groups: ["A"], done: [0], total: [1, 2]) == nil)
+    }
+
     @Test func emptyList() {
         #expect(Supersets.effective([]) == [])
     }

@@ -51,6 +51,16 @@ enum Workouts {
                                        pending: ordered.map { $0.sets.contains { !$0.done } }, at: i)
     }
 
+    /// Prossima serie da fare: nel superset si va a giro (regola in `Supersets.nextExercise`).
+    static func nextSet(in session: WorkoutSession) -> (exercise: LoggedExercise, set: LoggedSet)? {
+        let ordered = session.sortedExercises
+        guard let i = Supersets.nextExercise(groups: ordered.map(\.supersetGroup),
+                                             done: ordered.map { $0.sets.filter(\.done).count },
+                                             total: ordered.map(\.sets.count)),
+              let set = ordered[i].sortedSets.first(where: { !$0.done }) else { return nil }
+        return (ordered[i], set)
+    }
+
     /// Sostituisce l'esercizio solo in questo allenamento (la scheda resta com'è finché non decidi a fine allenamento).
     static func swap(_ logged: LoggedExercise, with exercise: Exercise, context: ModelContext) {
         logged.exerciseKey = exercise.key

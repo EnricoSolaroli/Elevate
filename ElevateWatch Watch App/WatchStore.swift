@@ -19,6 +19,8 @@ struct WatchSetDTO: Codable, Identifiable, Hashable {
     var previous: String?
     var previousWeight: Double?
     var previousReps: Int?
+    /// Completando adesso questa serie parte il recupero? nil = sì (versioni senza superset).
+    var restsAfter: Bool? = nil
 }
 
 struct WatchExerciseDTO: Codable, Identifiable, Hashable {
@@ -36,6 +38,8 @@ struct WatchWorkoutDTO: Codable, Hashable {
     var restEnd: Date?
     var restTotal: Int
     var exercises: [WatchExerciseDTO]
+    /// Prossima serie da fare decisa dall'iPhone (nel superset si va a giro). nil = la prima non fatta.
+    var nextSetID: UUID? = nil
 }
 
 /// Stato dell'allenamento sul Watch, sincronizzato con l'iPhone.
@@ -71,11 +75,25 @@ final class WatchStore: NSObject {
     var currentExercise: WatchExerciseDTO? {
         guard let workout else { return nil }
         if let id = focusedExerciseID, let ex = workout.exercises.first(where: { $0.id == id }) { return ex }
+        if let next = suggestedSetID, let ex = workout.exercises.first(where: { $0.sets.contains { $0.id == next } }) {
+            return ex
+        }
         return workout.exercises.first { $0.sets.contains { !$0.done } } ?? workout.exercises.last
     }
 
     var currentSet: WatchSetDTO? {
-        currentExercise?.sets.first { !$0.done }
+        if focusedExerciseID == nil, let next = suggestedSetID,
+           let set = currentExercise?.sets.first(where: { $0.id == next }) {
+            return set
+        }
+        return currentExercise?.sets.first { !$0.done }
+    }
+
+    /// Serie indicata dall'iPhone, solo finché non è già fatta (dopo un ✓ sul Watch, fino al prossimo invio).
+    private var suggestedSetID: UUID? {
+        guard let workout, let id = workout.nextSetID else { return nil }
+        let done = workout.exercises.flatMap(\.sets).first { $0.id == id }?.done ?? true
+        return done ? nil : id
     }
 
     var doneSets: Int { workout?.exercises.reduce(0) { $0 + $1.sets.filter(\.done).count } ?? 0 }
@@ -92,7 +110,8 @@ final class WatchStore: NSObject {
                 w.exercises[e].sets[s].rir = rir
                 w.exercises[e].sets[s].failure = failure
                 w.exercises[e].sets[s].done = true
-                rest = w.exercises[e].restSeconds
+                // nel superset il recupero parte a fine giro (lo decide l'iPhone in restsAfter)
+                rest = set.restsAfter == false ? 0 : w.exercises[e].restSeconds
                 // finito l'esercizio scelto a mano, torna a seguire l'ordine
                 if !w.exercises[e].sets.contains(where: { !$0.done }) { focusedExerciseID = nil }
             }

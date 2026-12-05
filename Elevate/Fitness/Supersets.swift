@@ -78,3 +78,21 @@ extension Supersets {
         return "SUPERSET \(i - start + 1)/\(end - start + 1)"
     }
 }
+
+extension Supersets {
+    /// Esercizio della prossima serie da fare (indice nella sessione), nil se le serie sono tutte fatte.
+    /// Fuori dai superset è il primo esercizio con serie aperte, come sempre. Nel superset si va a giro: tra gli
+    /// esercizi del giro con serie aperte quello con meno serie fatte (a parità il primo), così A1, B1, A2, B2…
+    /// Senza stato: riaprendo l'app l'ordine si ricalcola uguale.
+    static func nextExercise(groups: [String], done: [Int], total: [Int]) -> Int? {
+        guard done.count == groups.count, total.count == groups.count else { return nil }
+        let open = groups.indices.map { done[$0] < total[$0] }
+        guard let first = open.firstIndex(of: true) else { return nil }
+        let g = effective(groups)
+        guard !g[first].isEmpty else { return first }
+        var end = first
+        while end + 1 < g.count, g[end + 1] == g[first] { end += 1 }
+        // gli esercizi del giro prima di `first` non hanno serie aperte: si guarda da first a end
+        return (first...end).filter { open[$0] }.min { done[$0] < done[$1] } ?? first
+    }
+}

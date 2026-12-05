@@ -102,8 +102,7 @@ final class LiveWorkoutManager {
     static func state(for session: WorkoutSession) -> WorkoutActivityAttributes.ContentState {
         var exercise = session.title
         var detail = session.exercises.isEmpty ? "Aggiungi un esercizio" : "Tutte le serie fatte"
-        if let ex = session.sortedExercises.first(where: { $0.sets.contains { !$0.done } }),
-           let set = ex.sortedSets.first(where: { !$0.done }) {
+        if let (ex, set) = Workouts.nextSet(in: session) {
             exercise = ex.name
             detail = "Serie \(set.index + 1) di \(ex.sets.count)"
             if let min = set.targetMin, let max = set.targetMax {
@@ -134,6 +133,8 @@ struct WatchSetDTO: Codable, Identifiable, Hashable {
     var previous: String?
     var previousWeight: Double?
     var previousReps: Int?
+    /// Completando adesso questa serie parte il recupero? nil = sì (versioni senza superset).
+    var restsAfter: Bool? = nil
 }
 
 struct WatchExerciseDTO: Codable, Identifiable, Hashable {
@@ -151,6 +152,8 @@ struct WatchWorkoutDTO: Codable, Hashable {
     var restEnd: Date?
     var restTotal: Int
     var exercises: [WatchExerciseDTO]
+    /// Prossima serie da fare decisa dall'iPhone (nel superset si va a giro). nil = la prima non fatta.
+    var nextSetID: UUID? = nil
 }
 
 @MainActor
@@ -212,6 +215,7 @@ final class WatchSync: NSObject, WCSessionDelegate {
             restTotal: WorkoutRuntime.shared.restTotal,
             exercises: session.sortedExercises.map { ex in
                 let prev = previous[ex.series] ?? []
+                let rests = Workouts.restsAfterSet(of: ex, in: session)
                 return WatchExerciseDTO(
                     id: ex.id, name: ex.name, restSeconds: ex.restSeconds, unilateral: ex.unilateral,
                     sets: ex.sortedSets.map { set in
@@ -223,9 +227,11 @@ final class WatchSync: NSObject, WCSessionDelegate {
                         return WatchSetDTO(id: set.id, index: set.index, weight: set.weight, reps: set.reps,
                                            done: set.done, rir: set.rir, failure: set.failure,
                                            target: target, targetRIR: set.targetRIR,
-                                           previous: p?.label, previousWeight: p?.weight, previousReps: p?.reps)
+                                           previous: p?.label, previousWeight: p?.weight, previousReps: p?.reps,
+                                           restsAfter: set.done ? nil : rests)
                     })
-            })
+            },
+            nextSetID: Workouts.nextSet(in: session)?.set.id)
     }
 
     // MARK: Ricezione dal Watch
