@@ -595,7 +595,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Elevate;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Elevate usa la fotocamera per leggere i codici a barre degli alimenti.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Elevate legge sonno, cuore, attività e recupero da Salute per mostrarteli in modo più chiaro. I dati restano sul telefono.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Elevate salva in Salute le calorie e i nutrienti degli alimenti che registri nel diario.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Elevate salva in Salute le calorie e i nutrienti degli alimenti che registri, gli allenamenti e il peso che scrivi a mano nel diario.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -628,7 +628,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Elevate;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Elevate usa la fotocamera per leggere i codici a barre degli alimenti.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Elevate legge sonno, cuore, attività e recupero da Salute per mostrarteli in modo più chiaro. I dati restano sul telefono.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Elevate salva in Salute le calorie e i nutrienti degli alimenti che registri nel diario.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Elevate salva in Salute le calorie e i nutrienti degli alimenti che registri, gli allenamenti e il peso che scrivi a mano nel diario.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
