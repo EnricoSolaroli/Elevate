@@ -383,6 +383,9 @@ final class WorkoutSession {
     var programName: String
     var programDayID: String
     var note: String = ""
+    /// Allenamento fatto senza Elevate (registrato da orologio o braccialetto) e completato dopo: niente timer,
+    /// Live Activity né Watch, e alla fine non si salva un secondo allenamento in Salute.
+    var isRetroactive: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \LoggedExercise.session) var exercises: [LoggedExercise] = []
 
     init(title: String, programName: String = "", programDayID: String = "") {

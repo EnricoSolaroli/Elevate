@@ -33,6 +33,15 @@ struct PreviousSetsTests {
         #expect(p.count == 2)
     }
 
+    /// Allenamento inserito a posteriori (giorno 3): la volta precedente è il giorno 1, non il giorno 5 dopo.
+    @Test func retroactiveSessionComparesOnlyWithEarlierSessions() {
+        let old = store.session(at: day(1), [(bench, sets([40]))])
+        let recent = store.session(at: day(5), [(bench, sets([60]))])
+        let p = Progression.previousSets(in: [recent, old], excluding: UUID(), before: day(3))
+        #expect(weights(p[noStation("panca")]) == [40])
+        #expect(Progression.previousSets(in: [recent, old], excluding: UUID(), before: day(1)).isEmpty)
+    }
+
     @Test func eachStationHasItsOwnPrevious() {
         let none = store.session(at: day(1), [(fly, sets([10]))])
         let cableA = store.session(at: day(3), [(fly, sets([20]))])

@@ -18,9 +18,12 @@ enum Progression {
     /// Serie fatte l'ultima volta in ogni serie confrontabile. `sessions` va dalla più recente alla più
     /// vecchia; si salta `excluded` (la sessione in corso), gli esercizi segnati "non confrontare" e
     /// quelli senza serie fatte, così il riferimento è l'ultima volta in cui l'esercizio è stato fatto davvero.
-    static func previousSets(in sessions: [WorkoutSession], excluding excluded: UUID) -> [ComparisonSeries: [LoggedSet]] {
+    /// Con `before` contano solo le sessioni iniziate prima: un allenamento inserito a posteriori si confronta
+    /// con quello che c'era prima di lui, non con le sessioni dei giorni dopo.
+    static func previousSets(in sessions: [WorkoutSession], excluding excluded: UUID,
+                             before: Date? = nil) -> [ComparisonSeries: [LoggedSet]] {
         var result: [ComparisonSeries: [LoggedSet]] = [:]
-        for s in sessions where s.id != excluded {
+        for s in sessions where s.id != excluded && before.map({ s.startedAt < $0 }) ?? true {
             for ex in s.exercises where !ex.excludeFromComparison && result[ex.series] == nil {
                 let done = ex.sortedSets.filter(\.done)
                 if !done.isEmpty { result[ex.series] = done }

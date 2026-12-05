@@ -103,15 +103,17 @@ enum Workouts {
     }
 
     /// Serie fatte l'ultima volta per ogni serie confrontabile (esercizio + postazione) nelle ultime
-    /// 60 sessioni concluse. La regola è in `Progression.previousSets`.
+    /// 60 sessioni concluse iniziate prima di questa (per una sessione dal vivo: tutte). La regola è in
+    /// `Progression.previousSets`.
     static func previousSets(excluding session: WorkoutSession, context: ModelContext) -> [ComparisonSeries: [LoggedSet]] {
+        let start = session.startedAt
         var descriptor = FetchDescriptor<WorkoutSession>(
-            predicate: #Predicate { $0.endedAt != nil },
+            predicate: #Predicate { $0.endedAt != nil && $0.startedAt < start },
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         )
         descriptor.fetchLimit = 60
         let sessions = (try? context.fetch(descriptor)) ?? []
-        return Progression.previousSets(in: sessions, excluding: session.id)
+        return Progression.previousSets(in: sessions, excluding: session.id, before: start)
     }
 
     /// Chiude la sessione: tiene solo le serie fatte e salva l'allenamento in Salute.
