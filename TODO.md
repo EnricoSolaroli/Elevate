@@ -41,6 +41,8 @@ Trovati durante la fase 5 (dati mancanti), non corretti:
 - **MockHealth: sonno nel Monitor ma anello vuoto.** In `-uiTesting` il Monitor della salute mostra
   "Sonno 6h 42m" mentre l'anello del sonno in Home è vuoto. Probabilmente le date della notte finta non
   cadono su "stanotte"; non indagato. Riguarda solo Preview e test di interfaccia.
+- **Codice morto: `ZoneMinutes` in `Scores.swift`.** Struttura delle zone cardiache che nessuno usa più (le zone
+  si calcolano in `CardioFocus.compute` e in `WorkoutDetailView`, solo dentro gli allenamenti). Da togliere.
 
 - **Etichetta della fascia di stress incoerente.** `StressResult.level` dice "Medio" per 25–50, mentre la
   spiegazione dello stress (`ScoreKind.explanation`) e `stressCoaching` dicono "moderato". Da uniformare,

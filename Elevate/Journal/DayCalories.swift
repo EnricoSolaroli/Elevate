@@ -19,7 +19,8 @@ enum DayCalories {
         return result
     }
 
-    /// Media delle calorie: gli sgarri non contano mai, nemmeno con le calorie a mano.
+    /// Media delle calorie: i giorni esclusi (sgarri e giorni non tracciati) non contano mai, nemmeno con le
+    /// calorie a mano.
     static func average(_ byDay: [Date: Double], cheatDays: Set<Date>) -> Double? {
         let values = byDay.filter { !cheatDays.contains($0.key) }.map(\.value)
         return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)

@@ -14,6 +14,8 @@ struct JournalDay: Identifiable {
     var target: Double
     var typeName: String?
     var cheat: Bool
+    /// Alimentazione non registrata per intero: fuori dalla media, ma non conta come sgarro.
+    var untracked: Bool = false
     /// ✅ giornata perfetta: niente sgarro e almeno 10.000 passi (con o senza allenamento).
     var perfect: Bool { !isFuture && !cheat && (steps ?? 0) >= 10_000 }
     var note: String
@@ -38,8 +40,8 @@ struct JournalWeek: Identifiable {
     private var past: [JournalDay] { days.filter { !$0.isFuture } }
     var weights: [Double] { past.compactMap(\.weight) }
     var avgWeight: Double? { weights.mean }
-    /// Media delle calorie nei giorni registrati, sgarri esclusi.
-    var avgKcal: Double? { past.filter { !$0.cheat }.compactMap(\.kcal).mean }
+    /// Media delle calorie nei giorni registrati, sgarri e giorni non tracciati esclusi.
+    var avgKcal: Double? { past.filter { !$0.cheat && !$0.untracked }.compactMap(\.kcal).mean }
     var avgTarget: Double? { past.map(\.target).mean }
     var cheats: Int { past.filter(\.cheat).count }
     var avgSteps: Double? { past.compactMap(\.steps).mean }
@@ -275,6 +277,8 @@ struct WeeklyJournalView: View {
                     Label(day.weight.map { italianNumber($0) } ?? "—", systemImage: "scalemass")
                     if day.cheat {
                         Label("sgarro", systemImage: "fork.knife").foregroundStyle(Theme.warning)
+                    } else if day.untracked {
+                        Label("non tracciato", systemImage: "questionmark.circle").foregroundStyle(Theme.textSecondary)
                     } else {
                         Label(day.kcal.map { "\(Int($0.rounded()))" } ?? "—", systemImage: "flame")
                             .foregroundStyle(kcalColor(day))
@@ -325,6 +329,8 @@ struct WeeklyJournalView: View {
             if let w = day.weight { parts.append("peso \(italianNumber(w))") }
             if day.cheat {
                 parts.append("cal sgarro")
+            } else if day.untracked {
+                parts.append("cal non tracciate")
             } else if let k = day.kcal {
                 parts.append("cal \(Int(k.rounded()))")
             }
@@ -368,6 +374,7 @@ struct WeeklyJournalView: View {
                                   target: resolved.goals.kcal,
                                   typeName: resolved.type?.name,
                                   cheat: log?.isCheat ?? false,
+                                  untracked: log?.isUntracked ?? false,
                                   note: log?.note ?? "",
                                   workouts: sessionsByDay[date] ?? [],
                                   otherWorkouts: healthWorkouts[date] ?? [],
@@ -447,6 +454,7 @@ struct DayEditSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.health) private var health
     @State private var cheat = false
+    @State private var untracked = false
     @State private var manualWeight: Double?
     @State private var weightError: String?
     @State private var note = ""
@@ -483,7 +491,14 @@ struct DayEditSheet: View {
                          : "Letto da Salute (la tua bilancia). Per correggerlo usa l'app Salute.")
                 }
                 Section {
-                    Toggle("Sgarro", isOn: $cheat)
+                    Picker("Alimentazione", selection: Binding(
+                        get: { cheat ? 2 : (untracked ? 1 : 0) },
+                        set: { cheat = $0 == 2; untracked = $0 == 1 })) {
+                        Text("Tracciata").tag(0)
+                        Text("Non tracciata").tag(1)
+                        Text("Sgarro").tag(2)
+                    }
+                    .pickerStyle(.segmented)
                     HStack {
                         Text("Calorie a mano")
                         Spacer()
@@ -493,7 +508,7 @@ struct DayEditSheet: View {
                             .frame(width: 90)
                     }
                 } footer: {
-                    Text("Le calorie a mano sono il totale del giorno: prendono il posto degli alimenti registrati ed entrano nella media. Gli sgarri non entrano nella media delle calorie.")
+                    Text("Le calorie a mano sono il totale del giorno: prendono il posto degli alimenti registrati ed entrano nella media. Sgarri e giorni non tracciati (hai mangiato senza registrare tutto) non entrano nella media delle calorie; solo gli sgarri contano come sgarri.")
                 }
                 if !dayTypes.isEmpty {
                     Section("Tipo di giornata") {
@@ -522,6 +537,7 @@ struct DayEditSheet: View {
                 let descriptorDay = Calendar.current.startOfDay(for: date)
                 if let log = try? context.fetch(FetchDescriptor<DayLog>(predicate: #Predicate { $0.day == descriptorDay })).first {
                     cheat = log.isCheat
+                    untracked = log.isUntracked
                     note = log.note
                     manualKcal = log.manualKcal
                     dayTypeID = log.dayTypeID
@@ -534,6 +550,7 @@ struct DayEditSheet: View {
     private func save() {
         let log = DayLogs.log(for: date, context: context)
         log.isCheat = cheat
+        log.isUntracked = untracked
         log.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
         log.manualKcal = manualKcal
         log.dayTypeID = dayTypeID
@@ -619,7 +636,10 @@ struct WeekSummaryCard: View {
         var manual: [Date: Double] = [:]
         for log in dayLogs where log.day >= monday && log.day <= .now { manual[log.day] = log.manualKcal }
         let cheatDays = Set(dayLogs.filter { $0.day >= monday && $0.isCheat }.map(\.day))
-        let kcal = DayCalories.average(DayCalories.byDay(eaten: kcalByDay, manual: manual), cheatDays: cheatDays)
+        // fuori dalla media anche i giorni non tracciati, che però non contano come sgarri
+        let untrackedDays = Set(dayLogs.filter { $0.day >= monday && $0.isUntracked }.map(\.day))
+        let kcal = DayCalories.average(DayCalories.byDay(eaten: kcalByDay, manual: manual),
+                                       cheatDays: cheatDays.union(untrackedDays))
         let trained = sessions.filter { $0.startedAt >= monday }.count
 
         return VStack(alignment: .leading, spacing: 6) {

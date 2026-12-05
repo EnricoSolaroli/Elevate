@@ -51,4 +51,17 @@ struct DayCaloriesTests {
         #expect(week.avgKcal == 2500)
         #expect(week.cheats == 1)
     }
+
+    /// Giorno non tracciato: fuori dalla media come uno sgarro, ma non conta tra gli sgarri e non toglie la ✅.
+    @Test func untrackedDayLeavesTheAverageButIsNotACheat() {
+        let week = JournalWeek(start: Fixtures.date(2026, 3, 2, 0), days: [
+            JournalDay(date: Fixtures.date(2026, 3, 2, 0), eaten: 2000, target: 2000, cheat: false,
+                       note: "", workouts: [], otherWorkouts: []),
+            JournalDay(date: Fixtures.date(2026, 3, 3, 0), steps: 12_000, eaten: 900, target: 2000, cheat: false,
+                       untracked: true, note: "", workouts: [], otherWorkouts: []),
+        ])
+        #expect(week.avgKcal == 2000)
+        #expect(week.cheats == 0)
+        #expect(week.days[1].perfect)
+    }
 }

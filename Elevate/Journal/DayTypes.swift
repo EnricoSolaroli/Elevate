@@ -49,6 +49,8 @@ final class DayLog {
     /// Inizio del giorno.
     @Attribute(.unique) var day: Date
     var isCheat: Bool = false
+    /// Giorno mangiato senza registrare tutto: escluso dalla media delle calorie ma non è uno sgarro.
+    var isUntracked: Bool = false
     /// Giornata "perfetta" spuntata da te (✅ nel diario).
     var isPerfect: Bool = false
     var note: String = ""
