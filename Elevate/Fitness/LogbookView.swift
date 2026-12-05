@@ -205,6 +205,8 @@ struct RetroactiveStartSheet: View {
 struct SessionDetailView: View {
     let session: WorkoutSession
     @Environment(\.modelContext) private var context
+    @State private var copying = false
+    @State private var copied: String?
 
     var body: some View {
         ScrollView {
@@ -283,6 +285,23 @@ struct SessionDetailView: View {
         .navigationTitle(session.title)
         .navigationBarTitleDisplayMode(.inline)
         .renameSession(session)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { copying = true } label: { Image(systemName: "doc.on.doc") }
+                    .accessibilityLabel("Copia in un programma")
+            }
+        }
+        .sheet(isPresented: $copying) {
+            CopyToProgramSheet { program in
+                let day = Workouts.copyToProgram(session, program: program, context: context)
+                copied = "«\(day.name)» è in «\(program.name.isEmpty ? "Programma" : program.name)» con \(day.exercises.count) esercizi. Mettilo in calendario e ritocca serie e ripetizioni dall'editor del programma."
+            }
+        }
+        .alert("Copiato nel programma", isPresented: Binding(get: { copied != nil }, set: { if !$0 { copied = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(copied ?? "")
+        }
     }
 
     private func detailStat(_ value: String, _ label: String) -> some View {
@@ -291,6 +310,67 @@ struct SessionDetailView: View {
             Text(label).font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Scelta del programma in cui copiare un allenamento fatto (o un programma nuovo).
+struct CopyToProgramSheet: View {
+    let onPick: (Program) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Program.createdAt) private var programs: [Program]
+    @State private var newName = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(programs) { program in
+                        Button {
+                            onPick(program)
+                            dismiss()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(program.name.isEmpty ? "Programma" : program.name).foregroundStyle(Theme.text)
+                                    Text("\(program.days.count) allenamenti\(program.isActive ? " · attivo" : "")")
+                                        .font(.caption).foregroundStyle(Theme.textSecondary)
+                                }
+                                Spacer()
+                                Image(systemName: "plus.circle").foregroundStyle(FitnessColors.accent)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .listRowBackground(Theme.card)
+                    }
+                } header: {
+                    Text("I tuoi programmi")
+                } footer: {
+                    Text("Diventa un allenamento nuovo del programma, con gli esercizi e le serie che hai fatto. Non entra in calendario finché non ce lo metti tu.")
+                }
+                Section("Oppure un programma nuovo") {
+                    TextField("Nome del programma", text: $newName)
+                        .listRowBackground(Theme.card)
+                    Button("Crea e copia") {
+                        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let program = Program(name: name.isEmpty ? "Nuovo programma" : name)
+                        context.insert(program)
+                        onPick(program)
+                        dismiss()
+                    }
+                    .foregroundStyle(FitnessColors.accent)
+                    .listRowBackground(Theme.card)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
+            .navigationTitle("Copia in un programma")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
+            }
+        }
     }
 }
 

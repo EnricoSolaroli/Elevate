@@ -59,6 +59,25 @@ final class RetroactiveWorkoutUITests: XCTestCase {
         let saved = app.buttons.matching(NSPredicate(format: "label CONTAINS 'inserito dopo'")).firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 10), "la sessione non è nel Logbook")
         XCTAssertFalse(app.buttons[first].exists, "l'allenamento completato è ancora tra quelli da completare")
+
+        // copia della sessione in un programma nuovo
+        saved.tap()
+        let copy = app.buttons["Copia in un programma"]
+        XCTAssertTrue(copy.waitForExistence(timeout: 5), "manca Copia in un programma")
+        copy.tap()
+        let name = app.textFields["Nome del programma"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Copiato UI")
+        app.buttons["Crea e copia"].tap()
+        let alert = app.alerts["Copiato nel programma"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "manca la conferma della copia")
+        alert.buttons["OK"].tap()
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.segmentedControls.buttons["Allenamento"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Copiato UI'")).firstMatch
+                        .waitForExistence(timeout: 5), "il programma copiato non compare tra le routine")
     }
 
     private func tapWhenHittable(_ query: XCUIElementQuery, timeout: TimeInterval = 5) {

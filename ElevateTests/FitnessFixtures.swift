@@ -11,6 +11,7 @@ final class FitnessStore {
 
     init() throws {
         container = try ModelContainer(for: Exercise.self, WorkoutSession.self, LoggedExercise.self, LoggedSet.self, Station.self,
+                                       Program.self, ProgramDay.self, PlannedExercise.self,
                                        configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
