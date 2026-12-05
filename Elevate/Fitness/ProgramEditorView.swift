@@ -165,11 +165,24 @@ struct ProgramEditorView: View {
                     .accessibilityLabel("Opzioni \(day.name)")
                 }
 
-                ForEach(day.sortedExercises) { planned in
+                let list = day.sortedExercises
+                let groups = Supersets.effective(list.map(\.supersetGroup))
+                ForEach(Array(list.enumerated()), id: \.element.id) { i, planned in
+                    let inSuperset = !groups[i].isEmpty
+                    if inSuperset, i == 0 || groups[i - 1] != groups[i] {
+                        Text("SUPERSET")
+                            .font(.caption2.weight(.semibold))
+                            .fontDesign(.monospaced)
+                            .foregroundStyle(Theme.brand)
+                    }
                     Button {
                         editingPlanned = planned
                     } label: {
                         HStack {
+                            // barra a sinistra: questo esercizio si fa a giro con i vicini
+                            RoundedRectangle(cornerRadius: 1.5)
+                                .fill(inSuperset ? Theme.brand : .clear)
+                                .frame(width: 3)
                             Text(exercise(planned.exerciseKey)?.fullName ?? "Esercizio")
                                 .foregroundStyle(.white)
                                 .multilineTextAlignment(.leading)
@@ -182,6 +195,18 @@ struct ProgramEditorView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if i + 1 < list.count, !inSuperset || groups[i] != groups[i + 1] {
+                            Button("Superset con il successivo", systemImage: "link") {
+                                applySupersets(Supersets.link(groups, at: i), to: list)
+                            }
+                        }
+                        if inSuperset {
+                            Button("Togli dal superset", systemImage: "minus.circle") {
+                                applySupersets(Supersets.unlink(groups, at: i), to: list)
+                            }
+                        }
+                    }
                     Divider().overlay(Theme.separator)
                 }
 
@@ -206,6 +231,14 @@ struct ProgramEditorView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(FitnessColors.accent)
+    }
+
+    /// Scrive i gruppi nuovi negli esercizi (solo quelli cambiati).
+    private func applySupersets(_ groups: [String], to list: [PlannedExercise]) {
+        for (planned, group) in zip(list, groups) where planned.supersetGroup != group {
+            planned.supersetGroup = group
+        }
+        try? context.save()
     }
 
     private func scheduleLabel(for day: ProgramDay) -> String {

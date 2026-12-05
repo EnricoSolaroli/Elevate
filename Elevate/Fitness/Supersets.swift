@@ -15,3 +15,39 @@ enum Supersets {
         }
     }
 }
+
+extension Supersets {
+    /// Unisce l'esercizio `i` con il successivo. Se uno dei due è già in un superset l'altro ci entra; se sono
+    /// in due superset diversi, quello del successivo confluisce nel primo; altrimenti nasce un gruppo nuovo.
+    /// Restituisce la lista nuova (già "effettiva": i gruppi rimasti soli diventano "").
+    static func link(_ groups: [String], at i: Int, newID: () -> String = { UUID().uuidString }) -> [String] {
+        guard groups.indices.contains(i), groups.indices.contains(i + 1) else { return effective(groups) }
+        var result = effective(groups)
+        let a = result[i], b = result[i + 1]
+        let target = !a.isEmpty ? a : (!b.isEmpty ? b : newID())
+        result[i] = target
+        // tutto il gruppo del successivo (solo il tratto consecutivo) passa nel gruppo di destinazione
+        var j = i + 1
+        if b.isEmpty {
+            result[j] = target
+        } else {
+            while j < result.count, result[j] == b { result[j] = target; j += 1 }
+        }
+        return effective(result)
+    }
+
+    /// Toglie l'esercizio `i` dal suo superset. Se stava in mezzo, la parte dopo diventa un gruppo a sé
+    /// (nuovo identificativo), così prima e dopo non restano lo stesso superset.
+    static func unlink(_ groups: [String], at i: Int, newID: () -> String = { UUID().uuidString }) -> [String] {
+        var result = effective(groups)
+        guard result.indices.contains(i), !result[i].isEmpty else { return result }
+        let g = result[i]
+        result[i] = ""
+        if i > 0, result[i - 1] == g {
+            let id = newID()
+            var j = i + 1
+            while j < result.count, result[j] == g { result[j] = id; j += 1 }
+        }
+        return effective(result)
+    }
+}
