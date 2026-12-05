@@ -118,23 +118,36 @@ struct FitnessOverviewView: View {
                     Text(d.formatted(.dateTime.weekday(.narrow)).uppercased()).font(.caption2).foregroundStyle(Theme.textSecondary)
                     Text("\(cal.component(.day, from: d))").font(.subheadline.weight(isToday ? .bold : .regular))
                         .foregroundStyle(isToday ? Theme.accent : .white)
-                    ZStack {
-                        Circle().fill(ws.isEmpty && mine.isEmpty ? Theme.panel : Theme.border).frame(width: 30, height: 30)
-                        if let w = ws.first {
-                            Image(systemName: w.activityType.symbol).font(.caption).foregroundStyle(Theme.blueLight)
-                        } else if !mine.isEmpty {
-                            Image(systemName: "dumbbell.fill").font(.caption).foregroundStyle(Theme.blueLight)
-                        } else if d > today {
-                            Image(systemName: "circle.dashed").font(.caption2).foregroundStyle(Theme.textSecondary)
-                        } else {
-                            Image(systemName: "zzz").font(.caption2).foregroundStyle(Theme.textSecondary)
-                        }
-                    }
+                    TrainingDayIcon(workouts: ws, sessions: mine, isFuture: d > today)
                 }
                 .frame(maxWidth: .infinity)
             }
         }
         .card(padding: 12)
+    }
+}
+
+/// Cerchio di un giorno: l'icona della prima attività di Salute, un manubrio per un allenamento di Elevate,
+/// riposo (zzz) o giorno futuro (tratteggio). Lo usano la striscia della settimana e il calendario.
+struct TrainingDayIcon: View {
+    let workouts: [HealthWorkout]
+    let sessions: [WorkoutSession]
+    let isFuture: Bool
+    var size: CGFloat = 30
+
+    var body: some View {
+        ZStack {
+            Circle().fill(workouts.isEmpty && sessions.isEmpty ? Theme.panel : Theme.border).frame(width: size, height: size)
+            if let w = workouts.first {
+                Image(systemName: w.activityType.symbol).font(.caption).foregroundStyle(Theme.blueLight)
+            } else if !sessions.isEmpty {
+                Image(systemName: "dumbbell.fill").font(.caption).foregroundStyle(Theme.blueLight)
+            } else if isFuture {
+                Image(systemName: "circle.dashed").font(.caption2).foregroundStyle(Theme.textSecondary)
+            } else {
+                Image(systemName: "zzz").font(.caption2).foregroundStyle(Theme.textSecondary)
+            }
+        }
     }
 }
 
