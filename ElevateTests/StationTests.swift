@@ -49,9 +49,57 @@ struct StationRulesTests {
 
     @Test func suggestionsPutTheExerciseStationsFirst() {
         let all = [station("Cavo 2", keys: ["croci-cavi"]), station("Altro"), station("Cavo 1", keys: ["croci-cavi"])]
-        let s = Stations.suggested(for: "croci-cavi", in: all)
+        let s = Stations.suggested(for: "croci-cavi", category: .cable, in: all)
         #expect(s.forExercise.map(\.name) == ["Cavo 1", "Cavo 2"])
+        // senza categoria (creata prima delle categorie) si propone ancora
         #expect(s.others.map(\.name) == ["Altro"])
+    }
+
+    private func station(_ name: String, _ category: StationCategory, keys: [String] = []) -> Station {
+        let s = station(name, keys: keys)
+        s.categoryRaw = category.rawValue
+        return s
+    }
+
+    /// Esercizio al cavo: tra le altre postazioni solo i cavi, non manubri, multipower o macchine.
+    @Test func otherStationsOnlyFromTheSameCategory() {
+        let all = [station("Cavo 1", .cable, keys: ["pushdown"]), station("Manubri 2-30", .dumbbell),
+                   station("MPW Technogym", .smith), station("Leg press", .machine, keys: ["leg-press"]),
+                   station("Cavo 2", .cable, keys: ["croci-cavi"])]
+        let s = Stations.suggested(for: "croci-cavi", category: .cable, in: all)
+        #expect(s.forExercise.map(\.name) == ["Cavo 2"])
+        #expect(s.others.map(\.name) == ["Cavo 1"])
+    }
+
+    /// Macchine: solo quelle già usate per l'esercizio, mai quelle degli altri esercizi.
+    @Test func machinesAreNotSharedBetweenExercises() {
+        let all = [station("Leg press A", .machine, keys: ["leg-press"]), station("Pectoral", .machine, keys: ["pec-deck"]),
+                   station("Vecchia")]
+        let s = Stations.suggested(for: "leg-press", category: .machine, in: all)
+        #expect(s.forExercise.map(\.name) == ["Leg press A"])
+        #expect(s.others.isEmpty)
+        // attrezzo senza categoria (corpo libero): solo quelle dell'esercizio
+        #expect(Stations.suggested(for: "trazioni", category: nil, in: all).others.isEmpty)
+    }
+
+    @Test func equipmentCategories() {
+        #expect(StationCategory(equipment: .cable) == .cable)
+        #expect(StationCategory(equipment: .smith) == .smith)
+        #expect(StationCategory(equipment: .plateLoaded) == .machine)
+        #expect(StationCategory(equipment: .ezBar) == .barbell)
+        #expect(StationCategory(equipment: .bodyweight) == nil)
+        #expect(!StationCategory.machine.isShared && StationCategory.cable.isShared)
+    }
+
+    /// Postazioni vecchie: categoria dall'attrezzo del primo esercizio collegato; le altre non si toccano.
+    @Test func missingCategoriesFromLinkedExercises() {
+        let old = station("Cavo vecchio", keys: ["sconosciuto", "croci-cavi"])
+        let unlinked = station("Senza esercizi")
+        let done = station("MPW", .smith, keys: ["croci-cavi"])
+        let updates = Stations.missingCategories([old, unlinked, done],
+                                                 equipment: ["croci-cavi": .cable, "panca": .barbell])
+        #expect(updates.count == 1)
+        #expect(updates.first?.0 === old && updates.first?.1 == .cable)
     }
 
     @Test func choosingRemembersTheStationOnce() {

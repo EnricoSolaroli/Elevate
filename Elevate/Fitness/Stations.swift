@@ -1,12 +1,66 @@
 import Foundation
 
+/// Categoria di attrezzo di una postazione. Cavi, multipower, manubri e bilancieri si usano per tanti esercizi
+/// (lo stesso cavo per croci e push-down); una macchina invece è specifica del suo esercizio.
+enum StationCategory: String, CaseIterable, Identifiable {
+    case cable, smith, dumbbell, barbell, machine
+
+    var id: String { rawValue }
+
+    /// Categoria delle postazioni di un attrezzo; nil = attrezzo senza postazioni (corpo libero, elastici…).
+    init?(equipment: Equipment) {
+        switch equipment {
+        case .cable: self = .cable
+        case .smith: self = .smith
+        case .dumbbell: self = .dumbbell
+        case .barbell, .ezBar, .trapBar: self = .barbell
+        case .machine, .plateLoaded: self = .machine
+        default: return nil
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .cable: "Cavi"
+        case .smith: "Multipower"
+        case .dumbbell: "Manubri"
+        case .barbell: "Bilancieri"
+        case .machine: "Macchine"
+        }
+    }
+
+    /// "Altri cavi", "Altri multipower"…: le postazioni condivise tra esercizi. Le macchine non si propongono
+    /// da un esercizio all'altro.
+    var isShared: Bool { self != .machine }
+}
+
 /// Regole delle postazioni: proposta, scelta e "Assegna alle sessioni passate". Funzioni senza interfaccia,
 /// testate in StationTests; il salvataggio lo fa chi le chiama.
 enum Stations {
-    /// Postazioni da proporre per un esercizio: prima quelle già usate per lui, poi le altre, per nome.
-    static func suggested(for key: String, in stations: [Station]) -> (forExercise: [Station], others: [Station]) {
+    /// Postazioni da proporre per un esercizio, per nome: prima quelle già usate per lui; poi, se la sua categoria
+    /// si condivide (cavi, multipower, manubri, bilancieri), le altre della stessa categoria e quelle senza
+    /// categoria. Le macchine di altri esercizi e le postazioni di altre categorie non compaiono.
+    static func suggested(for key: String, category: StationCategory?,
+                          in stations: [Station]) -> (forExercise: [Station], others: [Station]) {
         let sorted = stations.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        return (sorted.filter { $0.exerciseKeys.contains(key) }, sorted.filter { !$0.exerciseKeys.contains(key) })
+        let mine = sorted.filter { $0.exerciseKeys.contains(key) }
+        guard let category, category.isShared else { return (mine, []) }
+        let others = sorted.filter { s in
+            !s.exerciseKeys.contains(key) && (s.categoryRaw == category.rawValue || s.categoryRaw.isEmpty)
+        }
+        return (mine, others)
+    }
+
+    /// Categoria per le postazioni create prima delle categorie: quella dell'attrezzo del primo esercizio
+    /// collegato che ne ha una. Restituisce solo le postazioni da aggiornare con la loro categoria (nessun
+    /// cambiamento per quelle che ne hanno già una o non hanno esercizi riconoscibili).
+    static func missingCategories(_ stations: [Station], equipment: [String: Equipment]) -> [(Station, StationCategory)] {
+        stations.compactMap { s in
+            guard s.categoryRaw.isEmpty,
+                  let category = s.exerciseKeys.lazy.compactMap({ equipment[$0].flatMap(StationCategory.init(equipment:)) }).first
+            else { return nil }
+            return (s, category)
+        }
     }
 
     /// Lo stesso esercizio in sessioni concluse senza postazione: quelle che "Assegna alle sessioni passate"

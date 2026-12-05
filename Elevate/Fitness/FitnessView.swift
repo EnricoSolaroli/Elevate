@@ -30,7 +30,25 @@ struct FitnessView: View {
             .background(Theme.background)
             .navigationTitle("Allenamento")
         }
-        .task { ExerciseLibrary.seedIfNeeded(context: context) }
+        .task {
+            ExerciseLibrary.seedIfNeeded(context: context)
+            Self.fillStationCategories(context: context)
+        }
+    }
+}
+
+extension FitnessView {
+    /// Postazioni create prima delle categorie: prendono quella dell'attrezzo dei loro esercizi (scrive solo il
+    /// campo nuovo `categoryRaw`, una volta; le altre restano come sono).
+    static func fillStationCategories(context: ModelContext) {
+        let stations = (try? context.fetch(FetchDescriptor<Station>())) ?? []
+        guard stations.contains(where: { $0.categoryRaw.isEmpty }) else { return }
+        let library = (try? context.fetch(FetchDescriptor<Exercise>())) ?? []
+        let equipment = Dictionary(library.map { ($0.key, $0.equipment) }, uniquingKeysWith: { a, _ in a })
+        let updates = Stations.missingCategories(stations, equipment: equipment)
+        guard !updates.isEmpty else { return }
+        for (station, category) in updates { station.categoryRaw = category.rawValue }
+        try? context.save()
     }
 }
 

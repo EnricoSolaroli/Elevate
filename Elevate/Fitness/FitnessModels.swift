@@ -155,6 +155,9 @@ final class Station {
     var note: String = ""
     /// Esercizi per cui proporla.
     var exerciseKeys: [String] = []
+    /// Categoria di attrezzo (`StationCategory`, "" = non ancora indicata): il menu di un esercizio propone
+    /// solo le postazioni della sua categoria.
+    var categoryRaw: String = ""
 
     init(name: String) {
         self.id = UUID()

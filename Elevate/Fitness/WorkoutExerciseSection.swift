@@ -174,7 +174,9 @@ struct WorkoutExerciseSection: View {
             assignOffer = pendingOffer
             pendingOffer = nil
         }) {
-            NewStationSheet { choose($0, afterSheet: true) }
+            NewStationSheet(category: exercise.flatMap { StationCategory(equipment: $0.equipment) }) {
+                choose($0, afterSheet: true)
+            }
         }
         .confirmationDialog(assignOffer.map { "Assegnare \($0.station.name) alle sessioni passate?" } ?? "",
                             isPresented: Binding(get: { assignOffer != nil }, set: { if !$0 { assignOffer = nil } }),
@@ -249,11 +251,12 @@ struct WorkoutExerciseSection: View {
     }
 
     private var stationMenu: some View {
-        let suggested = Stations.suggested(for: logged.exerciseKey, in: stations)
+        let category = exercise.flatMap { StationCategory(equipment: $0.equipment) }
+        let suggested = Stations.suggested(for: logged.exerciseKey, category: category, in: stations)
         return Menu {
             ForEach(suggested.forExercise) { s in stationButton(s) }
             if !suggested.others.isEmpty {
-                Section("Altre postazioni") {
+                Section("Altre postazioni · \(category?.name.lowercased() ?? "")") {
                     ForEach(suggested.others) { s in stationButton(s) }
                 }
             }
