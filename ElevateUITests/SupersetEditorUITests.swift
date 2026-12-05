@@ -45,6 +45,40 @@ final class SupersetEditorUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, "l'etichetta SUPERSET è rimasta")
     }
 
+    /// Superset nella sessione dal vivo: menu dell'esercizio → "Superset con il successivo" → etichetta 1/2 e 2/2.
+    func testLinkSupersetInSession() {
+        let tab = app.tabBars.buttons["Allenamento"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 30), "la barra delle schede non è comparsa")
+        tab.tap()
+        let resume = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Allenamento in corso'")).firstMatch
+        XCTAssertFalse(resume.waitForExistence(timeout: 2), "l'app non è partita con -uiTesting: test fermato per non toccare i dati")
+        app.buttons["Inizia un allenamento vuoto"].tap()
+        dismissSystemAlertIfPresent()
+
+        for name in ["Ab wheel", "Dead bug"] {
+            tapButton(containing: "Aggiungi esercizio")
+            let search = app.textFields["Cerca esercizi"]
+            XCTAssertTrue(search.waitForExistence(timeout: 5))
+            search.tap()
+            search.typeText(name)
+            tapWhenHittable(app.staticTexts.matching(identifier: name))
+            XCTAssertTrue(app.buttons["Opzioni \(name)"].waitForExistence(timeout: 5), "\(name) non è nella sessione")
+        }
+
+        tapWhenHittable(app.buttons.matching(identifier: "Opzioni Ab wheel"))
+        tapWhenHittable(app.buttons.matching(identifier: "Superset con il successivo"))
+        XCTAssertTrue(app.staticTexts["SUPERSET 1/2"].waitForExistence(timeout: 5), "manca SUPERSET 1/2")
+        XCTAssertTrue(app.staticTexts["SUPERSET 2/2"].exists, "manca SUPERSET 2/2")
+    }
+
+    /// La prima sessione chiede il permesso per le notifiche (avviso di sistema, fuori dall'app).
+    private func dismissSystemAlertIfPresent() {
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if alert.waitForExistence(timeout: 3) {
+            alert.buttons.element(boundBy: 0).tap()
+        }
+    }
+
     /// Aggiunge un esercizio all'allenamento e chiude l'editor dell'esercizio che si apre subito dopo.
     private func addExercise(_ exercise: String) {
         tapButton(containing: "Aggiungi esercizio a Core UI")

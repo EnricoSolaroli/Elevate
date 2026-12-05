@@ -25,6 +25,13 @@ struct WorkoutExerciseSection: View {
     @Binding var rirTarget: RIRTarget?
     @Binding var setNoteTarget: LoggedSet?
     @Binding var showReorder: Bool
+    /// "SUPERSET 1/2" se l'esercizio fa parte di un superset.
+    var supersetLabel: String? = nil
+    /// Dopo una serie fatta: true = parte il recupero (fuori dai superset sempre).
+    var restsAfterSet: () -> Bool = { true }
+    /// Unisci al successivo / togli dal superset (nil = voce non disponibile).
+    var onLinkNext: (() -> Void)? = nil
+    var onUnlink: (() -> Void)? = nil
 
     @Environment(\.modelContext) private var context
     @Query private var stations: [Station]
@@ -45,9 +52,14 @@ struct WorkoutExerciseSection: View {
                     historyTarget = logged
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(format: "%02d/%02d", position, count))
-                            .font(.numeric(11, weight: .regular))
-                            .foregroundStyle(Theme.textSecondary)
+                        HStack(spacing: 8) {
+                            Text(String(format: "%02d/%02d", position, count))
+                                .foregroundStyle(Theme.textSecondary)
+                            if let supersetLabel {
+                                Text(supersetLabel).foregroundStyle(Theme.brand)
+                            }
+                        }
+                        .font(.numeric(11, weight: .regular))
                         Text(logged.name)
                             .font(.system(size: 19, weight: .semibold))
                             .foregroundStyle(Theme.text)
@@ -84,6 +96,12 @@ struct WorkoutExerciseSection: View {
                         }
                     }
                     Divider()
+                    if let onLinkNext {
+                        Button(action: onLinkNext) { Label("Superset con il successivo", systemImage: "link") }
+                    }
+                    if let onUnlink {
+                        Button(action: onUnlink) { Label("Togli dal superset", systemImage: "minus.circle") }
+                    }
                     Button { showReorder = true } label: { Label("Riordina gli esercizi", systemImage: "arrow.up.arrow.down") }
                     Button { swapTarget = logged } label: { Label("Sostituisci esercizio", systemImage: "arrow.triangle.2.circlepath") }
                     Button(role: .destructive) { remove(logged) } label: { Label("Rimuovi esercizio", systemImage: "xmark") }
@@ -185,7 +203,10 @@ struct WorkoutExerciseSection: View {
                        focus: focus,
                        onRIR: { right in rirTarget = RIRTarget(loggedSet: set, right: right) },
                        onNote: { setNoteTarget = set },
-                       onCompleted: { startRest(for: logged) })
+                       onCompleted: {
+                           // nel superset si passa all'esercizio dopo: il recupero parte a fine giro
+                           if restsAfterSet() { startRest(for: logged) } else { try? context.save() }
+                       })
                 .listRowBackground(PanelSegment(part: .middle))
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 3, leading: 28, bottom: 3, trailing: 28))

@@ -255,7 +255,10 @@ final class WatchSync: NSObject, WCSessionDelegate {
                 set.done = true
                 set.completedAt = .now
                 try? context.save()
-                WorkoutRuntime.shared.startRest(seconds: ex.restSeconds, exercise: ex.name)
+                // stessa regola del telefono: nel superset il recupero parte a fine giro
+                if Workouts.restsAfterSet(of: ex, in: session) {
+                    WorkoutRuntime.shared.startRest(seconds: ex.restSeconds, exercise: ex.name)
+                }
             }
         case "uncomplete":
             guard let idString = message["setID"] as? String, let id = UUID(uuidString: idString) else { return }

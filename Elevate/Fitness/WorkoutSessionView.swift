@@ -95,6 +95,14 @@ struct WorkoutSessionView: View {
                        set: { if right { set.halfRepRight = $0 } else { set.halfRep = $0 } })
     }
 
+    /// Scrive i gruppi nuovi negli esercizi della sessione (solo quelli cambiati).
+    private func applySupersets(_ groups: [String], to list: [LoggedExercise]) {
+        for (logged, group) in zip(list, groups) where logged.supersetGroup != group {
+            logged.supersetGroup = group
+        }
+        try? context.save()
+    }
+
     private func plan(for logged: LoggedExercise) -> PlannedExercise? {
         plannedExercises.first { $0.id.uuidString == logged.plannedExerciseID }
     }
@@ -123,6 +131,7 @@ struct WorkoutSessionView: View {
             }
 
             let ordered = session.sortedExercises
+            let groups = Supersets.effective(ordered.map(\.supersetGroup))
             ForEach(Array(ordered.enumerated()), id: \.element.id) { i, logged in
                 WorkoutExerciseSection(
                     session: session, logged: logged, position: i + 1, count: ordered.count,
@@ -130,7 +139,12 @@ struct WorkoutSessionView: View {
                     previous: previous[logged.series] ?? [], showRIR: showRIR, focus: $focus,
                     historyTarget: $historyTarget, musclesTarget: $musclesTarget, swapTarget: $swapTarget,
                     restTarget: $restTarget, noteTarget: $noteTarget, rirTarget: $rirTarget,
-                    setNoteTarget: $setNoteTarget, showReorder: $showReorder)
+                    setNoteTarget: $setNoteTarget, showReorder: $showReorder,
+                    supersetLabel: Supersets.label(groups: groups, at: i),
+                    restsAfterSet: { Workouts.restsAfterSet(of: logged, in: session) },
+                    onLinkNext: i + 1 < ordered.count && (groups[i].isEmpty || groups[i] != groups[i + 1])
+                        ? { applySupersets(Supersets.link(groups, at: i), to: ordered) } : nil,
+                    onUnlink: groups[i].isEmpty ? nil : { applySupersets(Supersets.unlink(groups, at: i), to: ordered) })
             }
 
             bottomButtons

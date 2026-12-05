@@ -51,3 +51,30 @@ extension Supersets {
         return effective(result)
     }
 }
+
+extension Supersets {
+    /// Dopo aver completato una serie dell'esercizio `i`, parte il recupero? Nel superset no finché un esercizio
+    /// SUCCESSIVO dello stesso giro ha ancora serie da fare: si passa subito a quello. Il recupero parte dopo
+    /// l'ultimo del giro (o se agli esercizi dopo non restano serie, es. ne hanno meno).
+    /// `pending[k]` = l'esercizio k ha ancora serie da fare.
+    static func restsAfterSet(groups: [String], pending: [Bool], at i: Int) -> Bool {
+        let g = effective(groups)
+        guard g.indices.contains(i), !g[i].isEmpty, pending.count == g.count else { return true }
+        var j = i + 1
+        while j < g.count, g[j] == g[i] {
+            if pending[j] { return false }
+            j += 1
+        }
+        return true
+    }
+
+    /// "SUPERSET 1/2": posizione dell'esercizio nel suo superset, nil se non ne fa parte.
+    static func label(groups: [String], at i: Int) -> String? {
+        let g = effective(groups)
+        guard g.indices.contains(i), !g[i].isEmpty else { return nil }
+        var start = i, end = i
+        while start > 0, g[start - 1] == g[i] { start -= 1 }
+        while end + 1 < g.count, g[end + 1] == g[i] { end += 1 }
+        return "SUPERSET \(i - start + 1)/\(end - start + 1)"
+    }
+}

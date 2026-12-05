@@ -73,6 +73,57 @@ struct SupersetTests {
         #expect(Supersets.unlink(["", "A", "A"], at: 0, newID: ids()) == ["", "A", "A"])
     }
 
+    // MARK: Recupero ed etichetta nella sessione
+
+    @Test func noRestWhileTheNextExerciseOfTheRoundHasSets() {
+        let groups = ["A", "A", ""]
+        // dopo il primo del superset si passa al secondo
+        #expect(!Supersets.restsAfterSet(groups: groups, pending: [true, true, true], at: 0))
+        // dopo il secondo (ultimo del giro) parte il recupero
+        #expect(Supersets.restsAfterSet(groups: groups, pending: [true, true, true], at: 1))
+        // fuori dal superset il recupero parte sempre
+        #expect(Supersets.restsAfterSet(groups: groups, pending: [true, true, true], at: 2))
+    }
+
+    /// Il secondo esercizio ha meno serie: finite le sue, dopo il primo si recupera normalmente.
+    @Test func restWhenTheRestOfTheRoundIsDone() {
+        #expect(Supersets.restsAfterSet(groups: ["A", "A"], pending: [true, false], at: 0))
+        // giro di tre: il secondo è finito ma il terzo no → ancora niente recupero
+        #expect(!Supersets.restsAfterSet(groups: ["A", "A", "A"], pending: [true, false, true], at: 0))
+    }
+
+    @Test func mismatchedInputRestsAsUsual() {
+        #expect(Supersets.restsAfterSet(groups: ["A", "A"], pending: [true], at: 0))
+        #expect(Supersets.restsAfterSet(groups: ["A"], pending: [true], at: 0))
+    }
+
+    @Test func labelShowsThePositionInTheSuperset() {
+        let groups = ["", "A", "A", "A", "B", "B"]
+        #expect(Supersets.label(groups: groups, at: 0) == nil)
+        #expect(Supersets.label(groups: groups, at: 1) == "SUPERSET 1/3")
+        #expect(Supersets.label(groups: groups, at: 3) == "SUPERSET 3/3")
+        #expect(Supersets.label(groups: groups, at: 5) == "SUPERSET 2/2")
+    }
+
+    /// Su una sessione vera: dopo la prima serie del primo esercizio del superset niente recupero.
+    @Test @MainActor func sessionRestRuleUsesTheSupersetOrder() throws {
+        let store = try FitnessStore()
+        let a = store.exercise("a", .chest), b = store.exercise("b", .chest), c = store.exercise("c", .chest)
+        var undone = FitnessStore.SetSpec()
+        undone.done = false
+        let session = store.session(at: Fixtures.now, [(a, FitnessStore.sets(3, undone)),
+                                                       (b, FitnessStore.sets(3, undone)),
+                                                       (c, FitnessStore.sets(3, undone))])
+        let ordered = session.sortedExercises
+        ordered[0].supersetGroup = "S"
+        ordered[1].supersetGroup = "S"
+        ordered[0].sortedSets[0].done = true
+        #expect(!Workouts.restsAfterSet(of: ordered[0], in: session))
+        ordered[1].sortedSets[0].done = true
+        #expect(Workouts.restsAfterSet(of: ordered[1], in: session))
+        #expect(Workouts.restsAfterSet(of: ordered[2], in: session))
+    }
+
     @Test func emptyList() {
         #expect(Supersets.effective([]) == [])
     }

@@ -43,6 +43,14 @@ enum Workouts {
         exercise.lastUsed = .now
     }
 
+    /// Dopo una serie fatta di `logged`: parte il recupero? (Regola dei superset in `Supersets.restsAfterSet`.)
+    static func restsAfterSet(of logged: LoggedExercise, in session: WorkoutSession) -> Bool {
+        let ordered = session.sortedExercises
+        guard let i = ordered.firstIndex(where: { $0.id == logged.id }) else { return true }
+        return Supersets.restsAfterSet(groups: ordered.map(\.supersetGroup),
+                                       pending: ordered.map { $0.sets.contains { !$0.done } }, at: i)
+    }
+
     /// Sostituisce l'esercizio solo in questo allenamento (la scheda resta com'è finché non decidi a fine allenamento).
     static func swap(_ logged: LoggedExercise, with exercise: Exercise, context: ModelContext) {
         logged.exerciseKey = exercise.key
