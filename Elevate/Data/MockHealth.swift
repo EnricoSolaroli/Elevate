@@ -195,11 +195,14 @@ struct MockHealth: HealthDataSource {
                               sourceName: source.0, sourceBundleID: source.1, warmupMinutes: game?.0, playedMinutes: game?.1)
             }
             let watch = ("Apple Watch", "com.apple.health.mock-watch"), elevate = ("Elevate", "it.solaroli.elevate")
+            let fitbit = ("Fitbit", "com.fitbit.mock")
             switch n % 7 {
             case 0: return workout(.running, minutes: 45, kcal: 480, bpm: (152, 178), km: 7.2, source: watch)
             case 2: return workout(.traditionalStrengthTraining, minutes: 60, kcal: 320, bpm: (118, 150), km: nil, source: elevate)
             case 4: return workout(.walking, minutes: 35, kcal: 150, bpm: (102, 115), km: 3.1, source: watch)
             case 5: return workout(.basketball, minutes: 90, kcal: 650, bpm: nil, km: nil, source: elevate, game: (15, 32))
+            // pesi registrati solo dal braccialetto: da completare in Elevate (allenamento a posteriori)
+            case 6: return workout(.traditionalStrengthTraining, minutes: 55, kcal: 280, bpm: (112, 145), km: nil, source: fitbit)
             default: return nil
             }
         }

@@ -177,7 +177,8 @@ final class WatchSync: NSObject, WCSessionDelegate {
     private func openSession() -> WorkoutSession? {
         guard let context else { return nil }
         var descriptor = FetchDescriptor<WorkoutSession>(
-            predicate: #Predicate { $0.endedAt == nil },
+            // le sessioni a posteriori non vanno sul Watch: si compilano dal telefono
+            predicate: #Predicate { $0.endedAt == nil && !$0.isRetroactive },
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         )
         descriptor.fetchLimit = 1

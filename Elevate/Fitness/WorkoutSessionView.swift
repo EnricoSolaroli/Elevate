@@ -14,6 +14,7 @@ struct WorkoutSessionView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.health) private var health
     @Query private var library: [Exercise]
     @Query private var plannedExercises: [PlannedExercise]
 
@@ -62,14 +63,18 @@ struct WorkoutSessionView: View {
         }
         .onAppear {
             previous = Workouts.previousSets(excluding: session, context: context)
+            // a posteriori: niente schermo sempre acceso, Watch né Live Activity
+            guard !session.isRetroactive else { return }
             UIApplication.shared.isIdleTimerDisabled = keepAwake
             WorkoutBroadcast.push(session)
         }
         .onChange(of: syncSignature) { _, _ in
-            if !finished { WorkoutBroadcast.push(session) }
+            if !finished && !session.isRetroactive { WorkoutBroadcast.push(session) }
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-        .onChange(of: keepAwake) { _, value in UIApplication.shared.isIdleTimerDisabled = value }
+        .onChange(of: keepAwake) { _, value in
+            if !session.isRetroactive { UIApplication.shared.isIdleTimerDisabled = value }
+        }
     }
 
     private func exercise(_ key: String) -> Exercise? { library.first { $0.key == key } }
@@ -141,7 +146,7 @@ struct WorkoutSessionView: View {
                     restTarget: $restTarget, noteTarget: $noteTarget, rirTarget: $rirTarget,
                     setNoteTarget: $setNoteTarget, showReorder: $showReorder,
                     supersetLabel: Supersets.label(groups: groups, at: i),
-                    restsAfterSet: { Workouts.restsAfterSet(of: logged, in: session) },
+                    restsAfterSet: { !session.isRetroactive && Workouts.restsAfterSet(of: logged, in: session) },
                     onLinkNext: i + 1 < ordered.count && (groups[i].isEmpty || groups[i] != groups[i + 1])
                         ? { applySupersets(Supersets.link(groups, at: i), to: ordered) } : nil,
                     onUnlink: groups[i].isEmpty ? nil : { applySupersets(Supersets.unlink(groups, at: i), to: ordered) })
@@ -183,16 +188,18 @@ struct WorkoutSessionView: View {
                 .accessibilityLabel("Riduci")
             }
             ToolbarItem(placement: .principal) {
-                Text("Allenamento").font(.headline).lineLimit(1)
+                Text(session.isRetroactive ? "Allenamento passato" : "Allenamento").font(.headline).lineLimit(1)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    showManualTimer = true
-                } label: {
-                    Image(systemName: "timer")
+                if !session.isRetroactive {
+                    Button {
+                        showManualTimer = true
+                    } label: {
+                        Image(systemName: "timer")
+                    }
+                    .accessibilityLabel("Timer di riposo")
                 }
-                .accessibilityLabel("Timer di riposo")
-                Button("Termina") { tapFinish() }
+                Button(session.isRetroactive ? "Salva" : "Termina") { tapFinish() }
                     .buttonStyle(.borderedProminent)
                     .tint(FitnessColors.accent)
             }
@@ -291,14 +298,24 @@ struct WorkoutSessionView: View {
     private var statsRow: some View {
         HStack(spacing: 0) {
             statCell(session.title.isEmpty ? "Durata" : session.title) {
-                TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                    Text(formatDuration(ctx.date.timeIntervalSince(session.startedAt)))
+                if session.isRetroactive {
+                    // allenamento già fatto: la data registrata dall'orologio, non un cronometro
+                    Text(session.startedAt.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
+                } else {
+                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                        Text(formatDuration(ctx.date.timeIntervalSince(session.startedAt)))
+                    }
                 }
             }
             Rectangle().fill(Theme.border).frame(width: 1)
             statCell("Volume kg") { Text("\(Int(session.volume))") }
             Rectangle().fill(Theme.border).frame(width: 1)
-            statCell("Serie") { Text("\(session.doneSets.count)/\(session.exercises.reduce(0) { $0 + $1.sets.count })") }
+            statCell("Serie") {
+                let done = session.isRetroactive
+                    ? session.exercises.flatMap(\.sets).filter(RetroactiveWorkouts.isFilled).count
+                    : session.doneSets.count
+                Text("\(done)/\(session.exercises.reduce(0) { $0 + $1.sets.count })")
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -361,6 +378,15 @@ struct WorkoutSessionView: View {
 
     private func tapFinish() {
         focus = nil
+        if session.isRetroactive {
+            dismissKeyboard()
+            if session.exercises.flatMap(\.sets).contains(where: RetroactiveWorkouts.isFilled) {
+                finishRetroactive()
+            } else {
+                confirmEmpty = true
+            }
+            return
+        }
         if session.doneSets.isEmpty {
             confirmEmpty = true
         } else if session.hasRoutineChanges && !session.programDayID.isEmpty {
@@ -379,7 +405,24 @@ struct WorkoutSessionView: View {
         withAnimation { finished = true }
     }
 
+    /// Fine = quella dell'allenamento registrato dall'orologio (lo stesso inizio), cercata in Salute.
+    private func finishRetroactive() {
+        let start = session.startedAt
+        Task {
+            let workouts = (try? await health.workouts(days: 120)) ?? []
+            let end = workouts.first { abs($0.startDate.timeIntervalSince(start)) < 1 }?.endDate
+            Workouts.finishRetroactive(session, end: end, context: context)
+            withAnimation { finished = true }
+        }
+    }
+
     private func abandon() {
+        guard !session.isRetroactive else {
+            context.delete(session)
+            try? context.save()
+            dismiss()
+            return
+        }
         runtime.skip()
         WorkoutBroadcast.clear()
         context.delete(session)

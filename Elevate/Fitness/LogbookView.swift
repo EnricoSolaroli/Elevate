@@ -2,49 +2,203 @@ import SwiftUI
 import SwiftData
 import Charts
 
-/// Storico degli allenamenti conclusi.
+/// Storico degli allenamenti conclusi, più gli allenamenti con i pesi registrati solo dall'orologio o dal
+/// braccialetto ("Da completare"): si completano con esercizi e serie partendo da zero o da una routine.
 struct LogbookView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.health) private var health
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt != nil }, sort: \WorkoutSession.startedAt, order: .reverse)
     private var sessions: [WorkoutSession]
+    /// Sessioni a posteriori lasciate a metà: coprono già il loro allenamento di Salute.
+    @Query(filter: #Predicate<WorkoutSession> { $0.endedAt == nil && $0.isRetroactive })
+    private var openRetroactive: [WorkoutSession]
+    @Query(sort: \Program.createdAt) private var programs: [Program]
+
+    @State private var healthWorkouts: [HealthWorkout] = []
+    @State private var choosing: HealthWorkout?
+    /// Sessione creata nel foglio di scelta: si apre quando il foglio è chiuso del tutto.
+    @State private var pending: WorkoutSession?
+    @State private var presented: SessionRef?
+    /// Di solito si vedono solo i 3 più recenti, per non spingere giù lo storico.
+    @State private var showAllToComplete = false
+
+    private var toComplete: [HealthWorkout] {
+        let covered = (sessions + openRetroactive).map { s in
+            (start: s.startedAt, end: s.endedAt ?? s.startedAt.addingTimeInterval(3600))
+        }
+        return RetroactiveWorkouts.toComplete(healthWorkouts, sessions: covered)
+    }
 
     var body: some View {
-        if sessions.isEmpty {
-            VStack(spacing: 8) {
-                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(Theme.textSecondary)
-                Text("Nessun allenamento ancora").font(.headline)
-                Text("Quando termini un allenamento lo trovi qui.")
-                    .font(.subheadline)
+        Group {
+            if sessions.isEmpty && toComplete.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(Theme.textSecondary)
+                    Text("Nessun allenamento ancora").font(.headline)
+                    Text("Quando termini un allenamento lo trovi qui.")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List {
+                    if !toComplete.isEmpty {
+                        Section {
+                            let all = toComplete
+                            ForEach(showAllToComplete ? all : Array(all.prefix(3))) { workout in
+                                Button { choosing = workout } label: { toCompleteRow(workout) }
+                                    .listRowBackground(Theme.card)
+                            }
+                            if all.count > 3 {
+                                Button(showAllToComplete ? "Mostra meno" : "Mostra tutti (\(all.count))") {
+                                    withAnimation { showAllToComplete.toggle() }
+                                }
+                                .font(.subheadline)
+                                .foregroundStyle(FitnessColors.accent)
+                                .listRowBackground(Theme.card)
+                            }
+                        } header: {
+                            Text("Da completare")
+                        } footer: {
+                            Text("Allenamenti con i pesi registrati dall'orologio o dal braccialetto negli ultimi 60 giorni, senza serie in Elevate. Toccane uno per inserire esercizi e serie.")
+                        }
+                    }
+                    Section {
+                        ForEach(sessions) { session in
+                            NavigationLink {
+                                SessionDetailView(session: session)
+                            } label: {
+                                sessionRow(session)
+                            }
+                            .listRowBackground(Theme.card)
+                        }
+                        .onDelete { offsets in
+                            for i in offsets { context.delete(sessions[i]) }
+                            try? context.save()
+                        }
+                    }
+                }
+                .scrollContentBackground(.hidden)
+            }
+        }
+        .task { healthWorkouts = (try? await health.workouts(days: 60)) ?? [] }
+        .sheet(item: $choosing, onDismiss: {
+            if let session = pending { presented = SessionRef(session: session) }
+            pending = nil
+        }) { workout in
+            RetroactiveStartSheet(workout: workout, programs: programs) { day, program in
+                pending = Workouts.startRetroactive(at: workout.startDate, day: day, program: program, context: context)
+            }
+        }
+        .fullScreenCover(item: $presented) { ref in
+            WorkoutSessionView(session: ref.session)
+        }
+    }
+
+    private func sessionRow(_ session: WorkoutSession) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(session.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalized
+                 + (session.isRetroactive ? " · inserito dopo" : ""))
+                .font(.caption)
+                .foregroundStyle(Theme.textSecondary)
+            Text(session.title).font(.headline)
+            Text("\(formatDuration(session.duration)) · \(session.doneSets.count) serie · \(Int(session.volume)) kg")
+                .font(.caption)
+                .fontDesign(.monospaced)
+                .foregroundStyle(Theme.textSecondary)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func toCompleteRow(_ workout: HealthWorkout) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(workout.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute()).capitalized)
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                Text("\(workout.activityType.italianName) · \(workout.sourceName)").font(.headline)
+                Text(RetroactiveStartSheet.summary(workout))
+                    .font(.caption)
+                    .fontDesign(.monospaced)
                     .foregroundStyle(Theme.textSecondary)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
+            Spacer()
+            Image(systemName: "plus.circle.fill").foregroundStyle(FitnessColors.accent)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Scelta della base per un allenamento passato: da zero o gli esercizi di un allenamento di un programma.
+struct RetroactiveStartSheet: View {
+    let workout: HealthWorkout
+    let programs: [Program]
+    let onPick: (ProgramDay?, Program?) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    /// "55 min · 280 kcal · 112 bpm medi".
+    static func summary(_ workout: HealthWorkout) -> String {
+        var parts = [formatDuration(workout.duration)]
+        if let kcal = workout.activeKcal { parts.append("\(Int(kcal.rounded())) kcal") }
+        if let bpm = workout.averageBPM { parts.append("\(Int(bpm.rounded())) bpm medi") }
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        NavigationStack {
             List {
-                ForEach(sessions) { session in
-                    NavigationLink {
-                        SessionDetailView(session: session)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(session.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalized)
-                                .font(.caption)
-                                .foregroundStyle(Theme.textSecondary)
-                            Text(session.title).font(.headline)
-                            Text("\(formatDuration(session.duration)) · \(session.doneSets.count) serie · \(Int(session.volume)) kg")
-                                .font(.caption)
-                                .fontDesign(.monospaced)
-                                .foregroundStyle(Theme.textSecondary)
-                        }
-                        .padding(.vertical, 4)
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(workout.activityType.italianName) · \(workout.sourceName)").font(.headline)
+                        Text(workout.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute()).capitalized)
+                            .font(.caption).foregroundStyle(Theme.textSecondary)
+                        Text(Self.summary(workout)).font(.caption).fontDesign(.monospaced).foregroundStyle(Theme.textSecondary)
                     }
                     .listRowBackground(Theme.card)
+                } footer: {
+                    Text("La sessione prende data e ora di questo allenamento. Le serie che scrivi contano come fatte; quelle lasciate vuote non vengono salvate.")
                 }
-                .onDelete { offsets in
-                    for i in offsets { context.delete(sessions[i]) }
-                    try? context.save()
+                Section("Parti da") {
+                    pick("Da zero", detail: "Aggiungi tu ogni esercizio", day: nil, program: nil)
+                }
+                ForEach(programs) { program in
+                    if !program.days.isEmpty {
+                        Section(program.name.isEmpty ? "Programma" : program.name) {
+                            ForEach(program.sortedDays) { day in
+                                pick(day.name, detail: "\(day.exercises.count) esercizi", day: day, program: program)
+                            }
+                        }
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
+            .background(Theme.background)
+            .navigationTitle("Completa l'allenamento")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
+            }
         }
+    }
+
+    private func pick(_ title: String, detail: String, day: ProgramDay?, program: Program?) -> some View {
+        Button {
+            onPick(day, program)
+            dismiss()
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(Theme.text)
+                    Text(detail).font(.caption).foregroundStyle(Theme.textSecondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Theme.card)
     }
 }
 

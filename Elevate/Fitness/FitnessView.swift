@@ -61,6 +61,10 @@ struct TrainHomeView: View {
     @State private var programToDelete: Program?
     @State private var showBasket = false
 
+    /// Allenamento dal vivo aperto (quelli a posteriori hanno la loro card e non bloccano un allenamento nuovo).
+    private var liveSession: WorkoutSession? { openSessions.first { !$0.isRetroactive } }
+    private var retroactiveOpen: [WorkoutSession] { openSessions.filter(\.isRetroactive) }
+
     /// Programmi con quello attivo per primo.
     private var orderedPrograms: [Program] {
         programs.sorted { a, b in a.isActive != b.isActive ? a.isActive : a.createdAt < b.createdAt }
@@ -69,8 +73,11 @@ struct TrainHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if let open = openSessions.first {
+                if let open = liveSession {
                     resumeCard(open)
+                }
+                ForEach(retroactiveOpen) { session in
+                    retroactiveCard(session)
                 }
 
                 Button {
@@ -286,6 +293,32 @@ struct TrainHomeView: View {
         .buttonStyle(.plain)
     }
 
+    /// Allenamento passato lasciato a metà: si riprende da qui o dal Logbook.
+    private func retroactiveCard(_ session: WorkoutSession) -> some View {
+        Button {
+            presentedSession = SessionRef(session: session)
+        } label: {
+            HStack {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(Theme.panel, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Allenamento passato da completare").font(.headline).foregroundStyle(.white)
+                    Text("\(session.title) · \(session.startedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))")
+                        .font(.caption)
+                        .fontDesign(.monospaced)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                Spacer()
+                Text("Continua").font(.subheadline.weight(.semibold)).foregroundStyle(FitnessColors.accent)
+            }
+            .card(padding: 14)
+        }
+        .buttonStyle(.plain)
+    }
+
     private func weekStrip(_ program: Program) -> some View {
         let calendar = Calendar.current
         let weekday = calendar.component(.weekday, from: .now)
@@ -328,7 +361,7 @@ struct TrainHomeView: View {
     }
 
     private func start(day: ProgramDay?, program: Program?) {
-        if let open = openSessions.first {
+        if let open = liveSession {
             presentedSession = SessionRef(session: open)
             return
         }
