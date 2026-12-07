@@ -119,8 +119,7 @@ struct SetRow: View {
                          weightPlaceholder: String, repsPlaceholder: String, side: Bool? = nil) -> some View {
         HStack(spacing: 6) {
             previousColumn(previous, tag: tag)
-            TextField(weightPlaceholder, value: weight, format: .number)
-                .keyboardType(.decimalPad)
+            DecimalField(weightPlaceholder, value: weight)
                 .focused(focus, equals: weightField)
                 .multilineTextAlignment(.center)
                 .font(.numeric(15, weight: .regular))
@@ -345,13 +344,13 @@ struct SetExtrasEditor: View {
                     ForEach(set.extraReps.indices, id: \.self) { i in
                         HStack(spacing: 6) {
                             Image(systemName: "arrow.down.right").font(.caption2).foregroundStyle(IntensityTechnique.dropSet.color)
-                            TextField("kg", value: Binding(
-                                get: { set.dropWeights.indices.contains(i) ? set.dropWeights[i] : nil },
+                            DecimalField("kg", value: Binding(
+                                // 0 = non ancora scritto: campo vuoto, così cancellando non ricompare "0"
+                                get: { set.dropWeights.indices.contains(i) && set.dropWeights[i] != 0 ? set.dropWeights[i] : nil },
                                 set: { v in
                                     while set.dropWeights.count <= i { set.dropWeights.append(0) }
                                     set.dropWeights[i] = v ?? 0
-                                }), format: .number)
-                                .keyboardType(.decimalPad)
+                                }))
                                 .multilineTextAlignment(.center)
                                 .frame(width: 58, height: 30)
                                 .background(Theme.background, in: RoundedRectangle(cornerRadius: 6))

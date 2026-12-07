@@ -393,6 +393,58 @@ private struct FittedFormSheet: ViewModifier {
     }
 }
 
+// MARK: - Campo decimale
+
+/// Lettura di un numero scritto a mano: accetta sia la virgola sia il punto ("22,5" o "22.5").
+/// Niente separatore delle migliaia: per pesi e quantità non serve, e "1.000" diventerebbe ambiguo.
+enum DecimalInput {
+    /// nil se il testo è vuoto o non è un numero. "22," vale 22 (stai ancora scrivendo i decimali).
+    static func parse(_ text: String) -> Double? {
+        let normalized = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard !normalized.isEmpty, let value = Double(normalized), value.isFinite else { return nil }
+        return value
+    }
+
+    /// Testo mostrato per un valore: separatore decimale della lingua del telefono, senza migliaia.
+    static func text(_ value: Double?) -> String {
+        value.map { $0.formatted(.number.grouping(.never)) } ?? ""
+    }
+}
+
+/// Campo per un numero con la virgola. A differenza di `TextField(value:format:)`, quello che scrivi
+/// non viene riformattato mentre scrivi: con "22," la virgola resta lì e puoi aggiungere il 5.
+/// Il valore si aggiorna a ogni tasto (vuoto → nil, testo non numerico → valore invariato).
+struct DecimalField: View {
+    let placeholder: String
+    @Binding var value: Double?
+    @State private var text: String
+
+    init(_ placeholder: String, value: Binding<Double?>) {
+        self.placeholder = placeholder
+        _value = value
+        _text = State(initialValue: DecimalInput.text(value.wrappedValue))
+    }
+
+    var body: some View {
+        TextField(placeholder, text: Binding(
+            get: { text },
+            set: { newText in
+                text = newText
+                if newText.trimmingCharacters(in: .whitespaces).isEmpty {
+                    value = nil
+                } else if let parsed = DecimalInput.parse(newText) {
+                    value = parsed
+                }
+            }))
+            .keyboardType(.decimalPad)
+            // valore cambiato da fuori (es. peso proposto dalla volta precedente): il testo si allinea.
+            // Mentre scrivi testo e valore coincidono già, quindi il testo non viene mai riscritto.
+            .onChange(of: value) { _, newValue in
+                if DecimalInput.parse(text) != newValue { text = DecimalInput.text(newValue) }
+            }
+    }
+}
+
 // MARK: - Preview
 
 #if DEBUG
@@ -502,6 +554,19 @@ private struct WithMock<Content: View>: View {
         VStack(alignment: .leading) {
             SectionLabel(text: "Monitor della salute")
             SectionLabel(text: "Biomarcatori · \(s.hrv.count) giorni")
+        }
+    }
+}
+#Preview("Campo decimale") {
+    @Previewable @State var kg: Double? = 22.5
+    WithMock { _ in
+        VStack(alignment: .leading) {
+            DecimalField("0", value: $kg)
+                .multilineTextAlignment(.center)
+                .font(.numeric(15, weight: .regular))
+                .frame(width: 58, height: 34)
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 6))
+            Text("valore: \(kg.map { String($0) } ?? "nil")").font(.caption)
         }
     }
 }

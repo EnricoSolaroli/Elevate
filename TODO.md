@@ -28,6 +28,13 @@ Comportamenti strani o limiti trovati mentre si faceva altro. Si decide insieme 
   subito dopo aver scelto l'esercizio (chiusura dell'elenco esercizi / riga nuova della sessione). Non è
   un avviso di compilazione e il test passa; da capire quale vista ha per un attimo una cornice non valida.
 
+- **Altri campi decimali con `TextField(value:format:)`.** Sul telefono il peso delle serie perdeva la virgola
+  mentre si scriveva (in simulatore non si riproduce); corretto con `DecimalField`. Usano ancora il vecchio
+  campo: peso a mano nel diario (`WeeklyJournalView.swift:473`), quantità di un alimento
+  (`FoodDetailView.swift:162`), grammi degli alimenti esterni (`ExternalFoods.swift:201`), valori
+  dell'alimento personalizzato (`CustomFoodView.swift:93`). Da provare sul telefono e, se perdono la
+  virgola, passare a `DecimalField`.
+
 Trovati durante la fase 5 (dati mancanti), non corretti:
 - **Notti senza fasi più generose.** Con un dispositivo che scrive solo "addormentato" il sonno usa solo durata
   ed efficienza e i pesi si ridistribuiscono: in `MissingDataTests` una notte così vale ~94, una notte con fasi
