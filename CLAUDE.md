@@ -2,7 +2,7 @@
 
 App iOS personale (SwiftUI, HealthKit, SwiftData) che sto rendendo adatta a un pubblico generale.
 Sono uno studente di ingegneria informatica: oltre al codice voglio capire cosa fai e perché.
-Leggi anche README.md (funzioni e algoritmi) e design/DESIGN.md (stile "Strumento blu", con i mockup in design/).
+Leggi anche docs/FEATURES.md (funzioni e algoritmi, in inglese; README.md è la presentazione breve per chi valuta il progetto) e design/DESIGN.md (stile "Strumento blu", con i mockup in design/).
 
 ## Struttura
 - Target: **Elevate** (app iPhone), **ElevateWidgetsExtension** (widget + Live Activity), **ElevateWatch Watch App**, **ElevateTests** (Swift Testing), **ElevateUITests** (XCUITest).
@@ -34,7 +34,7 @@ Leggi anche README.md (funzioni e algoritmi) e design/DESIGN.md (stile "Strument
 7. Se trovi un bug o un comportamento strano mentre fai altro, non correggerlo di nascosto: annotalo in `TODO.md` e dimmelo.
 8. Preferisci la soluzione semplice: niente astrazioni o codice "per il futuro" se oggi non servono (YAGNI), a meno che costino quasi zero.
 9. Le cose che vanno provate a mano sul telefono (permessi di Salute, Watch, widget, dati reali) dimmele in un elenco alla fine del passo.
-10. Alla fine di una fase spunta la sua casella in CLAUDE.md e aggiorna il README se descrive cose cambiate, senza chiedere.
+10. Alla fine di una fase spunta la sua casella in CLAUDE.md e aggiorna docs/FEATURES.md (e il README solo se cambia qualcosa di importante) se descrivono cose cambiate, senza chiedere.
 
 ## Test (fase 3 e successive)
 - Swift Testing (`import Testing`, `@testable import Elevate`), istante fisso e calendario gregoriano con fuso Europe/Rome.
